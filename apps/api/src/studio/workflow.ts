@@ -30,12 +30,14 @@ export function resolveTransition(status: Status, action: Action): Rule | null {
 type Bilingual = { pt: string; en: string };
 
 /** A story may leave draft only when it is complete in every language. */
-export function completenessProblems(a: { title: Bilingual; dek: Bilingual; body: Bilingual; byline: Bilingual }): string[] {
+export function completenessProblems(a: { title: Bilingual; dek: Bilingual; body: Bilingual; byline: Bilingual; plate: { caption: Bilingual } }): string[] {
   const problems: string[] = [];
   for (const l of ["pt", "en"] as const) {
     if (!a.title[l].trim()) problems.push(`title.${l}`);
     if (!a.dek[l].trim()) problems.push(`dek.${l}`);
     if (!a.byline[l].trim()) problems.push(`byline.${l}`);
+    // The caption is the plate's text alternative: required for accessibility.
+    if (!a.plate.caption[l].trim()) problems.push(`plate.caption.${l}`);
     if (a.body[l].trim().split(/\s+/).filter(Boolean).length < 40) problems.push(`body.${l}`);
   }
   return problems;

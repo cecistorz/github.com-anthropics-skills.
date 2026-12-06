@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
-const API_ORIGIN = process.env.HLJ_API_ORIGIN; // optional, for future client-side API calls
+/** Newsroom API, reached server-side only (edition feed, Studio proxy). Never exposed to the browser. */
+const API_ORIGIN = process.env.HLJ_API_ORIGIN?.replace(/\/$/, "");
 
 /**
  * Content Security Policy.
@@ -17,7 +18,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${API_ORIGIN ? ` ${API_ORIGIN}` : ""}`,
+  "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -44,7 +45,17 @@ const config: NextConfig = {
   experimental: { sri: { algorithm: "sha256" } },
   images: { formats: ["image/avif", "image/webp"], remotePatterns: [] },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The Studio is private: never indexed, never cached.
+      { source: "/studio/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/studio", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+    ];
+  },
+  async rewrites() {
+    // Same-origin proxy for the Studio API: the session cookie stays first-party, HttpOnly and
+    // SameSite=Strict, and the browser never learns the API's address.
+    return API_ORIGIN ? [{ source: "/api/studio/:path*", destination: `${API_ORIGIN}/v1/studio/:path*` }] : [];
   },
 };
 

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articles, isLocale, sectionBySlug } from "@hlj/content";
+import { isLocale, sectionBySlug } from "@hlj/content";
+import { getEdition } from "@/lib/edition";
 import { LibraryList } from "@/components/LibraryList";
 import { getDictionary } from "@/lib/dictionary";
 import { alternates, href } from "@/lib/site";
+
+export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/library">): Promise<Metadata> {
   const { locale } = await params;
@@ -17,7 +20,7 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const entries = articles.map((a) => ({
+  const entries = (await getEdition()).live.map((a) => ({
     slug: a.slug,
     title: a.title[locale],
     dek: a.dek[locale],

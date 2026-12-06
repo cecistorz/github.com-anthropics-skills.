@@ -62,6 +62,7 @@ suite("studio API (integration)", () => {
   });
 
   it("requires a session and never caches Studio responses", async () => {
+    expect((await get("anon", "/auth/session").expect(200)).body).toEqual({ user: null });
     const res = await get("anon", "/articles").expect(401);
     expect(res.headers["cache-control"]).toBe("no-store");
   });
@@ -107,6 +108,9 @@ suite("studio API (integration)", () => {
     expect(res.body).toMatchObject({ status: "draft", version: 1, actions: ["submit"] });
     const bad = await post("contributor", `/articles/${id}/transitions`, { action: "submit", expectedVersion: version }).expect(400);
     expect(bad.body.fields).toEqual(["body.pt", "body.en"]);
+    const noCaption = await post("contributor", "/articles", { ...draft, slug: "no-caption-story", body: { pt: words(45, "palavra"), en: words(45, "word") }, plate: { ...draft.plate, caption: { pt: "", en: "" } } }).expect(201);
+    const refused = await post("contributor", `/articles/${noCaption.body.id}/transitions`, { action: "submit", expectedVersion: 1 }).expect(400);
+    expect(refused.body.fields).toEqual(["plate.caption.pt", "plate.caption.en"]);
     await post("contributor", "/articles", draft).expect(409);
   });
 

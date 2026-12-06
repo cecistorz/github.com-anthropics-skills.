@@ -105,7 +105,7 @@ describe("workflow", () => {
   });
   it("demands completeness in both languages", () => {
     const words = Array.from({ length: 40 }, (_, i) => `w${i}`).join(" ");
-    const full = { title: { pt: "T", en: "T" }, dek: { pt: "D", en: "D" }, byline: { pt: "B", en: "B" }, body: { pt: words, en: words } };
+    const full = { title: { pt: "T", en: "T" }, dek: { pt: "D", en: "D" }, byline: { pt: "B", en: "B" }, body: { pt: words, en: words }, plate: { caption: { pt: "C", en: "C" } } };
     expect(completenessProblems(full)).toEqual([]);
     expect(completenessProblems({ ...full, title: { pt: "T", en: " " }, body: { pt: "short", en: words } })).toEqual(["body.pt", "title.en"]);
   });

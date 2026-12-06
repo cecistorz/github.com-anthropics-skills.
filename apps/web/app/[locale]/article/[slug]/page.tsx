@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LOCALES, articleBySlug, articles, isLocale, relatedArticles, sectionBySlug } from "@hlj/content";
+import { LOCALES, isLocale, sectionBySlug } from "@hlj/content";
+import { getEdition, related as relatedTo } from "@/lib/edition";
 import { ArticleBody } from "@/components/ArticleBody";
 import { ArticleTools } from "@/components/ArticleTools";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,16 +13,20 @@ import { getDictionary } from "@/lib/dictionary";
 import { formatDate } from "@/lib/format";
 import { SITE_URL, alternates, href } from "@/lib/site";
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => articles.map((a) => ({ locale, slug: a.slug })));
+/** Stories published after the last build are rendered on first request, then cached. */
+export const dynamicParams = true;
+export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
+export async function generateStaticParams() {
+  const { all } = await getEdition();
+  return LOCALES.flatMap((locale) => all.map((a) => ({ locale, slug: a.slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/article/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
-  const a = articleBySlug.get(slug);
+  const a = (await getEdition()).bySlug.get(slug);
   if (!isLocale(locale) || !a) return {};
   return {
+    ...(a.status === "retracted" ? { robots: { index: false, follow: true } } : {}),
     title: a.title[locale],
     description: a.dek[locale],
     alternates: alternates(locale, (l) => href.article(l, slug)),
@@ -40,15 +45,18 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/article/
 
 export default async function ArticlePage({ params }: PageProps<"/[locale]/article/[slug]">) {
   const { locale, slug } = await params;
-  const a = articleBySlug.get(slug);
-  if (!isLocale(locale) || !a) notFound();
+  if (!isLocale(locale)) notFound();
+  const edition = await getEdition();
+  const a = edition.bySlug.get(slug);
+  if (!a) notFound();
   const t = getDictionary(locale);
   const section = sectionBySlug.get(a.section)!;
   const blocks = a.blocks[locale];
   const toc = blocks.filter((b) => b.type === "heading");
   const isOpinion = a.template === "opinion";
   const isLong = a.template === "longform";
-  const related = relatedArticles(a);
+  const related = relatedTo(edition, a);
+  const retracted = a.status === "retracted";
   const url = `${SITE_URL}${href.article(locale, slug)}`;
 
   return (
@@ -85,8 +93,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
               <p className="dateline">
                 <span>{t.published} <time dateTime={a.publishedAt}>{formatDate(a.publishedAt, locale)}</time></span>
                 {a.updatedAt !== a.publishedAt ? <span> · {t.updated} <time dateTime={a.updatedAt}>{formatDate(a.updatedAt, locale)}</time></span> : null}
-                <span aria-hidden="true" className="sep">·</span>
-                <span>{t.minutes(a.readingMinutes[locale])}</span>
+                {a.withheld ? null : <><span aria-hidden="true" className="sep">·</span><span>{t.minutes(a.readingMinutes[locale])}</span></>}
               </p>
             </div>
             <ArticleTools slug={a.slug} title={a.title[locale]} labels={{ save: t.save, saved: t.saved, share: t.share, linkCopied: t.linkCopied, readingMode: t.readingMode, exitReadingMode: t.exitReadingMode }} />
@@ -110,7 +117,19 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
           ) : null}
 
           <div className="article-main">
-            <ArticleBody blocks={blocks} dropcap={!isOpinion} />
+            {retracted ? (
+              <div className="notice notice--retraction" role="note" aria-labelledby="notice-title">
+                <p id="notice-title" className="notice__title">{t.retractedTitle}</p>
+                <p>{t.retractedText}</p>
+              </div>
+            ) : a.withheld ? (
+              <div className="notice" role="note" aria-labelledby="notice-title">
+                <p id="notice-title" className="notice__title">{t.membersTitle}</p>
+                <p>{t.membersText} <Link href={href.innerCircle(locale)} className="text-link">The Inner Circle</Link></p>
+              </div>
+            ) : (
+              <ArticleBody blocks={blocks} dropcap={!isOpinion} />
+            )}
             {isOpinion ? <p className="disclosure">{t.opinionNote}</p> : null}
 
             <footer className="article-foot">

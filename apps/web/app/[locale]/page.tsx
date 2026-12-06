@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articleBySlug, frontPage, isLocale, milestoneCategories, milestones, programmes, societyCalendar, type Article } from "@hlj/content";
+import { isLocale, milestoneCategories, milestones, programmes, societyCalendar } from "@hlj/content";
+import { getEdition } from "@/lib/edition";
 import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
 import { Kicker, Story, StoryMeta } from "@/components/Story";
@@ -8,11 +9,7 @@ import { getDictionary } from "@/lib/dictionary";
 import { pad2 } from "@/lib/format";
 import { EDITION, SITE_URL, href } from "@/lib/site";
 
-const get = (slug: string): Article => {
-  const a = articleBySlug.get(slug);
-  if (!a) throw new Error(`Front page references missing article ${slug}`);
-  return a;
-};
+export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
 
 /** Archive teaser: a fixed editorial selection spanning three centuries. */
 const ARCHIVE_PICKS = ["tourbillon-1801", "worth-1858", "ritz-1898", "new-look-1947", "royal-oak-1972"];
@@ -22,12 +19,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
 
-  const cover = get(frontPage.cover);
-  const leads = frontPage.leads.map(get);
-  const opinion = get(frontPage.opinion);
-  const obsidian = frontPage.obsidian.map(get);
-  const longread = get(frontPage.longread);
-  const quiet = frontPage.quiet.map(get);
+  const { cover, leads, opinion, obsidian, longread, quiet } = (await getEdition()).frontPage;
   const picks = ARCHIVE_PICKS.map((id) => milestones.find((m) => m.id === id)).filter((m) => m !== undefined);
 
   const editionMonth = Number(EDITION.date.slice(5, 7));

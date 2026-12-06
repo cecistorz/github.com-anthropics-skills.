@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { LOCALES, articles, sections } from "@hlj/content";
+import { LOCALES, sections } from "@hlj/content";
+import { getEdition } from "@/lib/edition";
 import { EDITION, SITE_URL, href } from "@/lib/site";
 import type { Locale } from "@hlj/content";
 
@@ -12,7 +13,10 @@ function entry(path: (l: Locale) => string, lastModified: string, priority: numb
   }));
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { live } = await getEdition();
   return [
     ...entry(href.home, EDITION.date, 1),
     ...entry(href.heritage, EDITION.date, 0.8),
@@ -20,6 +24,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...entry(href.about, EDITION.date, 0.5),
     ...entry(href.innerCircle, EDITION.date, 0.4),
     ...sections.flatMap((s) => entry((l) => href.section(l, s.slug), EDITION.date, 0.6)),
-    ...articles.flatMap((a) => entry((l) => href.article(l, a.slug), a.updatedAt, 0.9)),
+    ...live.flatMap((a) => entry((l) => href.article(l, a.slug), a.updatedAt, 0.9)),
   ];
 }

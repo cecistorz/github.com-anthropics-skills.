@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LOCALES, articlesInSection, isLocale, sectionBySlug, sections } from "@hlj/content";
+import { LOCALES, isLocale, sectionBySlug, sections } from "@hlj/content";
+import { getEdition, inSection } from "@/lib/edition";
 import { Story } from "@/components/Story";
 import { getDictionary } from "@/lib/dictionary";
 import { pad2 } from "@/lib/format";
 import { alternates, href } from "@/lib/site";
 
 export const dynamicParams = false;
+export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => sections.map((s) => ({ locale, slug: s.slug })));
 }
@@ -24,7 +26,7 @@ export default async function SectionPage({ params }: PageProps<"/[locale]/secti
   const s = sectionBySlug.get(slug);
   if (!isLocale(locale) || !s) notFound();
   const t = getDictionary(locale);
-  const list = articlesInSection(slug);
+  const list = inSection(await getEdition(), slug);
   const [lead, ...rest] = list;
   return (
     <div className="section-page" data-atmosphere={s.atmosphere === "heritage" ? undefined : s.atmosphere}>

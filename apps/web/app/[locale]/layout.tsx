@@ -16,7 +16,8 @@ import { getDictionary } from "@/lib/dictionary";
 import { display, text, ui } from "@/lib/fonts";
 import { SITE_URL, alternates, href, htmlLang } from "@/lib/site";
 
-export const dynamicParams = false;
+// No `dynamicParams = false` here: it would also bind child routes and 404 stories published
+// after the build. Unknown locales are rejected below with notFound().
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

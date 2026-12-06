@@ -10,7 +10,7 @@ import { StudioArticlesService } from "./articles.service.js";
 import { AuditService } from "./audit.service.js";
 import { AuthService, SESSION_ABSOLUTE_MS, credentialThrottle, SESSION_COOKIE, type StudioContext, publicUser } from "./auth.service.js";
 import { FrontPageService, SLOTS } from "./frontpage.service.js";
-import { Ctx, Permissions, StudioGuard, StudioPublic } from "./studio.guard.js";
+import { Ctx, Permissions, StudioGuard, StudioPublic, type StudioRequest } from "./studio.guard.js";
 import { UsersService } from "./users.service.js";
 import { ACTIONS, STATUSES } from "./workflow.js";
 
@@ -95,6 +95,13 @@ export class StudioAuthController {
   async logout(@Ctx() ctx: StudioContext, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(ctx);
     res.clearCookie(SESSION_COOKIE, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/" });
+  }
+
+  /** Session probe for the Studio shell: 200 with `user: null` when signed out (no noisy 401). */
+  @Get("session")
+  @StudioPublic()
+  session(@Req() req: StudioRequest) {
+    return { user: req.studio ? publicUser(req.studio.user) : null };
   }
 
   @Get("me")
