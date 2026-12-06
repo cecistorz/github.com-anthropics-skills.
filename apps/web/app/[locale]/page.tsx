@@ -19,7 +19,11 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
 
-  const { cover, leads, opinion, obsidian, longread, quiet } = (await getEdition()).frontPage;
+  const edition = await getEdition();
+  const { cover, leads, opinion, obsidian, longread, quiet } = edition.frontPage;
+  // The Legacy Series: the most recent live stories not already placed on the front page.
+  const placed = new Set([cover, ...leads, opinion, ...obsidian, longread, ...quiet].map((a) => a.slug));
+  const legacy = edition.live.filter((a) => !placed.has(a.slug)).slice(0, 5);
   const picks = ARCHIVE_PICKS.map((id) => milestones.find((m) => m.id === id)).filter((m) => m !== undefined);
 
   const editionMonth = Number(EDITION.date.slice(5, 7));
@@ -131,7 +135,29 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* VIII — Calendar + programmes */}
+      {/* VIII — The Legacy Series: reference reporting beyond today's front page */}
+      {legacy.length ? (
+        <section className="band band--legacy" aria-labelledby="legacy-title">
+          <header className="band-head band-head--split">
+            <h2 id="legacy-title" className="band-head__title">{t.legacy}</h2>
+            <p className="band-head__dek">{t.legacyDek}</p>
+          </header>
+          <ol className="legacy-list">
+            {legacy.map((a, i) => (
+              <li key={a.slug} className="legacy-list__item">
+                <span className="legacy-list__num" aria-hidden="true">{pad2(i + 1)}</span>
+                <div className="legacy-list__text">
+                  <Kicker article={a} locale={locale} />
+                  <h3 className="legacy-list__title"><Link href={href.article(locale, a.slug)}>{a.title[locale]}</Link></h3>
+                  <p className="legacy-list__dek">{a.dek[locale]}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {/* IX — Calendar + programmes */}
       <section className="band band--twin" aria-label={`${t.calendarTitle} · ${t.programmes}`}>
         <div className="twin">
           <div className="twin__calendar">
@@ -171,7 +197,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* IX — Inner Circle */}
+      {/* X — Inner Circle */}
       <section className="band band--inner-circle" data-atmosphere="obsidian" aria-labelledby="ic-title">
         <div className="inner-circle-band">
           <p className="label label--accent">The Private Edition</p>

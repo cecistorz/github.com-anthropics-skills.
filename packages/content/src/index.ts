@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { articles as articleSources, frontPage } from "./articles.js";
+import { articles as launchArticles, frontPage } from "./articles.js";
+import { evergreenArticles } from "./articles-evergreen.js";
 import { societyCalendar, programmes } from "./calendar.js";
 import { parseBody, readingMinutes, type Block } from "./markup.js";
 import { eras, milestoneCategories, milestones as milestoneSources } from "./milestones.js";
@@ -16,6 +17,8 @@ export type Article = z.output<typeof ArticleSource> & {
 };
 
 /** Validate every record at load time: a malformed entry fails the build, never the reader. */
+const articleSources = [...launchArticles, ...evergreenArticles];
+
 function load(): { articles: Article[]; milestones: Milestone[] } {
   z.array(Section).parse(sections);
   z.array(CalendarEntry).parse(societyCalendar);
