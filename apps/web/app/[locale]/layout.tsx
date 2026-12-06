@@ -1,0 +1,65 @@
+import "@fontsource-variable/cormorant-garamond/wght.css";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/editorial.css";
+
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { LOCALES, isLocale } from "@hlj/content";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { THEME_SCRIPT } from "@/components/theme-script";
+import { getDictionary } from "@/lib/dictionary";
+import { display, text, ui } from "@/lib/fonts";
+import { SITE_URL, alternates, href, htmlLang } from "@/lib/site";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getDictionary(locale);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: `${t.brand} — ${t.tagline}`, template: `%s — ${t.brand}` },
+    description: t.footer.about,
+    applicationName: t.brand,
+    alternates: { ...alternates(locale, href.home), types: { "application/rss+xml": `${SITE_URL}${href.feed(locale)}` } },
+    openGraph: { siteName: t.brand, locale: locale === "pt" ? "pt_BR" : "en_GB", type: "website" },
+    twitter: { card: "summary_large_image" },
+    formatDetection: { telephone: false, email: false, address: false },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f3eb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
+  ],
+  colorScheme: "light dark",
+};
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = getDictionary(locale);
+  return (
+    <html lang={htmlLang[locale]} data-theme="light" className={`${display.variable} ${text.variable} ${ui.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <a href="#main" className="skip-link">{t.skip}</a>
+        <Header locale={locale} t={t} />
+        <main id="main" tabIndex={-1}>{children}</main>
+        <Footer locale={locale} t={t} />
+      </body>
+    </html>
+  );
+}

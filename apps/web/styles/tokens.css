@@ -1,0 +1,132 @@
+/* ==========================================================================
+   High Luxury Journal — Design tokens
+   Primitive palette → semantic roles → atmospheres. Components only consume
+   semantic tokens; never primitives. See docs/design-system.md.
+   ========================================================================== */
+
+:root {
+  /* — Primitive palette (institutional) — */
+  --c-obsidian: #0c0c0d;
+  --c-obsidian-2: #161618;
+  --c-obsidian-3: #222225;
+  --c-ivory: #f6f3eb;
+  --c-ivory-2: #efeadf;
+  --c-ivory-3: #e4ddcd;
+  --c-champagne: #bca478;
+  --c-champagne-deep: #6b5630; /* champagne for text on ivory — AA at body size */
+  --c-platinum: #c9c9c7;
+  --c-bordeaux: #491c28;
+  --c-british-green: #17372c;
+  --c-midnight: #101b2d;
+  --c-cognac: #79523b;
+  --c-graphite: #4a4843;
+  --c-ash: #8b877e;
+
+  /* — Typography — */
+  --font-display: var(--font-display-local), "Cormorant Garamond Variable", "Cormorant Garamond", "Didot", "Bodoni 72", Georgia, serif;
+  --font-text: var(--font-text-local), "Newsreader Variable", "Newsreader", "Iowan Old Style", "Charter", Georgia, serif;
+  --font-ui: var(--font-ui-local), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Fluid type scale (min @ 360px → max @ 1440px) */
+  --step--2: clamp(0.69rem, 0.67rem + 0.08vw, 0.75rem);
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1.06rem, 1.02rem + 0.18vw, 1.19rem);
+  --step-1: clamp(1.25rem, 1.18rem + 0.33vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.36rem + 0.62vw, 2rem);
+  --step-3: clamp(1.85rem, 1.6rem + 1.1vw, 2.75rem);
+  --step-4: clamp(2.3rem, 1.85rem + 2vw, 3.9rem);
+  --step-5: clamp(2.8rem, 2rem + 3.6vw, 5.6rem);
+  --step-6: clamp(3.2rem, 1.9rem + 5.8vw, 8rem);
+
+  /* Fluid spacing */
+  --space-3xs: clamp(0.25rem, 0.24rem + 0.05vw, 0.31rem);
+  --space-2xs: clamp(0.5rem, 0.48rem + 0.1vw, 0.56rem);
+  --space-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.88rem);
+  --space-s: clamp(1rem, 0.96rem + 0.2vw, 1.13rem);
+  --space-m: clamp(1.5rem, 1.44rem + 0.3vw, 1.69rem);
+  --space-l: clamp(2rem, 1.9rem + 0.45vw, 2.25rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.9vw, 3.5rem);
+  --space-2xl: clamp(4rem, 3.6rem + 1.8vw, 5.25rem);
+  --space-3xl: clamp(6rem, 5.3rem + 3.2vw, 8.5rem);
+
+  /* Grid */
+  --page-max: 92rem;
+  --measure: 38rem;
+  --gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
+  --margin: clamp(1.15rem, -0.2rem + 5vw, 4.5rem);
+
+  /* Lines & motion */
+  --hairline: 1px;
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-quick: 160ms;
+  --dur-calm: 420ms;
+  --dur-slow: 900ms;
+  --radius: 2px; /* deliberate: near-square corners, the print heritage */
+
+  color-scheme: light;
+}
+
+/* — Semantic roles: Heritage (light, default) — */
+:root,
+[data-theme="light"] {
+  --surface: var(--c-ivory);
+  --surface-sunk: var(--c-ivory-2);
+  --surface-deep: var(--c-ivory-3);
+  --ink: var(--c-obsidian);
+  --ink-soft: #2b2a27;
+  --ink-muted: #5c5850;
+  --rule: rgb(12 12 13 / 0.18);
+  --rule-strong: var(--c-obsidian);
+  --accent: var(--c-champagne);
+  --accent-ink: var(--c-champagne-deep);
+  --focus: var(--c-bordeaux);
+  --selection: rgb(188 164 120 / 0.35);
+  --plate-paper: var(--c-ivory-2);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: var(--c-obsidian);
+  --surface-sunk: var(--c-obsidian-2);
+  --surface-deep: var(--c-obsidian-3);
+  --ink: #ece8de;
+  --ink-soft: #d9d4c8;
+  --ink-muted: #a29d92;
+  --rule: rgb(236 232 222 / 0.16);
+  --rule-strong: #ece8de;
+  --accent: var(--c-champagne);
+  --accent-ink: var(--c-champagne);
+  --focus: var(--c-champagne);
+  --selection: rgb(188 164 120 / 0.3);
+  --plate-paper: var(--c-obsidian-2);
+}
+
+/* — Atmospheres: scoped surfaces used by sections and bands — */
+[data-atmosphere="obsidian"] {
+  color-scheme: dark;
+  --surface: var(--c-obsidian);
+  --surface-sunk: var(--c-obsidian-2);
+  --surface-deep: var(--c-obsidian-3);
+  --ink: #ece8de;
+  --ink-soft: #d9d4c8;
+  --ink-muted: #a29d92;
+  --rule: rgb(236 232 222 / 0.16);
+  --rule-strong: #ece8de;
+  --accent-ink: var(--c-champagne);
+  --focus: var(--c-champagne);
+  --plate-paper: var(--c-obsidian-2);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+[data-atmosphere="quiet"] {
+  --surface: #f9f8f4;
+  --surface-sunk: #f1efe9;
+  --rule: rgb(12 12 13 / 0.12);
+}
+[data-theme="dark"] [data-atmosphere="quiet"],
+[data-theme="dark"][data-atmosphere="quiet"] {
+  --surface: #121213;
+  --surface-sunk: #1a1a1c;
+  --rule: rgb(236 232 222 / 0.12);
+}

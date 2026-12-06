@@ -1,0 +1,15 @@
+# Local development only. Credentials here are placeholders for a disposable local database.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hlj
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: hlj
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hlj"]
+      interval: 5s
+volumes:
+  pgdata:

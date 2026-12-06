@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - esbuild
+  - sharp
+overrides:
+  # GHSA-67mh-4wv8-2f99: dev-only transitive esbuild via drizzle-kit → @esbuild-kit.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"

@@ -1,0 +1,51 @@
+import type { NextConfig } from "next";
+
+const isDev = process.env.NODE_ENV === "development";
+const API_ORIGIN = process.env.HLJ_API_ORIGIN; // optional, for future client-side API calls
+
+/**
+ * Content Security Policy.
+ * Pages are statically generated, so per-request nonces are unavailable, and Next's inline
+ * RSC payload scripts cannot be hashed ahead of time (verified: a hash-only policy blocks
+ * hydration). Script files are same-origin and carry SRI integrity attributes; inline scripts
+ * need 'unsafe-inline'. No editorial content is ever rendered as raw HTML, which removes the
+ * injection vector this would otherwise expose. See docs/threat-model.md, "Residual risks".
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  `connect-src 'self'${API_ORIGIN ? ` ${API_ORIGIN}` : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "manifest-src 'self'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+];
+
+const config: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  transpilePackages: ["@hlj/content"],
+  experimental: { sri: { algorithm: "sha256" } },
+  images: { formats: ["image/avif", "image/webp"], remotePatterns: [] },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default config;

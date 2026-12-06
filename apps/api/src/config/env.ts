@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+/** Environment is validated once at boot. A misconfigured process refuses to start. */
+const Env = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  DATABASE_URL: z.string().url().refine((u) => u.startsWith("postgres://") || u.startsWith("postgresql://"), "must be a PostgreSQL URL"),
+  CORS_ORIGINS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean))
+    .pipe(z.array(z.string().url())),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+});
+export type Env = z.infer<typeof Env>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = Env.safeParse(source);
+  if (!parsed.success) {
+    // Report variable names only — never values, which may contain credentials.
+    const fields = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid environment configuration — ${fields}`);
+  }
+  return parsed.data;
+}
+
+export const ENV = Symbol("ENV");

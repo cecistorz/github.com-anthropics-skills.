@@ -1,0 +1,69 @@
+# Threat model e controles de segurança
+
+Escopo: Nível I (site público estático + API pública somente leitura). Referências: OWASP ASVS 4.0.3
+(L2 como meta), OWASP Top 10 2021, OWASP API Security Top 10 2023.
+
+> Nenhum sistema é invulnerável. Este documento registra controles implementados, como foram
+> verificados e os riscos que permanecem.
+
+## Ativos
+
+| Ativo | Sensibilidade |
+|---|---|
+| Integridade do conteúdo editorial | Alta (reputação, risco jurídico) |
+| Dados de membros (Nível II) | Muito alta: público de alto patrimônio e alta exposição |
+| Identidade de fontes jornalísticas | Crítica |
+| Credenciais de infraestrutura | Crítica |
+
+## Atores e ameaças (STRIDE resumido)
+
+| Ameaça | Vetor | Controle implementado | Verificação |
+|---|---|---|---|
+| XSS | Conteúdo editorial renderizado | Marcação editorial vira **árvore de blocos**, nunca HTML; React escapa texto; JSON-LD escapa `<` | Teste unitário do parser; revisão de código (nenhum `dangerouslySetInnerHTML` com conteúdo) |
+| Clickjacking | iframes | `frame-ancestors 'none'`, `X-Frame-Options: DENY` | Teste e2e de headers |
+| Injeção SQL | Query string | Drizzle com consultas parametrizadas; slugs com regex estrita; schemas `strict()` | Teste de integração com payloads |
+| Exposição de rascunhos / embargo | Enumeração de slugs | Filtro de visibilidade no servidor (`published` + `published_at <= now()`) | Teste de integração |
+| Vazamento de conteúdo premium | API | Corpo omitido no servidor para `access='members'` | Teste de integração |
+| Abuso / scraping agressivo | API | Rate limit global (`@nestjs/throttler`), CDN/WAF planejado | — |
+| Vazamento de detalhes internos | Erros | Filtro global: 500 genérico + request id; validação lista caminhos, não valores | Teste de integração |
+| CORS permissivo | Navegador | Allowlist explícita por variável de ambiente; só GET/HEAD/OPTIONS | Teste de integração |
+| Segredos no repositório | Git | `.env*` ignorados, `.env.example` sem valores reais, gitleaks no CI | CI |
+| Dependências vulneráveis | Supply chain | `pnpm audit`, Dependabot, CodeQL (SAST), lockfile congelado no CI | `pnpm audit`: 0 vulnerabilidades |
+| Configuração insegura | Deploy | Env validado com Zod no boot; mensagens sem valores | Teste unitário |
+| Rastreamento de leitores | Privacidade | Sem cookies de rastreamento, sem terceiros; tema/idioma/biblioteca locais | Revisão; CSP `connect-src 'self'` |
+
+## Headers (web)
+
+`Content-Security-Policy` (default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+frame-ancestors 'none'; upgrade-insecure-requests), `Strict-Transport-Security` (2 anos, preload),
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+`Permissions-Policy` restritiva, `Cross-Origin-Opener-Policy: same-origin`,
+`Cross-Origin-Resource-Policy: same-origin`, sem `X-Powered-By`. Scripts com SRI (sha256).
+
+API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `trust proxy` configurável.
+
+## Riscos residuais
+
+1. **CSP com `'unsafe-inline'` em `script-src`.** As páginas são estáticas; o Next.js injeta scripts inline de payload RSC que não podem ser previstos por hash. **Verificado:** uma política só com hash bloqueia a hidratação. Mitigação: nenhum conteúdo é renderizado como HTML bruto, então não há vetor de injeção conhecido. Caminho: nonces via `proxy.ts` (custa a geração estática) quando houver conteúdo de usuários ou áreas autenticadas.
+2. **Rate limit em memória por instância.** Com múltiplas instâncias o limite efetivo se multiplica. Caminho: storage em Redis e rate limit na borda (WAF).
+3. **Sem WAF/anti-DDoS ainda.** Depende de contratação (Cloudflare recomendado).
+4. **Sem autenticação** porque não há área autenticada no Nível I. O Inner Circle não aceita adesões nem pagamentos.
+5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
+6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
+
+## Plano para o Nível II (Inner Circle e Studio)
+
+- Passkeys (WebAuthn) como método primário; TOTP como alternativa; sem SMS.
+- Sessões em cookie `HttpOnly; Secure; SameSite=Lax`, rotação e revogação remota; listagem de sessões ativas.
+- RBAC (repórter, editor, editor-chefe, jurídico, admin) e verificação de objeto por recurso (BOLA).
+- Trilha de auditoria append-only de ações administrativas e de acesso a dados sensíveis.
+- Respostas idênticas para e-mail existente ou não (anti-enumeração); limites por conta e IP.
+- Uploads: validação de tipo por assinatura, re-encode de imagens, remoção de EXIF/GPS (protege fontes), URLs assinadas.
+- Webhooks de pagamento com verificação de assinatura, idempotência e outbox transacional.
+- LGPD/GDPR: base legal registrada, minimização, exportação e exclusão de dados, política de retenção.
+
+## Resposta a incidentes (resumo)
+
+Detectar (alertas de erro e anomalias de tráfego) → conter (revogar credenciais, bloquear na borda) →
+erradicar → recuperar (deploy anterior / restore) → comunicar (ANPD/autoridades em até 72h quando
+houver dados pessoais envolvidos) → post-mortem sem culpados.

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hlj
+          POSTGRES_PASSWORD: hlj-ci-only
+          POSTGRES_DB: hlj_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hlj" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://hlj:hlj-ci-only@localhost:5432/hlj_test
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build content package
+        run: pnpm --filter @hlj/content build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Unit & integration tests (real PostgreSQL)
+        run: pnpm test
+      - run: pnpm build
+      - name: Dependency audit (production)
+        run: pnpm audit --prod
+      - name: Install Playwright browser
+        run: pnpm --filter @hlj/web exec playwright install --with-deps chromium
+      - name: End-to-end & accessibility tests
+        run: pnpm test:e2e
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: javascript-typescript, queries: security-extended }
+      - uses: github/codeql-action/analyze@v3
