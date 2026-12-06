@@ -1,0 +1,181 @@
+import { BadRequestException, ForbiddenException, Inject, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { ENV, type Env } from "../config/env.js";
+import { DB, type Database } from "../database/database.module.js";
+import { sessions, users, type Role } from "../database/schema.js";
+import { AuditService } from "./audit.service.js";
+import {
+  DUMMY_HASH, decryptSecret, encryptSecret, hashPassword, newTotpSecret, passwordProblems, randomToken, sha256, verifyPassword, verifyTotp,
+} from "./crypto.js";
+import { permissionsOf } from "./rbac.js";
+
+export const SESSION_COOKIE = "hlj_studio";
+export const SESSION_ABSOLUTE_MS = 12 * 60 * 60 * 1000;
+export const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
+const MAX_FAILURES = 5;
+/** Credential-endpoint throttle, resolved per request from configuration (see StudioAuthController). */
+export const credentialThrottle = { limit: 10, ttl: 60_000 };
+const LOCK_MS = 15 * 60 * 1000;
+
+export type StudioUser = { id: string; email: string; displayName: string; roles: Role[]; mfa: boolean; passwordChangedAt: Date };
+export type StudioContext = { user: StudioUser; sessionId: string };
+
+export const publicUser = (u: StudioUser) => ({ id: u.id, email: u.email, displayName: u.displayName, roles: u.roles, mfa: u.mfa, permissions: permissionsOf(u.roles) });
+
+/** Generic failure: never reveals whether the account exists, is locked or the password was wrong. */
+const invalid = () => new UnauthorizedException({ error: "invalid_credentials" });
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger("StudioAuth");
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    @Inject(ENV) private readonly env: Env,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {
+    credentialThrottle.limit = env.STUDIO_LOGIN_RATE_PER_MINUTE;
+  }
+
+  async login(input: { email: string; password: string; totp?: string }, userAgent: string | undefined) {
+    const email = input.email.trim().toLowerCase();
+    const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (!user || user.disabledAt) {
+      await verifyPassword(input.password, DUMMY_HASH); // equalise timing
+      throw invalid();
+    }
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      await verifyPassword(input.password, DUMMY_HASH);
+      await this.audit.record({ actorId: user.id, action: "auth.locked_attempt", targetType: "user", targetId: user.id });
+      throw invalid();
+    }
+    if (!(await verifyPassword(input.password, user.passwordHash))) {
+      await this.registerFailure(user.id, user.failedAttempts);
+      throw invalid();
+    }
+    if (user.totpEnabled) {
+      if (!input.totp) throw new UnauthorizedException({ error: "mfa_required" });
+      const step = verifyTotp(this.totpSecret(user.totpSecretEnc!), input.totp);
+      if (step === null || step <= user.totpLastStep) {
+        await this.registerFailure(user.id, user.failedAttempts);
+        throw new UnauthorizedException({ error: "invalid_mfa_code" });
+      }
+      await this.db.update(users).set({ totpLastStep: step }).where(eq(users.id, user.id));
+    }
+    await this.db.update(users).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(users.id, user.id));
+    const token = randomToken(32);
+    const id = sha256(token);
+    await this.db.insert(sessions).values({ id, userId: user.id, userAgent: userAgent?.slice(0, 160) ?? null, expiresAt: new Date(Date.now() + SESSION_ABSOLUTE_MS) });
+    await this.audit.record({ actorId: user.id, action: "auth.login", targetType: "user", targetId: user.id, detail: { mfa: user.totpEnabled } });
+    return { token, user: publicUser({ id: user.id, email: user.email, displayName: user.displayName, roles: user.roles, mfa: user.totpEnabled, passwordChangedAt: user.passwordChangedAt }) };
+  }
+
+  private async registerFailure(userId: string, previous: number) {
+    const failures = previous + 1;
+    const lock = failures >= MAX_FAILURES;
+    await this.db.update(users).set({ failedAttempts: lock ? 0 : failures, lockedUntil: lock ? new Date(Date.now() + LOCK_MS) : undefined }).where(eq(users.id, userId));
+    await this.audit.record({ actorId: userId, action: lock ? "auth.locked" : "auth.failed", targetType: "user", targetId: userId });
+  }
+
+  /** Resolves a session token to its user, enforcing absolute and idle expiry. */
+  async resolve(token: string | undefined): Promise<StudioContext | null> {
+    if (!token || token.length > 100) return null;
+    const id = sha256(token);
+    const [row] = await this.db
+      .select({ s: sessions, u: users })
+      .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
+      .where(and(eq(sessions.id, id), isNull(sessions.revokedAt), gt(sessions.expiresAt, sql`now()`), isNull(users.disabledAt)))
+      .limit(1);
+    if (!row) return null;
+    const now = Date.now();
+    if (now - row.s.lastSeenAt.getTime() > SESSION_IDLE_MS || row.s.createdAt < row.u.passwordChangedAt) {
+      await this.db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.id, id));
+      return null;
+    }
+    if (now - row.s.lastSeenAt.getTime() > 60_000) {
+      await this.db.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.id, id));
+    }
+    return {
+      sessionId: id,
+      user: { id: row.u.id, email: row.u.email, displayName: row.u.displayName, roles: row.u.roles, mfa: row.u.totpEnabled, passwordChangedAt: row.u.passwordChangedAt },
+    };
+  }
+
+  async logout(ctx: StudioContext) {
+    await this.db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.id, ctx.sessionId));
+    await this.audit.record({ actorId: ctx.user.id, action: "auth.logout", targetType: "user", targetId: ctx.user.id });
+  }
+
+  async listSessions(ctx: StudioContext) {
+    const rows = await this.db
+      .select({ id: sessions.id, userAgent: sessions.userAgent, createdAt: sessions.createdAt, lastSeenAt: sessions.lastSeenAt })
+      .from(sessions)
+      .where(and(eq(sessions.userId, ctx.user.id), isNull(sessions.revokedAt), gt(sessions.expiresAt, sql`now()`)))
+      .orderBy(desc(sessions.lastSeenAt));
+    // Expose a short, non-reversible handle — never the session id itself.
+    return rows.map((r) => ({ handle: r.id.slice(0, 12), current: r.id === ctx.sessionId, userAgent: r.userAgent, createdAt: r.createdAt.toISOString(), lastSeenAt: r.lastSeenAt.toISOString() }));
+  }
+
+  async revokeSession(ctx: StudioContext, handle: string) {
+    if (!/^[0-9a-f]{12}$/.test(handle)) throw new ForbiddenException({ error: "invalid_handle" });
+    const res = await this.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, ctx.user.id), sql`left(${sessions.id}, 12) = ${handle}`, isNull(sessions.revokedAt)))
+      .returning({ id: sessions.id });
+    await this.audit.record({ actorId: ctx.user.id, action: "auth.session_revoked", targetType: "user", targetId: ctx.user.id, detail: { count: res.length } });
+    return { revoked: res.length };
+  }
+
+  async revokeAllOthers(ctx: StudioContext) {
+    const res = await this.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, ctx.user.id), isNull(sessions.revokedAt), sql`${sessions.id} <> ${ctx.sessionId}`))
+      .returning({ id: sessions.id });
+    await this.audit.record({ actorId: ctx.user.id, action: "auth.sessions_revoked_all", targetType: "user", targetId: ctx.user.id, detail: { count: res.length } });
+    return { revoked: res.length };
+  }
+
+  /* ---------- TOTP enrolment ---------- */
+
+  private key(): string {
+    if (!this.env.STUDIO_SECRET_KEY) throw new ServiceUnavailableException({ error: "mfa_unavailable", message: "STUDIO_SECRET_KEY is not configured" });
+    return this.env.STUDIO_SECRET_KEY;
+  }
+  private totpSecret(enc: string) {
+    return decryptSecret(enc, this.key());
+  }
+
+  async totpSetup(ctx: StudioContext) {
+    if (ctx.user.mfa) throw new ForbiddenException({ error: "mfa_already_enabled" });
+    const secret = newTotpSecret();
+    await this.db.update(users).set({ totpSecretEnc: encryptSecret(secret, this.key()) }).where(eq(users.id, ctx.user.id));
+    const label = encodeURIComponent(`High Luxury Journal:${ctx.user.email}`);
+    return { secret, otpauthUri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent("High Luxury Journal")}&algorithm=SHA1&digits=6&period=30` };
+  }
+
+  async totpEnable(ctx: StudioContext, code: string) {
+    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+    if (!u?.totpSecretEnc || u.totpEnabled) throw new ForbiddenException({ error: "mfa_setup_required" });
+    const step = verifyTotp(this.totpSecret(u.totpSecretEnc), code);
+    if (step === null) throw new UnauthorizedException({ error: "invalid_mfa_code" });
+    await this.db.update(users).set({ totpEnabled: true, totpLastStep: step }).where(eq(users.id, u.id));
+    await this.audit.record({ actorId: u.id, action: "auth.mfa_enabled", targetType: "user", targetId: u.id });
+    return { mfa: true };
+  }
+
+  async changePassword(ctx: StudioContext, current: string, next: string) {
+    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+    if (!u || !(await verifyPassword(current, u.passwordHash))) throw invalid();
+    const problem = passwordProblems(next, u.email);
+    if (problem) throw new BadRequestException({ error: "weak_password", message: problem });
+    const now = new Date();
+    await this.db.update(users).set({ passwordHash: await hashPassword(next), passwordChangedAt: now }).where(eq(users.id, u.id));
+    // Every other session is invalidated by passwordChangedAt; keep the current one alive.
+    await this.db.update(sessions).set({ createdAt: new Date(now.getTime() + 1) }).where(eq(sessions.id, ctx.sessionId));
+    await this.audit.record({ actorId: u.id, action: "auth.password_changed", targetType: "user", targetId: u.id });
+    this.logger.log({ msg: "password_changed", userId: u.id });
+    return { ok: true };
+  }
+}

@@ -24,6 +24,12 @@ export class EditorialController {
     return this.editorial.listSections(locale);
   }
 
+  @Get("feed")
+  @Header("Cache-Control", "public, max-age=60, stale-while-revalidate=600")
+  feed() {
+    return this.editorial.feed();
+  }
+
   @Get("articles")
   @Header("Cache-Control", "public, max-age=60, stale-while-revalidate=600")
   list(@Query() query: unknown) {

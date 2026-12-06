@@ -1,15 +1,30 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { parseBody, readingMinutes } from "@hlj/content";
-import { and, asc, desc, eq, lt, lte, or, sql } from "drizzle-orm";
+import { frontPage as defaultFrontPage, parseBody, readingMinutes } from "@hlj/content";
+import { and, asc, desc, eq, inArray, isNotNull, lt, lte, or, sql } from "drizzle-orm";
 import type { Cursor } from "../common/validation.js";
 import { encodeCursor } from "../common/validation.js";
 import { DB, type Database } from "../database/database.module.js";
-import { articleRevisions, articles, sections } from "../database/schema.js";
+import { articleRevisions, articles, frontPageSlots, sections } from "../database/schema.js";
 
 type Locale = "pt" | "en";
 
-/** Only published articles whose publication time has passed are ever visible publicly. */
-const isPublic = () => and(eq(articles.status, "published"), lte(articles.publishedAt, sql`now()`));
+/**
+ * Only published articles — or scheduled ones whose time has come — are ever visible publicly.
+ * A scheduled story therefore goes live at its exact time without a background job.
+ */
+const isPublic = () => and(inArray(articles.status, ["published", "scheduled"]), lte(articles.publishedAt, sql`now()`));
+/** Retracted stories that had been public keep their URL, with a retraction notice and no body. */
+const isRetractedPublic = () => and(eq(articles.status, "retracted"), isNotNull(articles.publishedAt), lte(articles.publishedAt, sql`now()`));
+
+const SLOT_ORDER = ["cover", "lead-1", "lead-2", "lead-3", "opinion", "obsidian-1", "obsidian-2", "longread", "quiet-1", "quiet-2"] as const;
+const DEFAULT_SLOTS: Record<(typeof SLOT_ORDER)[number], string> = {
+  cover: defaultFrontPage.cover,
+  "lead-1": defaultFrontPage.leads[0], "lead-2": defaultFrontPage.leads[1], "lead-3": defaultFrontPage.leads[2],
+  opinion: defaultFrontPage.opinion,
+  "obsidian-1": defaultFrontPage.obsidian[0], "obsidian-2": defaultFrontPage.obsidian[1],
+  longread: defaultFrontPage.longread,
+  "quiet-1": defaultFrontPage.quiet[0], "quiet-2": defaultFrontPage.quiet[1],
+};
 
 @Injectable()
 export class EditorialService {
@@ -70,6 +85,63 @@ export class EditorialService {
       gated,
       blocks: gated ? null : parseBody(body),
       revisions: revisions.map((r) => ({ date: r.date, kind: r.kind, note: r.note[locale] })),
+    };
+  }
+
+  /**
+   * The whole public edition in one bilingual document, consumed by the website's
+   * statically generated pages (revalidated on publication). Members-only bodies are withheld.
+   */
+  async feed() {
+    const rows = await this.db.select().from(articles).where(or(isPublic(), isRetractedPublic())).orderBy(desc(articles.publishedAt), desc(articles.id));
+    const ids = rows.map((r) => r.id);
+    const revisions = ids.length
+      ? await this.db.select().from(articleRevisions).where(inArray(articleRevisions.articleId, ids)).orderBy(asc(articleRevisions.date), asc(articleRevisions.id))
+      : [];
+    const byArticle = new Map<string, { date: string; kind: string; note: { pt: string; en: string } }[]>();
+    for (const r of revisions) {
+      const list = byArticle.get(r.articleId) ?? [];
+      list.push({ date: r.date, kind: r.kind, note: r.note });
+      byArticle.set(r.articleId, list);
+    }
+    const live = rows.filter((r) => r.status !== "retracted");
+    const liveSlugs = new Set(live.map((r) => r.slug));
+    const slotRows = await this.db.select({ slot: frontPageSlots.slot, slug: articles.slug }).from(frontPageSlots).leftJoin(articles, eq(articles.id, frontPageSlots.articleId));
+    const curated = new Map(slotRows.filter((r) => r.slug && liveSlugs.has(r.slug)).map((r) => [r.slot, r.slug!]));
+    // Resolve every slot: curated choice, else the launch layout, else the most recent unused story.
+    const used = new Set<string>(curated.values());
+    const resolved: Record<string, string | null> = {};
+    for (const slot of SLOT_ORDER) {
+      let slug = curated.get(slot) ?? null;
+      if (!slug && liveSlugs.has(DEFAULT_SLOTS[slot]) && !used.has(DEFAULT_SLOTS[slot])) slug = DEFAULT_SLOTS[slot];
+      if (!slug) slug = live.find((r) => !used.has(r.slug))?.slug ?? null;
+      if (slug) used.add(slug);
+      resolved[slot] = slug;
+    }
+    return {
+      generatedAt: new Date().toISOString(),
+      frontPage: {
+        cover: resolved.cover,
+        leads: [resolved["lead-1"], resolved["lead-2"], resolved["lead-3"]],
+        opinion: resolved.opinion,
+        obsidian: [resolved["obsidian-1"], resolved["obsidian-2"]],
+        longread: resolved.longread,
+        quiet: [resolved["quiet-1"], resolved["quiet-2"]],
+      },
+      articles: rows.map((r) => {
+        const retracted = r.status === "retracted";
+        const withheld = retracted || r.access === "members";
+        return {
+          slug: r.slug, section: r.sectionSlug, template: r.template, access: r.access,
+          status: retracted ? "retracted" : "published",
+          title: r.title, dek: r.dek, byline: r.byline, plate: r.plate, tags: r.tags,
+          publishedAt: r.publishedAt!.toISOString().slice(0, 10),
+          updatedAt: r.updatedAt.toISOString().slice(0, 10),
+          readingMinutes: { pt: readingMinutes(r.body.pt), en: readingMinutes(r.body.en) },
+          body: withheld ? null : r.body,
+          revisions: byArticle.get(r.id) ?? [],
+        };
+      }),
     };
   }
 }

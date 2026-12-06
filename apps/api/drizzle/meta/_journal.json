@@ -8,6 +8,20 @@
       "when": 1796524933059,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796527030861,
+      "tag": "0001_studio",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796527031746,
+      "tag": "0002_audit_append_only",
+      "breakpoints": true
     }
   ]
 }

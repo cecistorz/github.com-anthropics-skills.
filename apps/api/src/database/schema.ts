@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, pgTable, serial, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigserial, boolean, check, date, index, integer, jsonb, pgTable, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Localised text is stored as {"pt": "...", "en": "..."} — new locales need no migration. */
 type L10n = { pt: string; en: string };
@@ -30,6 +30,10 @@ export const articles = pgTable("articles", {
   plate: jsonb("plate").$type<Plate>().notNull(),
   tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
   publishedAt: timestamp("published_at", { withTimezone: true }),
+  /** Optimistic concurrency token: every save must present the version it edited. */
+  version: integer("version").notNull().default(1),
+  createdBy: uuid("created_by"),
+  updatedBy: uuid("updated_by"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
@@ -50,7 +54,7 @@ export const articleRevisions = pgTable("article_revisions", {
   kind: text("kind").notNull(),
   note: jsonb("note").$type<L10n>().notNull(),
 }, (t) => [
-  check("article_revisions_kind_chk", sql`${t.kind} in ('published','updated','correction')`),
+  check("article_revisions_kind_chk", sql`${t.kind} in ('published','updated','correction','retraction')`),
   index("article_revisions_article_idx").on(t.articleId, t.date),
 ]);
 
@@ -63,3 +67,70 @@ export const milestones = pgTable("milestones", {
   title: jsonb("title").$type<L10n>().notNull(),
   text: jsonb("text").$type<L10n>().notNull(),
 }, (t) => [index("milestones_category_year_idx").on(t.category, t.year), index("milestones_year_idx").on(t.year)]);
+
+/* ===================== Studio (editorial back office) ===================== */
+
+export const ROLES = ["contributor", "editor", "chief_editor", "admin"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Stored lower-cased; uniqueness enforced on the normalised value. */
+  email: text("email").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  roles: text("roles").array().$type<Role[]>().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  /** TOTP secret encrypted with AES-256-GCM (STUDIO_SECRET_KEY); never stored in clear. */
+  totpSecretEnc: text("totp_secret_enc"),
+  totpEnabled: boolean("totp_enabled").notNull().default(false),
+  /** Last accepted TOTP time-step: prevents code replay. */
+  totpLastStep: integer("totp_last_step").notNull().default(0),
+  failedAttempts: smallint("failed_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  disabledAt: timestamp("disabled_at", { withTimezone: true }),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Server-side sessions. Only the SHA-256 of the session token is stored. No IP addresses are kept. */
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (t) => [index("sessions_user_idx").on(t.userId)]);
+
+/** Full content snapshot on every save: versioning and the basis for diff/restore. */
+export const articleVersions = pgTable("article_versions", {
+  id: serial("id").primaryKey(),
+  articleId: uuid("article_id").notNull().references(() => articles.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+  authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+  note: text("note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("article_versions_unique").on(t.articleId, t.version)]);
+
+/** Append-only audit trail (UPDATE/DELETE blocked by trigger, see migration 0002). */
+export const auditLog = pgTable("audit_log", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  /** Restrict: accounts are disabled, never deleted, so the trail always resolves its actors. */
+  actorId: uuid("actor_id").references(() => users.id, { onDelete: "restrict" }),
+  action: text("action").notNull(),
+  targetType: text("target_type"),
+  targetId: text("target_id"),
+  detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+}, (t) => [index("audit_log_at_idx").on(t.at.desc()), index("audit_log_target_idx").on(t.targetType, t.targetId)]);
+
+/** Manual front-page curation: editorial slots → article. Empty slots are filled with the latest stories. */
+export const frontPageSlots = pgTable("front_page_slots", {
+  slot: text("slot").primaryKey(),
+  articleId: uuid("article_id").references(() => articles.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+});

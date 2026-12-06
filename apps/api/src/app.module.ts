@@ -9,6 +9,7 @@ import { EditorialController } from "./editorial/editorial.controller.js";
 import { EditorialService } from "./editorial/editorial.service.js";
 import { HealthController } from "./health/health.controller.js";
 import { HeritageController } from "./heritage/heritage.controller.js";
+import { StudioModule } from "./studio/studio.module.js";
 
 @Module({})
 export class AppModule implements NestModule {
@@ -21,6 +22,7 @@ export class AppModule implements NestModule {
         // storage and keep edge rate limiting at the CDN/WAF (see docs/architecture.md).
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }]),
         DatabaseModule,
+        StudioModule,
       ],
       controllers: [HealthController, EditorialController, HeritageController],
       providers: [

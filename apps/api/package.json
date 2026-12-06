@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env dist/database/migrate.js",
-    "db:seed": "node --env-file-if-exists=.env dist/database/seed.js"
+    "db:seed": "node --env-file-if-exists=.env dist/database/seed.js",
+    "studio:create-user": "node --env-file-if-exists=.env dist/studio/create-user.js"
   },
   "dependencies": {
     "@hlj/content": "workspace:*",
@@ -20,6 +21,7 @@
     "@nestjs/platform-express": "^11.1.0",
     "@nestjs/throttler": "^6.4.0",
     "drizzle-orm": "^0.45.0",
+    "express": "^5.2.1",
     "helmet": "^8.1.0",
     "pg": "^8.16.0",
     "reflect-metadata": "^0.2.2",

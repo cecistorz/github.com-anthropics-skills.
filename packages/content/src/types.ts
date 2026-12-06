@@ -43,7 +43,7 @@ export type ArticleTemplate = z.infer<typeof ArticleTemplate>;
 
 export const Revision = z.object({
   date: z.iso.date(),
-  kind: z.enum(["published", "updated", "correction"]),
+  kind: z.enum(["published", "updated", "correction", "retraction"]),
   note: LocalizedText,
 });
 export type Revision = z.infer<typeof Revision>;

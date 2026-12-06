@@ -12,7 +12,23 @@ const Env = z.object({
     .pipe(z.array(z.string().url())),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(120),
+  /** Sign-in attempts per client per minute on the Studio's credential endpoints. */
+  STUDIO_LOGIN_RATE_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(10),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** 32 random bytes, base64. Encrypts TOTP secrets at rest. Required for MFA enrolment. */
+  STUDIO_SECRET_KEY: z
+    .string()
+    .optional()
+    .refine((k) => k === undefined || Buffer.from(k, "base64").length === 32, "must be 32 bytes, base64-encoded"),
+  /** Browser origins allowed to perform Studio mutations (defaults to CORS_ORIGINS). */
+  STUDIO_ORIGINS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean))
+    .pipe(z.array(z.string().url())),
+  /** Signed on-demand revalidation of the public site after publication. */
+  WEB_REVALIDATE_URL: z.string().url().optional(),
+  REVALIDATE_SECRET: z.string().min(32).optional(),
 });
 export type Env = z.infer<typeof Env>;
 
