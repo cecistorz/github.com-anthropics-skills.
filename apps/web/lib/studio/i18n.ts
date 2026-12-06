@@ -12,7 +12,7 @@ const pt = {
     invalid: "Credenciais inválidas.", invalidMfa: "Código inválido ou já utilizado. Aguarde o próximo.",
     mfaRequired: "Informe o código do seu aplicativo autenticador.", throttled: "Muitas tentativas. Aguarde um minuto.",
   },
-  unavailable: { heading: "Studio indisponível", text: "O site não está conectado à API da redação (HLJ_API_ORIGIN). Em modo estático, a edição de lançamento é servida diretamente do pacote de conteúdo." },
+  unavailable: { heading: "Studio indisponível", text: "O site não está conectado à API da redação. Em modo estático, a edição de lançamento é servida diretamente do pacote de conteúdo." },
   common: {
     loading: "Carregando…", save: "Salvar", saving: "Salvando…", saved: "Salvo", cancel: "Cancelar", retry: "Tentar novamente",
     error: "Algo deu errado. A ação não foi concluída.", conflict: "Outra pessoa salvou esta matéria antes de você. Recarregue para ver a versão atual.",
@@ -62,7 +62,7 @@ const en: StudioDict = {
     invalid: "Invalid credentials.", invalidMfa: "Invalid or already-used code. Wait for the next one.",
     mfaRequired: "Enter the code from your authenticator app.", throttled: "Too many attempts. Wait a minute.",
   },
-  unavailable: { heading: "Studio unavailable", text: "The site is not connected to the newsroom API (HLJ_API_ORIGIN). In static mode the launch edition is served straight from the content package." },
+  unavailable: { heading: "Studio unavailable", text: "The site is not connected to the newsroom API. In static mode the launch edition is served straight from the content package." },
   common: {
     loading: "Loading…", save: "Save", saving: "Saving…", saved: "Saved", cancel: "Cancel", retry: "Try again",
     error: "Something went wrong. The action was not completed.", conflict: "Someone else saved this story before you. Reload to see the current version.",

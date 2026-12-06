@@ -107,6 +107,62 @@ test.describe("heritage archive", () => {
   });
 });
 
+test.describe("heritage chapters", () => {
+  test("chapters navigate, carry essays and link milestones to full stories", async ({ page }) => {
+    await page.goto("/en/heritage");
+    const chapters = page.getByRole("navigation", { name: "Chapters of the archive" });
+    await expect(chapters.getByRole("link")).toHaveCount(await page.locator(".heritage__era").count());
+    await expect(page.locator(".chapter-head__essay").first()).not.toBeEmpty();
+    const story = page.locator("#concorde-1969").getByRole("link", { name: /Read the story/ });
+    await story.click();
+    await expect(page).toHaveURL(/\/en\/article\/concorde-the-three-hour-atlantic$/);
+  });
+});
+
+test.describe("search", () => {
+  test("lists every story, then narrows accent-insensitively across stories and milestones", async ({ page }) => {
+    await page.goto("/pt/search");
+    await expect(page.getByRole("heading", { name: "Todas as reportagens" })).toBeVisible();
+    const all = await page.locator(".search__item").count();
+    expect(all).toBeGreaterThanOrEqual(10);
+    await page.getByLabel("Termos de busca").fill("turbilhao");
+    await expect(page.getByRole("heading", { name: "Marcos do arquivo" })).toBeVisible();
+    await expect(page.locator(".search__item--milestone").first()).toContainText("turbilhão");
+    await expect(page).toHaveURL(/\?q=turbilhao$/);
+    await page.getByLabel("Termos de busca").fill("zzzz nothing");
+    await expect(page.getByText(/Nenhum resultado/)).toBeVisible();
+  });
+  test("a shared query is restored from the address", async ({ page }) => {
+    await page.goto("/en/search?q=palladio");
+    await expect(page.getByLabel("Search terms")).toHaveValue("palladio");
+    await expect(page.getByRole("link", { name: "Palladio and the idea of the villa" })).toBeVisible();
+  });
+});
+
+test.describe("social cards", () => {
+  test("articles and the house card are generated PNGs referenced in metadata", async ({ page, request }) => {
+    await page.goto("/en/article/faberge-and-the-imperial-eggs");
+    const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(og).toMatch(/\/en\/article\/faberge-and-the-imperial-eggs\/opengraph-image/);
+    const img = await request.get(new URL(og!).pathname + new URL(og!).search);
+    expect(img.status()).toBe(200);
+    expect(img.headers()["content-type"]).toBe("image/png");
+    expect((await request.get("/pt/opengraph-image")).headers()["content-type"]).toBe("image/png");
+  });
+});
+
+test.describe("studio", () => {
+  test("is noindex and states plainly when the newsroom API is not connected", async ({ page, request }) => {
+    const res = await request.get("/studio");
+    expect(res.headers()["x-robots-tag"]).toContain("noindex");
+    expect(res.headers()["cache-control"]).toContain("no-store");
+    await page.goto("/studio");
+    // In static mode (no API configured) the Studio must not pretend to work.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Studio (indisponível|unavailable)/);
+    await expect(page.getByRole("button", { name: /Tentar novamente|Try again/ })).toBeVisible();
+  });
+});
+
 test.describe("routing & feeds", () => {
   test("unknown article returns 404", async ({ request }) => {
     expect((await request.get("/pt/article/does-not-exist")).status()).toBe(404);
@@ -130,7 +186,7 @@ test.describe("routing & feeds", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy"]) {
+  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/search", "/en/search?q=concorde", "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });

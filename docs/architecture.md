@@ -3,13 +3,13 @@
 ## Visão geral
 
 ```
-Leitores (web · mobile)            Redação (Studio — Nível II)
+Leitores (web · mobile)            Redação (Studio, /studio)
           │                                   │
           ▼                                   ▼
    CDN + WAF (Cloudflare ou equivalente — a contratar)
           │
           ▼
- apps/web  Next.js 16 (App Router, SSG)  ──►  apps/api  NestJS 11 (monólito modular)
+ apps/web  Next.js 16 (SSG + ISR)  ──/v1/feed, /api/studio──►  apps/api  NestJS 11
           │                                   │
           └──────── packages/content ─────────┤
                     (modelo editorial,         ▼
@@ -17,7 +17,7 @@ Leitores (web · mobile)            Redação (Studio — Nível II)
 ```
 
 **Monólito modular, sem microsserviços.** Um único serviço de API com módulos de domínio
-(`editorial`, `heritage`, `health`), um frontend estático e um pacote de domínio compartilhado.
+(`editorial`, `heritage`, `health`, `studio`), um frontend estático e um pacote de domínio compartilhado.
 Microsserviços, Kubernetes, filas e busca dedicada só entram quando houver uma necessidade mensurável
 (ver ADR-0001).
 
@@ -26,22 +26,20 @@ Microsserviços, Kubernetes, filas e busca dedicada só entram quando houver uma
 | Caminho | Responsabilidade |
 |---|---|
 | `packages/content` | Tipos, schemas Zod, seções, artigos da edição de lançamento, Arquivo Histórico, calendário, parser de marcação segura. Fonte única de verdade para web e API. |
-| `apps/web` | Jornal público bilíngue (pt/en), gerado estaticamente (74 páginas). Design system, SEO, RSS, sitemap, acessibilidade. |
-| `apps/api` | API pública somente leitura `/v1`: seções, artigos (paginação por cursor), marcos; health checks; migrações e seed. |
+| `apps/web` | Jornal público bilíngue (pt/en), pré-renderizado e revalidado (ISR). Busca no dispositivo, cartões Open Graph, Studio (layout raiz próprio), design system, SEO, RSS, sitemap, acessibilidade. |
+| `apps/api` | API pública `/v1` (feed, seções, artigos com cursor, marcos), API do Studio `/v1/studio` (auth, MFA, RBAC, fluxo, primeira página, usuários, auditoria), health checks, migrações e seed. |
 
-## Fluxo de conteúdo hoje
+## Fluxo de conteúdo
 
-1. O conteúdo da edição de lançamento vive em `packages/content` e é validado no build (um registro inválido quebra o build, não a página).
-2. `apps/web` gera HTML estático a partir dele — sem dependência de runtime da API, o que maximiza disponibilidade e performance.
-3. `apps/api` semeia o PostgreSQL a partir do mesmo pacote (`db:seed`, idempotente) e expõe a API pública.
-
-**Próximo passo (Nível II):** o Studio passa a escrever no PostgreSQL; o web passa a ler da API com
-revalidação sob demanda (ISR por tag) disparada na publicação. O modelo de dados já suporta o fluxo
-(`status`: draft → in_review → approved → scheduled → published → retracted; `article_revisions`).
+1. A redação escreve no Studio; cada gravação é validada (Zod), versionada e auditada.
+2. Publicar, corrigir, retratar ou curar a primeira página dispara um POST assinado (HMAC) para `apps/web/app/api/revalidate`, que invalida a tag `edition`.
+3. `apps/web` relê `/v1/feed`, valida matéria a matéria (um registro inválido é ignorado e registrado, nunca derruba a edição) e regenera as páginas. Sem sinal, a edição é revalidada a cada 5 minutos.
+4. Se a API configurada estiver fora do ar, o build falha e, em produção, o Next continua servindo a última edição boa; nunca recai em conteúdo empacotado, o que poderia ressuscitar uma matéria retratada.
+5. Sem `HLJ_API_ORIGIN`, o site serve a edição de lançamento de `packages/content` (modo estático), que também semeia o banco (`db:seed`, que não sobrescreve matérias editadas no Studio).
 
 ## Decisões de engenharia
 
-- **Somente leitura pública.** A API não aceita corpos de requisição (`bodyParser: false`) nem métodos de escrita.
+- **Escrita só no Studio.** A API pública não aceita corpos; o parser JSON (512 kB) existe apenas em `/v1/studio`, sempre com `Cache-Control: no-store`.
 - **Visibilidade no servidor.** Só `status = 'published' AND published_at <= now()` é público; o agendamento funciona por construção (testado).
 - **Paywall no servidor.** Artigos `access = 'members'` retornam metadados sem corpo enquanto não houver autenticação (testado).
 - **Paginação por keyset** (`published_at DESC, id DESC`) com índices compostos dedicados; cursor opaco e validado.
@@ -56,7 +54,7 @@ revalidação sob demanda (ISR por tag) disparada na publicação. O modelo de d
 | Nível | Escopo | Estado |
 |---|---|---|
 | I — Foundation | Monorepo, design system, frontend editorial, API, banco, segurança básica, CI | **Implementado** |
-| II — Prestige | Studio (CMS) com RBAC, fluxo editorial, agendamento, mídia, Inner Circle com passkeys | Planejado |
+| II — Prestige | Studio com RBAC, MFA, fluxo editorial, agendamento, auditoria, revalidação sob demanda | **Implementado** (mídia e Inner Circle com passkeys: planejado) |
 | III — Excellence | RUM de Core Web Vitals, testes de carga, DAST, Redis (cache/rate limit distribuído) | Planejado |
 | IV — Intelligence | Busca semântica (pgvector), recomendações, apoio à tradução — sempre com revisão humana | Planejado |
 | V — Sovereign | Alta disponibilidade, réplicas, DR testado, observabilidade distribuída (OpenTelemetry) | Planejado |

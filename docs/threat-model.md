@@ -1,6 +1,6 @@
 # Threat model e controles de segurança
 
-Escopo: Nível I (site público estático + API pública somente leitura). Referências: OWASP ASVS 4.0.3
+Escopo: site público (SSG/ISR), API pública somente leitura, Studio autenticado e webhook de revalidação. Referências: OWASP ASVS 4.0.3
 (L2 como meta), OWASP Top 10 2021, OWASP API Security Top 10 2023.
 
 > Nenhum sistema é invulnerável. Este documento registra controles implementados, como foram
@@ -30,6 +30,15 @@ Escopo: Nível I (site público estático + API pública somente leitura). Refer
 | Segredos no repositório | Git | `.env*` ignorados, `.env.example` sem valores reais, gitleaks no CI | CI |
 | Dependências vulneráveis | Supply chain | `pnpm audit`, Dependabot, CodeQL (SAST), lockfile congelado no CI | `pnpm audit`: 0 vulnerabilidades |
 | Configuração insegura | Deploy | Env validado com Zod no boot; mensagens sem valores | Teste unitário |
+| Roubo de sessão do Studio | XSS, rede | Cookie `hlj_studio` `HttpOnly; SameSite=Strict` (e `Secure` em produção); só o sha256 do token é guardado; expiração absoluta (12 h) e por inatividade (2 h); revogação individual e "encerrar as outras"; troca de senha invalida as demais sessões | Testes de integração |
+| Força bruta / credential stuffing | Login | scrypt; bloqueio após 5 falhas por 15 min; limite por cliente (`STUDIO_LOGIN_RATE_PER_MINUTE`); hash fictício contra enumeração por tempo; resposta idêntica para conta inexistente | Testes de integração |
+| Conta privilegiada comprometida | Senha vazada | TOTP (RFC 6238) obrigatório para publicar, curar, gerir usuários e ler auditoria; segredo cifrado com AES-256-GCM; código não reutilizável | Testes unitários (vetores RFC) e de integração |
+| CSRF | Navegador | Cabeçalho `x-hlj-studio: 1` obrigatório + allowlist de `Origin`; API exposta no mesmo domínio por rewrite | Testes de integração |
+| Escalada de privilégio / BOLA | API do Studio | RBAC por permissão; colaborador só edita o próprio rascunho; proteção do último admin e contra autobloqueio | Testes de integração |
+| Edição concorrente / perda de texto | Studio | Concorrência otimista (`expectedVersion`) e snapshot de cada versão | Testes de integração |
+| Alteração silenciosa de matéria publicada | Studio | Edição pós-publicação exige revisão pública (atualização ou correção com nota); retratação registrada e corpo retirado; slug travado | Testes de integração |
+| Repúdio / adulteração da auditoria | Banco | `audit_log` append-only por trigger (bloqueia UPDATE, DELETE, TRUNCATE); FK `restrict` para o autor | Teste de integração |
+| Revalidação forjada | Webhook | HMAC-SHA256 `t=…,v1=…` com tolerância de 5 min, comparação em tempo constante, limite de tamanho | Revisão; fluxo e2e |
 | Rastreamento de leitores | Privacidade | Sem cookies de rastreamento, sem terceiros; tema/idioma/biblioteca locais | Revisão; CSP `connect-src 'self'` |
 
 ## Headers (web)
@@ -47,17 +56,16 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 1. **CSP com `'unsafe-inline'` em `script-src`.** As páginas são estáticas; o Next.js injeta scripts inline de payload RSC que não podem ser previstos por hash. **Verificado:** uma política só com hash bloqueia a hidratação. Mitigação: nenhum conteúdo é renderizado como HTML bruto, então não há vetor de injeção conhecido. Caminho: nonces via `proxy.ts` (custa a geração estática) quando houver conteúdo de usuários ou áreas autenticadas.
 2. **Rate limit em memória por instância.** Com múltiplas instâncias o limite efetivo se multiplica. Caminho: storage em Redis e rate limit na borda (WAF).
 3. **Sem WAF/anti-DDoS ainda.** Depende de contratação (Cloudflare recomendado).
-4. **Sem autenticação** porque não há área autenticada no Nível I. O Inner Circle não aceita adesões nem pagamentos.
+4. **Sem passkeys ainda.** O Studio usa senha + TOTP; WebAuthn é o próximo passo. O Inner Circle não aceita adesões nem pagamentos.
+7. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
+8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
 5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
 6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
 
-## Plano para o Nível II (Inner Circle e Studio)
+## Próximos controles (Inner Circle e evolução do Studio)
 
 - Passkeys (WebAuthn) como método primário; TOTP como alternativa; sem SMS.
-- Sessões em cookie `HttpOnly; Secure; SameSite=Lax`, rotação e revogação remota; listagem de sessões ativas.
-- RBAC (repórter, editor, editor-chefe, jurídico, admin) e verificação de objeto por recurso (BOLA).
-- Trilha de auditoria append-only de ações administrativas e de acesso a dados sensíveis.
-- Respostas idênticas para e-mail existente ou não (anti-enumeração); limites por conta e IP.
+- Papel jurídico (revisão legal antes da publicação).
 - Uploads: validação de tipo por assinatura, re-encode de imagens, remoção de EXIF/GPS (protege fontes), URLs assinadas.
 - Webhooks de pagamento com verificação de assinatura, idempotência e outbox transacional.
 - LGPD/GDPR: base legal registrada, minimização, exportação e exclusão de dados, política de retenção.
