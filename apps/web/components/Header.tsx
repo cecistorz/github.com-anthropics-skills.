@@ -17,6 +17,7 @@ export function Header({ locale, t, variant = "full" }: { locale: Locale; t: Dic
           <span>{t.edition} Nº {roman(EDITION.number)}</span>
         </p>
         <div className="topbar__tools">
+          <Link href={href.search(locale)} className="topbar__link topbar__link--search">{t.nav.search}</Link>
           <Link href={href.innerCircle(locale)} className="topbar__link">{t.nav.innerCircle}</Link>
           <LocaleSwitch locale={locale} label={t.language.switchTo} short={t.language.short} />
           <ThemeToggle toDark={t.theme.toDark} toLight={t.theme.toLight} />

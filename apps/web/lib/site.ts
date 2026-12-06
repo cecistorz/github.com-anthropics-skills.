@@ -14,6 +14,7 @@ export const href = {
   calendar: (l: Locale) => `/${l}/calendar`,
   innerCircle: (l: Locale) => `/${l}/inner-circle`,
   library: (l: Locale) => `/${l}/library`,
+  search: (l: Locale) => `/${l}/search`,
   about: (l: Locale) => `/${l}/about`,
   feed: (l: Locale) => `/${l}/feed.xml`,
 };
