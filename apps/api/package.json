@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@hlj/content": "workspace:*",
-    "@nestjs/common": "^11.1.0",
+    "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
     "@nestjs/throttler": "^6.4.0",
