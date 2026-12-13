@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lábia</title>
+<meta name="claude:search" content="Lábia é um app de idiomas com desafios diários de escrita, leitura, fala e escuta em inglês, espanhol, francês e italiano. Um corvo de smoking chamado Conde corrige cada resposta com deboche e palavrão, e há um modo de conversa com o tutor. Visual escuro vinho e champanhe, estilo luxo jovem, parecido com apps de idioma gamificados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a0d;--s1:#1d1015;--s2:#2a171f;--line:#3a2229;--ink:#f4ece4;--mute:#b9a49c;--acc:#ff4f3f;--gold:#dcc290;--gold2:#a88d5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Manrope,sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{font:800 26px/1 Syne,sans-serif;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:baseline;gap:8px}
+.logo i{font-style:normal;color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--s1);font-size:14px;font-weight:700;white-space:nowrap}
+.chip b{color:var(--gold)}
+select.chip{appearance:none;min-height:40px;padding-right:14px}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;padding:10px 14px;border-radius:999px;font-weight:700;color:var(--mute);min-height:44px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.btn.acc{background:var(--acc);color:#1a0604}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+main{padding-block:clamp(20px,3vw,40px) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.stage{min-height:0}.crow{width:200px;margin-top:64px}header{position:static}}
+.stage{position:relative;border-radius:28px;background:radial-gradient(120% 90% at 50% 18%,#3b1d27 0%,#1a0c11 62%);overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+.bubble{position:absolute;top:22px;left:22px;right:22px;background:var(--ink);color:#160a0e;border-radius:20px 20px 20px 6px;padding:14px 18px;font:700 clamp(17px,2.1vw,21px)/1.25 Syne,sans-serif;transition:transform .25s}
+.bubble.bad{background:var(--acc);color:#1a0604}
+.bubble.good{background:var(--gold);color:#1a120a}
+.crow{width:min(100%,340px);margin:70px auto 0;display:block}
+.crow .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.crow.shake .bob{animation:shake .5s ease-in-out 2}
+.crow.hop .bob{animation:hop .45s ease-out 2}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-6deg)}75%{transform:translateX(10px) rotate(6deg)}}
+@keyframes hop{50%{transform:translateY(-22px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stage .name{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-top:8px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-weight:700;color:var(--ink);min-height:44px}
+.toggle span{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative}
+.toggle span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:left .2s}
+.toggle[aria-pressed=true] span{background:var(--acc)}
+.toggle[aria-pressed=true] span::after{left:21px;background:#fff}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:18px}
+.panel h1{font-size:clamp(32px,4.4vw,50px)}
+.mute{color:var(--mute)}
+.drop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.drop{grid-template-columns:minmax(0,1fr)}}
+.track{background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:136px}
+.track:hover{border-color:var(--gold2)}
+.track h3{font-size:22px}
+.track .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.pips i{height:6px;border-radius:3px;background:var(--line)}
+.pips i.ok{background:var(--gold)}.pips i.no{background:var(--acc)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font:800 clamp(28px,3.4vw,40px)/1 Syne,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(20px,3vw,40px)}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stat small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+/* exercise */
+.ex{display:flex;flex-direction:column;gap:16px}
+.ex .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{height:8px;background:var(--s2);border-radius:4px;overflow:hidden;flex:1 1 160px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.prompt{font:700 clamp(24px,3.2vw,36px)/1.15 Syne,sans-serif}
+.hint{font-size:15px;color:var(--mute)}
+textarea,input[type=text]{width:100%;font-size:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;resize:vertical;min-height:60px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:52px;font-weight:600}
+.opt.right{border-color:var(--gold);background:#3a2e1c}.opt.wrong{border-color:var(--acc);background:#3e1714}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.fb{border-radius:16px;padding:14px 16px;background:var(--s2);border:1px solid var(--line)}
+.fb b{color:var(--gold)}
+.fb.bad b{color:var(--acc)}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:#1a0604;display:grid;place-items:center;margin:6px auto}
+.mic.on{background:var(--gold)}
+.mic svg{width:40px;height:40px}
+.heard{min-height:28px;text-align:center;font-size:18px}
+.say{display:inline-flex;align-items:center;gap:8px}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding-right:4px}
+.msg{max-width:85%;padding:12px 16px;border-radius:18px;background:var(--s2);white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg .fix{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--gold);font-size:15px}
+.scen{display:flex;gap:8px;flex-wrap:wrap}
+.scen button{min-height:44px}
+.scen button[aria-pressed=true]{background:var(--gold);color:#1a120a;border-color:var(--gold)}
+/* onboarding */
+.ob{display:grid;gap:12px}
+.ob .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ob .grid button{min-height:64px;border-radius:18px;border:1px solid var(--line);background:var(--s2);font-weight:700;text-align:left;padding:12px 16px}
+.ob .grid button[aria-pressed=true]{border-color:var(--gold);background:#3a2e1c}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-block:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">lábia<i>.</i></div>
+  <nav aria-label="Seções">
+    <button id="nHome" aria-current="true">Hoje</button>
+    <button id="nChat">Conversa</button>
+    <button id="nPlan">Plano</button>
+  </nav>
+  <select id="lang" class="chip" aria-label="Idioma">
+    <option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option><option value="it">Italiano</option>
+  </select>
+  <span class="chip" title="Sequência de dias">Sequência <b id="hStreak">0</b></span>
+  <span class="chip" title="Pontos de experiência">XP <b id="hXp">0</b></span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="stage">
+      <div class="bubble" id="bubble" aria-live="polite">Fala logo. Não tenho o dia todo.</div>
+      <svg class="crow" id="crow" viewBox="0 0 300 320" aria-label="O Conde, um corvo de smoking com monóculo">
+        <ellipse cx="150" cy="306" rx="96" ry="12" fill="#0a0507"/>
+        <g class="bob">
+          <path d="M70 300 L104 250 L196 250 L230 300Z" fill="#160b10"/>
+          <path d="M150 300 L138 296 L142 280 L150 300 L158 280 L162 296Z" fill="#d9a441"/>
+          <ellipse cx="150" cy="200" rx="88" ry="96" fill="#26141c"/>
+          <path d="M70 190 Q60 260 110 296 L92 210Z" fill="#1a0d13"/>
+          <path d="M230 190 Q240 260 190 296 L208 210Z" fill="#1a0d13"/>
+          <path d="M150 118 Q112 160 116 290 L184 290 Q188 160 150 118Z" fill="#f1e7dc"/>
+          <path d="M150 128 Q126 170 130 290 L150 290Z" fill="#d8cbbd"/>
+          <circle cx="150" cy="210" r="4" fill="#1a0d13"/><circle cx="150" cy="236" r="4" fill="#1a0d13"/><circle cx="150" cy="262" r="4" fill="#1a0d13"/>
+          <path d="M118 150 L150 166 L118 182Z M182 150 L150 166 L182 182Z" fill="#ff4f3f"/>
+          <circle cx="150" cy="166" r="7" fill="#c23a2e"/>
+          <ellipse cx="150" cy="92" rx="66" ry="62" fill="#2d1720"/>
+          <path d="M96 70 Q120 30 170 36 Q140 50 128 74Z" fill="#3c2029"/>
+          <path d="M150 30 Q138 6 156 0 Q150 14 166 26Z" fill="#2d1720"/>
+          <path d="M150 96 L224 112 L150 124Z" fill="#cf9b3c"/>
+          <path d="M150 112 L224 112 L150 124Z" fill="#a87a28"/>
+          <g id="eyes">
+            <circle cx="122" cy="86" r="15" fill="#f4ece4"/><circle cx="126" cy="88" r="7" fill="#0a0507"/>
+            <circle cx="178" cy="86" r="15" fill="#f4ece4"/><circle cx="182" cy="88" r="7" fill="#0a0507"/>
+          </g>
+          <path id="brow" d="M104 66 L140 74 M196 66 L160 74" stroke="#0a0507" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="178" cy="86" r="21" fill="none" stroke="#dcc290" stroke-width="4"/>
+          <path d="M197 96 Q214 140 196 190" fill="none" stroke="#dcc290" stroke-width="2"/>
+          <path d="M84 48 L216 48 L200 40 L192 6 L108 6 L100 40Z" fill="#0e0709"/>
+          <rect x="104" y="30" width="92" height="10" fill="#ff4f3f"/>
+        </g>
+      </svg>
+      <div class="name">
+        <span><b style="color:var(--ink)">O Conde</b> · seu professor. Educado ele não é.</span>
+        <button class="toggle" id="rude" aria-pressed="true">Boca suja <span></span></button>
+      </div>
+    </div>
+
+    <div class="panel" id="view"></div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+</main>
+
+<footer><div class="wrap">Todo dia à meia-noite caem 40 desafios novos: 10 de escrita, 10 de leitura, 10 de fala e 10 de escuta, para cada idioma. Seu progresso fica salvo neste navegador e, se você estiver logado, na sua conta.</div></footer>
+
+<script>
+{
+// ---------- content: [pt, en, es, fr, it]; alternatives separated by |
+const S=[
+["Eu preciso de um café agora.","I need a coffee now.","Necesito un café ahora.","J'ai besoin d'un café maintenant.","Ho bisogno di un caffè adesso.|Ho bisogno di un caffè ora."],
+["Onde fica a estação de trem?","Where is the train station?|Where's the train station?","¿Dónde está la estación de tren?","Où est la gare ?|Où se trouve la gare ?","Dov'è la stazione dei treni?|Dov'è la stazione?"],
+["Eu não entendo.","I don't understand.|I do not understand.","No entiendo.|Yo no entiendo.","Je ne comprends pas.","Non capisco."],
+["Você pode falar mais devagar?","Can you speak more slowly?|Could you speak more slowly?","¿Puedes hablar más despacio?|¿Puede hablar más despacio?","Tu peux parler plus lentement ?|Pouvez-vous parler plus lentement ?","Puoi parlare più lentamente?|Può parlare più lentamente?"],
+["A conta, por favor.","The bill, please.|The check, please.","La cuenta, por favor.","L'addition, s'il vous plaît.","Il conto, per favore."],
+["Quanto custa isso?","How much is this?|How much does this cost?","¿Cuánto cuesta esto?","Combien ça coûte ?|Ça coûte combien ?","Quanto costa questo?|Quanto costa?"],
+["Eu moro em São Paulo.","I live in São Paulo.|I live in Sao Paulo.","Vivo en São Paulo.|Yo vivo en São Paulo.","J'habite à São Paulo.|Je vis à São Paulo.","Abito a San Paolo.|Vivo a San Paolo.|Abito a São Paulo."],
+["Estou atrasado de novo.","I'm late again.|I am late again.","Llego tarde otra vez.|Llego tarde de nuevo.","Je suis encore en retard.","Sono di nuovo in ritardo.|Sono in ritardo di nuovo."],
+["Qual é o seu nome?","What's your name?|What is your name?","¿Cómo te llamas?|¿Cuál es tu nombre?","Comment tu t'appelles ?|Comment vous appelez-vous ?","Come ti chiami?|Qual è il tuo nome?"],
+["Eu gosto muito dessa música.","I really like this song.|I like this song a lot.","Me gusta mucho esta canción.","J'aime beaucoup cette chanson.","Mi piace molto questa canzone."],
+["Hoje está muito frio.","It's very cold today.|It is very cold today.|Today it's very cold.","Hoy hace mucho frío.","Il fait très froid aujourd'hui.|Aujourd'hui il fait très froid.","Oggi fa molto freddo."],
+["Vamos sair hoje à noite?","Shall we go out tonight?|Should we go out tonight?|Let's go out tonight?","¿Salimos esta noche?|¿Vamos a salir esta noche?","On sort ce soir ?","Usciamo stasera?"],
+["Eu esqueci minha senha.","I forgot my password.","Olvidé mi contraseña.","J'ai oublié mon mot de passe.","Ho dimenticato la mia password.|Ho dimenticato la password."],
+["O ônibus está cheio.","The bus is full.","El autobús está lleno.","Le bus est plein.","L'autobus è pieno."],
+["Eu trabalho de casa.","I work from home.","Trabajo desde casa.|Yo trabajo desde casa.","Je travaille de chez moi.|Je travaille à la maison.","Lavoro da casa."],
+["Ela é minha melhor amiga.","She is my best friend.|She's my best friend.","Ella es mi mejor amiga.|Es mi mejor amiga.","C'est ma meilleure amie.|Elle est ma meilleure amie.","Lei è la mia migliore amica.|È la mia migliore amica."],
+["Estou com fome.","I'm hungry.|I am hungry.","Tengo hambre.","J'ai faim.","Ho fame."],
+["Que horas são?","What time is it?","¿Qué hora es?","Quelle heure est-il ?","Che ore sono?|Che ora è?"],
+["Eu nunca estive em Paris.","I have never been to Paris.|I've never been to Paris.","Nunca he estado en París.|Nunca estuve en París.","Je ne suis jamais allé à Paris.|Je ne suis jamais allée à Paris.","Non sono mai stato a Parigi.|Non sono mai stata a Parigi."],
+["Pode me ajudar?","Can you help me?|Could you help me?","¿Puedes ayudarme?|¿Me puedes ayudar?|¿Puede ayudarme?","Tu peux m'aider ?|Pouvez-vous m'aider ?","Puoi aiutarmi?|Mi puoi aiutare?|Può aiutarmi?"],
+["O filme foi incrível.","The movie was amazing.|The film was amazing.|The movie was incredible.","La película fue increíble.","Le film était incroyable.","Il film era incredibile."],
+["Eu vou dormir cedo hoje.","I'm going to sleep early today.|I'm going to bed early today.","Hoy voy a dormir temprano.|Voy a dormir temprano hoy.","Je vais dormir tôt aujourd'hui.|Je vais me coucher tôt aujourd'hui.","Oggi vado a dormire presto.|Vado a dormire presto oggi."],
+["A comida está fria.","The food is cold.","La comida está fría.","La nourriture est froide.|Le repas est froid.","Il cibo è freddo."],
+["Meu celular está sem bateria.","My phone is out of battery.|My phone's battery is dead.|My phone is dead.","Mi teléfono no tiene batería.|Mi celular no tiene batería.|Mi móvil no tiene batería.","Mon téléphone n'a plus de batterie.","Il mio telefono è scarico.|Il mio cellulare è scarico."],
+["Eu quero aprender a cozinhar.","I want to learn to cook.|I want to learn how to cook.","Quiero aprender a cocinar.","Je veux apprendre à cuisiner.","Voglio imparare a cucinare."],
+["Não tenho tempo.","I don't have time.|I have no time.","No tengo tiempo.","Je n'ai pas le temps.","Non ho tempo."],
+["Isso não faz sentido.","That doesn't make sense.|This doesn't make sense.|That makes no sense.","Eso no tiene sentido.|Esto no tiene sentido.","Ça n'a pas de sens.|Cela n'a pas de sens.","Non ha senso.|Questo non ha senso."],
+["Estou aprendendo um novo idioma.","I'm learning a new language.|I am learning a new language.","Estoy aprendiendo un nuevo idioma.|Estoy aprendiendo un idioma nuevo.","J'apprends une nouvelle langue.","Sto imparando una nuova lingua."],
+["A gente se vê amanhã.","See you tomorrow.","Nos vemos mañana.","À demain.|On se voit demain.","Ci vediamo domani."],
+["Eu adoro viajar sozinho.","I love traveling alone.|I love travelling alone.|I love to travel alone.","Me encanta viajar solo.|Me encanta viajar sola.","J'adore voyager seul.|J'adore voyager seule.","Adoro viaggiare da solo.|Adoro viaggiare da sola."],
+["Feche a porta, por favor.","Close the door, please.|Please close the door.","Cierra la puerta, por favor.|Cierre la puerta, por favor.","Ferme la porte, s'il te plaît.|Fermez la porte, s'il vous plaît.","Chiudi la porta, per favore.|Chiuda la porta, per favore."],
+["Meu irmão mora em Londres.","My brother lives in London.","Mi hermano vive en Londres.","Mon frère habite à Londres.|Mon frère vit à Londres.","Mio fratello abita a Londra.|Mio fratello vive a Londra."],
+["Estou cansado demais para sair.","I'm too tired to go out.|I am too tired to go out.","Estoy demasiado cansado para salir.|Estoy demasiado cansada para salir.","Je suis trop fatigué pour sortir.|Je suis trop fatiguée pour sortir.","Sono troppo stanco per uscire.|Sono troppo stanca per uscire."],
+["Onde você comprou essa jaqueta?","Where did you buy that jacket?|Where did you buy this jacket?","¿Dónde compraste esa chaqueta?|¿Dónde compraste esa chamarra?","Où as-tu acheté cette veste ?|Où est-ce que tu as acheté cette veste ?","Dove hai comprato quella giacca?|Dove hai comprato questa giacca?"],
+["Eu prefiro chá a café.","I prefer tea to coffee.","Prefiero el té al café.","Je préfère le thé au café.","Preferisco il tè al caffè."],
+["Esse lugar é caro demais.","This place is too expensive.|That place is too expensive.","Este lugar es demasiado caro.|Este lugar es muy caro.","Cet endroit est trop cher.","Questo posto è troppo caro."],
+["Me manda uma mensagem depois.","Text me later.|Send me a message later.","Mándame un mensaje después.|Mándame un mensaje luego.","Envoie-moi un message plus tard.","Mandami un messaggio dopo.|Mandami un messaggio più tardi."],
+["Eu acho que vai chover.","I think it's going to rain.|I think it will rain.","Creo que va a llover.","Je pense qu'il va pleuvoir.|Je crois qu'il va pleuvoir.","Penso che pioverà.|Credo che pioverà."],
+["Ainda estou procurando emprego.","I'm still looking for a job.|I am still looking for a job.","Todavía estoy buscando trabajo.|Sigo buscando trabajo.","Je cherche toujours du travail.|Je cherche encore du travail.","Sto ancora cercando lavoro."],
+["Feliz aniversário!","Happy birthday!","¡Feliz cumpleaños!","Joyeux anniversaire !","Buon compleanno!"]
+];
+const L={en:{i:1,n:"Inglês",tts:"en-US"},es:{i:2,n:"Espanhol",tts:"es-ES"},fr:{i:3,n:"Francês",tts:"fr-FR"},it:{i:4,n:"Italiano",tts:"it-IT"}};
+const CATS={w:{n:"Escrita",d:"Traduza do português"},r:{n:"Leitura",d:"Entenda e escolha o sentido"},f:{n:"Fala",d:"Diga a frase em voz alta"},o:{n:"Escuta",d:"Ouça e escreva o que ouviu"}};
+const ROAST={
+ bad:["DESSE JEITO TÁ ERRADO, SEU MERDA.","Que porra foi essa?","Errou feio. Errou rude.","Minha avó fala melhor que isso. E ela é um pombo.","Tá de sacanagem comigo, né?","Você digitou isso de olho fechado?","Vergonha alheia nível máximo.","Puta que pariu. De novo.","Isso aí nem o tradutor do teu tio aceitaria.","Eu vou fingir que não vi essa merda."],
+ good:["Olha só, o merdinha sabe alguma coisa.","Acertou. Não se acostuma.","Tá, essa foi boa. Pouco.","Milagre registrado em cartório.","Respeito. Por enquanto.","Caralho, acertou mesmo."],
+ acc:["Acertou, mas esqueceu os acentos. Preguiçoso do caralho.","Certo, mas cadê os acentos, porra?"],
+ idle:["Fala logo. Não tenho o dia todo.","Vai treinar ou vai ficar me olhando?","40 desafios novos. Bora, preguiça."],
+ done:["Terminou tudo? Tô quase orgulhoso. Quase.","Dia fechado. Amanhã tem mais, seu merda."]};
+const SOFT={
+ bad:["Assim está errado. Olha a resposta e tenta lembrar.","Não foi dessa vez. Respira e vai de novo.","Quase. Compara com a resposta certa."],
+ good:["Boa! Continua assim.","Certinho.","Mandou bem."],
+ acc:["Certo, só faltaram os acentos."],
+ idle:["Vamos lá? Hoje tem 40 desafios.","Bora praticar um pouco."],
+ done:["Dia completo. Amanhã tem mais!"]};
+
+// ---------- state
+const KEY="labia.v1";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayNum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+let st={lang:"en",xp:0,streak:0,last:"",best:0,rude:true,ob:false,goal:"",lvl:"",mins:10,days:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let db=null,uid=null,saveT=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(()=>{if(db&&uid)db.doc("data/users/"+uid+"/state").set(JSON.parse(JSON.stringify(st))).catch(()=>{})},800)};
+window.claude?.hot?.snapshot?.(()=>st);
+
+// ---------- daily set: seeded shuffle of 40 phrases into 4 tracks of 10
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const daily=(lang,day)=>{const r=rng(dayNum(day)*7+L[lang].i*101);const ix=S.map((_,i)=>i);
+ for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+ return{w:ix.slice(0,10),r:ix.slice(10,20),f:ix.slice(20,30),o:ix.slice(30,40),rand:r}};
+const rec=()=>{const d=st.days[today()]||(st.days[today()]={});return d[st.lang]||(d[st.lang]={w:[],r:[],f:[],o:[]})};
+
+// ---------- text helpers
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const alts=s=>s.split("|");
+const norm=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/[¿¡?!.,;:"«»]/g," ").replace(/\s+/g," ").trim();
+const noAcc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+const words=s=>noAcc(norm(s)).replace(/'/g," ").split(" ").filter(Boolean);
+const check=(ans,target)=>{const a=norm(ans);for(const t of alts(target)){if(norm(t)===a)return"ok"}
+ for(const t of alts(target)){if(noAcc(norm(t))===noAcc(a))return"acc"}return"bad"};
+const speechScore=(heard,target)=>{let best=0;for(const t of alts(target)){const tw=words(t),hw=words(heard);let i=0,m=0;
+ for(const w of hw){const k=tw.indexOf(w,i);if(k>=0){m++;i=k+1}}best=Math.max(best,m/tw.length)}return best};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---------- mascot
+const bubble=document.getElementById("bubble"),crow=document.getElementById("crow"),brow=document.getElementById("brow");
+const say=(kind)=>{const bank=st.rude?ROAST:SOFT;const t=pick(bank[kind]);bubble.textContent=t;
+ bubble.className="bubble"+(kind==="bad"?" bad":kind==="good"||kind==="done"?" good":"");
+ crow.classList.remove("shake","hop");void crow.offsetWidth;
+ if(kind==="bad"){crow.classList.add("shake");brow.setAttribute("d","M104 60 L140 78 M196 60 L160 78")}
+ else{if(kind!=="idle")crow.classList.add("hop");brow.setAttribute("d","M104 66 L140 70 M196 66 L160 70")}
+ if(kind!=="idle")speakMascot(t)};
+const rudeBtn=document.getElementById("rude");
+rudeBtn.onclick=()=>{st.rude=!st.rude;rudeBtn.setAttribute("aria-pressed",st.rude);save();say("idle")};
+
+// ---------- audio: Claude TTS, else browser speechSynthesis
+let tts=null,dict=null,sample=null;
+const speak=(text,lang)=>{const clean=alts(text)[0];
+ if(tts)return tts.speak(clean,{language:lang,rate:.9}).catch(()=>browserSpeak(clean,lang));
+ return browserSpeak(clean,lang)};
+const browserSpeak=(t,lang)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=L[lang]?.tts||lang;u.rate=.9;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
+let voiceOn=false;
+const speakMascot=t=>{if(voiceOn&&tts)tts.speak(t,{language:"pt-BR",voice:"glassy"}).catch(()=>{})};
+
+// ---------- progress
+const award=(cat,ok)=>{const r=rec();r[cat].push(ok?1:0);
+ if(ok){st.xp+=cat==="f"?15:10}
+ const t=today();if(st.last!==t){const y=dayNum(t)-(st.last?dayNum(st.last):-9);st.streak=y===1?st.streak+1:1;st.last=t;st.best=Math.max(st.best,st.streak)}
+ save();head()};
+const head=()=>{document.getElementById("hXp").textContent=st.xp;document.getElementById("hStreak").textContent=st.streak+(st.streak===1?" dia":" dias");stats()};
+const stats=()=>{let tot=0,ok=0;for(const d of Object.values(st.days))for(const l of Object.values(d))for(const c of Object.values(l)){tot+=c.length;ok+=c.filter(Boolean).length}
+ const r=rec(),done=r.w.length+r.r.length+r.f.length+r.o.length;
+ const lvl=Math.floor(st.xp/300)+1;
+ document.getElementById("stats").innerHTML=[
+  [done+"/40","Desafios de hoje em "+L[st.lang].n],
+  [tot?Math.round(ok/tot*100)+"%":"—","Precisão geral, "+tot+" respostas"],
+  ["Nível "+lvl,(300-st.xp%300)+" XP para o próximo"],
+  [st.best+(st.best===1?" dia":" dias"),"Maior sequência"]
+ ].map(([a,b])=>`<div class="stat"><div class="big">${esc(a)}</div><small>${esc(b)}</small></div>`).join("")};
+
+// ---------- views
+const view=document.getElementById("view");
+let tab="home";
+const navs={home:"nHome",chat:"nChat",plan:"nPlan"};
+const go=t=>{tab=t;for(const[k,id]of Object.entries(navs))document.getElementById(id).setAttribute("aria-current",k===t);
+ if(location.hash.slice(1)!==t){try{history.replaceState(null,"","#"+t)}catch(e){}}
+ (t==="chat"?chatView:t==="plan"?planView:home)()};
+for(const[k,id]of Object.entries(navs))document.getElementById(id).onclick=()=>go(k);
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(navs[h]&&h!==tab)go(h)});
+
+const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.floor((m-n)/1000);return Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"min"};
+
+function home(){
+ if(!st.ob)return planView(true);
+ const r=rec();
+ const all=r.w.length+r.r.length+r.f.length+r.o.length;
+ view.innerHTML=`<div class="meta"><span class="chip">${esc(L[st.lang].n)}</span><span class="chip">Novos desafios em <b id="cd">${left()}</b></span></div>
+ <h1>${all>=40?"Dia fechado.":all?"Continua de onde parou.":"Seu drop de hoje chegou."}</h1>
+ <p class="mute" style="margin:0">Quatro trilhas com 10 desafios cada, sorteados para hoje. Acerte para ganhar XP e manter a sequência.</p>
+ <div class="drop">${Object.entries(CATS).map(([k,c])=>`<button class="track" data-c="${k}">
+   <div class="row"><span>${esc(c.d)}</span><span>${r[k].length}/10</span></div>
+   <h3>${esc(c.n)}</h3>
+   <div class="pips">${Array.from({length:10},(_,i)=>`<i class="${r[k][i]===1?"ok":r[k][i]===0?"no":""}"></i>`).join("")}</div>
+ </button>`).join("")}</div>`;
+ view.querySelectorAll(".track").forEach(b=>b.onclick=()=>run(b.dataset.c));
+}
+setInterval(()=>{const c=document.getElementById("cd");if(c)c.textContent=left();
+ if(st._day&&st._day!==today()){st._day=today();if(tab==="home")home()}},30000);
+st._day=today();
+
+// ---------- exercise runner
+function run(cat){
+ const set=daily(st.lang,today())[cat],r=rec();
+ const i=r[cat].length;
+ if(i>=10){say("done");return home()}
+ const row=S[set[i]],tgt=row[L[st.lang].i],pt=row[0];
+ const ln=st.lang;
+ const top=`<div class="top"><button class="btn ghost" id="back">Voltar</button><span class="chip">${esc(CATS[cat].n)} · ${i+1}/10</span><div class="bar"><i style="width:${i*10}%"></i></div></div>`;
+ let body="";
+ if(cat==="w")body=`<p class="hint" style="margin:0">Escreva em ${esc(L[ln].n.toLowerCase())}:</p><div class="prompt">${esc(pt)}</div>
+  <label class="hint" for="ans">Sua resposta</label><textarea id="ans" rows="2" autocomplete="off" spellcheck="false"></textarea>
+  <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="skip">Não sei</button></div>`;
+ if(cat==="r"){const set2=daily(st.lang,today());const pool=S.map((_,k)=>k).filter(k=>k!==set[i]);
+  const opts=[set[i]];while(opts.length<4){const k=pool[Math.floor(set2.rand()*pool.length)];if(!opts.includes(k))opts.push(k)}
+  opts.sort(()=>set2.rand()-.5);
+  body=`<p class="hint" style="margin:0">O que significa?</p><div class="prompt">${esc(alts(tgt)[0])}</div>
+  <div class="opts">${opts.map(k=>`<button class="opt" data-k="${k}">${esc(S[k][0])}</button>`).join("")}</div>`}
+ if(cat==="f")body=`<p class="hint" style="margin:0">Fale em voz alta: <span class="mute">${esc(pt)}</span></p><div class="prompt">${esc(alts(tgt)[0])}</div>
+  <div class="actions"><button class="btn ghost say" id="hear">Ouvir pronúncia</button></div>
+  <button class="mic" id="mic" aria-label="Gravar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
+  <div class="heard" id="heard">${dict?"Toque no microfone e fale.":"Seu navegador não liberou o microfone aqui. Ouça, repita em voz alta e diga se acertou."}</div>
+  <div class="actions" id="selfchk" ${dict?"hidden":""}><button class="btn acc" id="sOk">Falei certo</button><button class="btn ghost" id="sNo">Travei</button></div>`;
+ if(cat==="o")body=`<p class="hint" style="margin:0">Ouça e escreva exatamente o que foi dito.</p>
+  <div class="actions"><button class="btn acc say" id="hear">Tocar áudio</button><button class="btn ghost" id="slow">Mais devagar</button></div>
+  <label class="hint" for="ans">O que você ouviu</label><textarea id="ans" rows="2" autocomplete="off" spellcheck="false"></textarea>
+  <div class="actions"><button class="btn" id="go">Conferir</button><button class="btn ghost" id="skip">Não entendi</button></div>`;
+ view.innerHTML=`<div class="ex">${top}${body}<div id="fb"></div></div>`;
+ const $=id=>document.getElementById(id);
+ $("back").onclick=home;
+ const finish=(res,extra)=>{const ok=res!=="bad";award(cat,ok);say(res==="ok"?"good":res);
+  $("fb").innerHTML=`<div class="fb ${ok?"":"bad"}"><b>${ok?"Certo.":"Resposta certa:"}</b> ${esc(alts(tgt)[0])}${extra||""}<br><span class="mute">${esc(pt)}</span></div>
+  <div class="actions" style="margin-top:12px"><button class="btn acc" id="next">${i<9?"Próximo":"Fechar trilha"}</button></div>`;
+  view.querySelectorAll("textarea,#go,#skip,.opt,#mic,#sOk,#sNo").forEach(e=>e.disabled=true);
+  $("next").onclick=()=>run(cat);$("next").focus()};
+ if(cat==="w"||cat==="o"){const a=$("ans");a.focus();
+  const sub=()=>{if(!a.value.trim())return;const res=check(a.value,tgt);
+   finish(res,res==="bad"?`<br><span class="mute">Você escreveu: ${esc(a.value)}</span>`:res==="acc"?`<br><span class="mute">Repare nos acentos.</span>`:"")};
+  $("go").onclick=sub;a.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sub()}};
+  $("skip").onclick=()=>finish("bad")}
+ if(cat==="o"){$("hear").onclick=()=>speak(tgt,ln);$("slow").onclick=()=>{const t=alts(tgt)[0];
+   if(tts)tts.speak(t,{language:ln,rate:.7}).catch(()=>browserSpeak(t,ln));else browserSpeak(t,ln)};setTimeout(()=>speak(tgt,ln),300)}
+ if(cat==="r")view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===set[i];
+  b.classList.add(ok?"right":"wrong");view.querySelector(`.opt[data-k="${set[i]}"]`).classList.add("right");finish(ok?"ok":"bad")});
+ if(cat==="f"){$("hear").onclick=()=>speak(tgt,ln);
+  $("sOk").onclick=()=>finish("ok");$("sNo").onclick=()=>finish("bad");
+  const mic=$("mic"),h=$("heard");let txt="",on=false,offs=[];
+  mic.onclick=()=>{if(!dict){speak(tgt,ln);return}
+   if(on){dict.stop().catch(()=>{});return}
+   txt="";h.textContent="Ouvindo…";
+   offs.forEach(f=>{try{f&&f()}catch(e){}});
+   offs=[dict.onPartial(({text})=>{h.textContent=txt+" "+text}),
+    dict.onFinal(({text})=>{txt+=" "+text;h.textContent=txt}),
+    dict.onState(({state})=>{on=state==="listening";mic.classList.toggle("on",on);
+     if(!on&&txt.trim()){const sc=speechScore(txt,tgt);offs.forEach(f=>{try{f&&f()}catch(e){}});
+      finish(sc>=.85?"ok":"bad",`<br><span class="mute">Entendi: “${esc(txt.trim())}” · ${Math.round(sc*100)}% da frase</span>`)}})];
+   dict.start().catch(e=>{h.textContent=e&&e.code==="not_granted"?"Microfone negado. Use a autoavaliação.":"Não deu para gravar. Tenta de novo.";
+    if(e&&e.code==="not_granted"){dict=null;$("selfchk").hidden=false}})}}
+}
+
+// ---------- AI conversation (Praktika-style, but with a foul-mouthed crow)
+const SCEN=[["cafe","Pedindo num café"],["job","Entrevista de emprego"],["date","Primeiro encontro"],["air","Perdido no aeroporto"],["party","Festa com estranhos"]];
+let chat={sc:"cafe",msgs:[]};
+function chatView(){
+ view.innerHTML=`<h1>Conversa com o Conde</h1>
+ <p class="mute" style="margin:0">Ele faz um papel na cena, responde em ${esc(L[st.lang].n.toLowerCase())} e corrige cada frase sua.</p>
+ <div class="scen" role="group" aria-label="Cena">${SCEN.map(([k,n])=>`<button class="btn ghost" data-s="${k}" aria-pressed="${chat.sc===k}">${esc(n)}</button>`).join("")}</div>
+ <div class="chat" id="log"></div>
+ <form id="cf" class="actions" style="flex-wrap:nowrap"><input type="text" id="cin" placeholder="Escreva em ${esc(L[st.lang].n.toLowerCase())}…" autocomplete="off" style="flex:1"><button class="btn acc" id="csend">Enviar</button></form>
+ <p class="hint" id="cnote" style="margin:0"></p>`;
+ const log=document.getElementById("log");
+ const draw=()=>{log.innerHTML=chat.msgs.length?chat.msgs.map(m=>`<div class="msg ${m.me?"me":""}">${esc(m.t)}${m.fix?`<span class="fix">${esc(m.fix)}</span>`:""}</div>`).join(""):`<div class="msg">${esc(st.rude?"Escolhe uma cena e manda a primeira frase. Capricha, que eu tô de olho.":"Escolha uma cena e mande a primeira frase.")}</div>`;log.scrollTop=log.scrollHeight};
+ draw();
+ view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{chat={sc:b.dataset.s,msgs:[]};chatView()});
+ const note=document.getElementById("cnote");
+ if(!sample){note.textContent="A conversa precisa do Claude ligado nesta página. Os desafios diários funcionam sem ele.";document.getElementById("csend").disabled=true}
+ document.getElementById("cf").onsubmit=async e=>{e.preventDefault();const inp=document.getElementById("cin");const t=inp.value.trim();if(!t||!sample)return;
+  inp.value="";chat.msgs.push({me:1,t});draw();const btn=document.getElementById("csend");btn.disabled=true;note.textContent="O Conde está digitando…";
+  const scen=SCEN.find(s=>s[0]===chat.sc)[1];
+  const sys=`Você é "O Conde", um corvo de smoking, professor de ${L[st.lang].n} elegante e ${st.rude?"extremamente grosso: xinga o aluno com palavrões leves em português (merda, porra, caralho) quando ele erra, mas nunca com ódio ou preconceito":"exigente mas gentil"}. Aluno brasileiro, nível ${st.lvl||"iniciante"}. Cena: ${scen}. Você interpreta o outro personagem da cena.
+Responda SOMENTE com JSON: {"reply":"sua fala em ${L[st.lang].n}, no máximo 2 frases curtas, continuando a cena e terminando com uma pergunta","fix":"em português: se a última frase do aluno tiver erro, mostre a forma correta e explique em 1 frase no seu estilo; se estiver certa, um elogio curto no seu estilo","ok":true ou false}`;
+  const hist=chat.msgs.slice(-10).map(m=>({role:m.me?"user":"assistant",content:m.t}));
+  try{const r=await sample([{role:"user",content:sys+"\n\nConversa até agora:\n"+JSON.stringify(hist)+"\n\nÚltima frase do aluno: "+t}],{cache:false,modelTier:"quick"});
+   let j;try{j=JSON.parse(r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1))}catch(x){j={reply:r.text,fix:"",ok:true}}
+   chat.msgs.push({t:String(j.reply||""),fix:String(j.fix||"")});
+   if(j.ok===false){say("bad")}else{st.xp+=5;save();head()}
+   note.textContent="";draw();if(j.reply)speak(String(j.reply),st.lang)}
+  catch(err){note.textContent=err&&err.code==="rate_limited"?"Muitas mensagens seguidas. Espera um pouco.":err&&err.code==="not_granted"?"A conversa não foi liberada nesta página.":"Não consegui responder agora. Tenta de novo.";
+   if(err&&err.code==="not_granted")sample=null}
+  btn.disabled=!sample;document.getElementById("cin").focus()};
+}
+
+// ---------- onboarding / plan (Learna-style quiz, shorter)
+function planView(first){
+ const G=[["viagem","Viajar sem passar vergonha"],["trabalho","Carreira e entrevistas"],["series","Séries e música sem legenda"],["mudar","Morar fora"]];
+ const V=[["iniciante","Zero ou quase"],["básico","Me viro no básico"],["intermediário","Converso com esforço"],["avançado","Quero lapidar"]];
+ const M=[[5,"5 min"],[10,"10 min"],[20,"20 min"],[30,"30 min+"]];
+ const grp=(id,arr,cur)=>`<div class="grid" id="${id}">${arr.map(([k,n])=>`<button data-v="${k}" aria-pressed="${String(cur)===String(k)}">${esc(n)}</button>`).join("")}</div>`;
+ view.innerHTML=`<h1>${first?"Antes de começar.":"Seu plano"}</h1>
+ <p class="mute" style="margin:0">Três respostas e o Conde ajusta a conversa ao seu nível. Os desafios diários continuam sendo 40.</p>
+ <div class="ob"><b>Idioma</b>${grp("pL",Object.entries(L).map(([k,v])=>[k,v.n]),st.lang)}
+ <b>Para quê</b>${grp("pG",G,st.goal)}
+ <b>Seu nível hoje</b>${grp("pV",V,st.lvl)}
+ <b>Tempo por dia</b>${grp("pM",M,st.mins)}</div>
+ <label class="toggle" style="align-self:flex-start" id="vox" aria-pressed="${voiceOn}" role="button" tabindex="0">Conde fala em voz alta <span></span></label>
+ <div class="actions"><button class="btn acc" id="pGo">${first?"Começar agora":"Salvar plano"}</button></div>`;
+ const bind=(id,f)=>document.getElementById(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  document.getElementById(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));f(b.dataset.v)});
+ bind("pL",v=>{st.lang=v;langSel.value=v});bind("pG",v=>st.goal=v);bind("pV",v=>st.lvl=v);bind("pM",v=>st.mins=+v);
+ const vx=document.getElementById("vox");vx.onclick=()=>{voiceOn=!voiceOn;vx.setAttribute("aria-pressed",voiceOn)};
+ vx.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();vx.click()}};
+ document.getElementById("pGo").onclick=()=>{st.ob=true;save();head();go("home");say("idle")};
+}
+
+// ---------- boot
+const langSel=document.getElementById("lang");
+langSel.value=st.lang;langSel.onchange=()=>{st.lang=langSel.value;save();head();if(tab==="chat"){chat.msgs=[]}go(tab)};
+rudeBtn.setAttribute("aria-pressed",st.rude);
+head();
+const h0=location.hash.slice(1);go(navs[h0]?h0:"home");
+say("idle");
+
+(async()=>{const c=window.claude;if(!c?.use)return;
+ c.use("tts").then(t=>{tts=t}).catch(()=>{});
+ c.use("dictation").then(d=>{dict=d;if(tab==="home"||!d)return}).catch(()=>{});
+ c.use("sample").then(s=>{sample=s;if(tab==="chat")chatView()}).catch(()=>{});
+ try{const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(!d||!u)return;const id=await u.id();if(!id)return;
+  const snap=await d.doc("data/users/"+id+"/state").get();
+  db=d;uid=id;
+  if(snap.exists){const r=snap.data();if((r.xp||0)>=st.xp){st=Object.assign({},st,JSON.parse(JSON.stringify(r)));
+   try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+   langSel.value=st.lang;rudeBtn.setAttribute("aria-pressed",st.rude);head();go(tab)}else save()}
+  else save()}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
