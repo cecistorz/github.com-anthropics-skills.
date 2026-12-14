@@ -103,6 +103,14 @@ textarea,input[type=text]{width:100%;font-size:18px;background:var(--bg);border:
 .ob .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .ob .grid button{min-height:64px;border-radius:18px;border:1px solid var(--line);background:var(--s2);font-weight:700;text-align:left;padding:12px 16px}
 .ob .grid button[aria-pressed=true]{border-color:var(--gold);background:#3a2e1c}
+.track.rev{min-height:0;width:100%;border-color:var(--gold2);background:#2c2216}
+.track.rev:disabled{opacity:.55;cursor:default}
+.text{margin:0;padding:16px 18px;border-left:3px solid var(--gold);background:var(--s2);border-radius:0 16px 16px 0;font-size:18px;line-height:1.6}
+.line,.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;align-items:center}
+.line{border-bottom:2px dashed var(--line);padding-bottom:10px}
+.line button,.bank button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:17px}
+.line button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bank button:disabled{opacity:.25}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-block:22px}
 [hidden]{display:none!important}
 </style>
@@ -167,7 +175,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
   <section class="stats" id="stats"></section>
 </main>
 
-<footer><div class="wrap">Todo dia à meia-noite caem 40 desafios novos: 10 de escrita, 10 de leitura, 10 de fala e 10 de escuta, para cada idioma. Seu progresso fica salvo neste navegador e, se você estiver logado, na sua conta.</div></footer>
+<footer><div class="wrap">Todo dia à meia-noite caem 60 desafios novos por idioma, 10 em cada trilha: escrita, leitura, fala, escuta, montar frases e lacunas. O que você erra volta na revisão depois de 1, 3, 7 e 14 dias. Seu progresso fica salvo neste navegador e, se você estiver logado, na sua conta.</div></footer>
 
 <script>
 {
@@ -214,38 +222,159 @@ const S=[
 ["Ainda estou procurando emprego.","I'm still looking for a job.|I am still looking for a job.","Todavía estoy buscando trabajo.|Sigo buscando trabajo.","Je cherche toujours du travail.|Je cherche encore du travail.","Sto ancora cercando lavoro."],
 ["Feliz aniversário!","Happy birthday!","¡Feliz cumpleaños!","Joyeux anniversaire !","Buon compleanno!"]
 ];
-const L={en:{i:1,n:"Inglês",tts:"en-US"},es:{i:2,n:"Espanhol",tts:"es-ES"},fr:{i:3,n:"Francês",tts:"fr-FR"},it:{i:4,n:"Italiano",tts:"it-IT"}};
-const CATS={w:{n:"Escrita",d:"Traduza do português"},r:{n:"Leitura",d:"Entenda e escolha o sentido"},f:{n:"Fala",d:"Diga a frase em voz alta"},o:{n:"Escuta",d:"Ouça e escreva o que ouviu"}};
+const LV0=[1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,1,1,2,1,2,1,1,2,1,1,2,1,1,2,2,2,2,2,2,2,1];
+// more phrases: [level, pt, en, es, fr, it]  (1 básico, 2 dia a dia, 3 avançado e gírias)
+const S2=[
+[1,"Bom dia!","Good morning!","¡Buenos días!","Bonjour !","Buongiorno!"],
+[1,"Obrigado pela ajuda.","Thanks for the help.|Thank you for the help.|Thanks for your help.|Thank you for your help.","Gracias por la ayuda.|Gracias por tu ayuda.","Merci pour l'aide.|Merci pour ton aide.|Merci pour votre aide.","Grazie per l'aiuto."],
+[1,"Eu tenho dois irmãos.","I have two brothers.|I've got two brothers.","Tengo dos hermanos.","J'ai deux frères.","Ho due fratelli."],
+[1,"Onde fica o banheiro?","Where is the bathroom?|Where's the bathroom?|Where is the toilet?|Where's the toilet?","¿Dónde está el baño?","Où sont les toilettes ?","Dov'è il bagno?"],
+[1,"Eu sou do Brasil.","I'm from Brazil.|I am from Brazil.","Soy de Brasil.","Je viens du Brésil.","Sono del Brasile.|Vengo dal Brasile.|Sono brasiliano.|Sono brasiliana."],
+[1,"Tudo bem?","How are you?|How's it going?|You alright?","¿Qué tal?|¿Cómo estás?|¿Todo bien?","Ça va ?","Come stai?|Tutto bene?|Come va?"],
+[1,"Eu quero uma água, por favor.","I'd like some water, please.|I would like some water, please.|I want some water, please.|I'd like a water, please.|I want a water, please.","Quiero un agua, por favor.|Quiero agua, por favor.","Je voudrais de l'eau, s'il vous plaît.|Je veux de l'eau, s'il vous plaît.","Vorrei un'acqua, per favore.|Voglio un'acqua, per favore."],
+[1,"A porta está aberta.","The door is open.","La puerta está abierta.","La porte est ouverte.","La porta è aperta."],
+[1,"Eu gosto de cachorros.","I like dogs.","Me gustan los perros.","J'aime les chiens.","Mi piacciono i cani."],
+[1,"Minha mãe é professora.","My mother is a teacher.|My mom is a teacher.|My mum is a teacher.","Mi madre es profesora.|Mi mamá es profesora.","Ma mère est professeure.|Ma mère est prof.|Ma mère est enseignante.","Mia madre è insegnante.|Mia madre è professoressa.|Mia mamma è insegnante."],
+[1,"Hoje é sexta-feira.","Today is Friday.|It's Friday today.","Hoy es viernes.","Aujourd'hui, c'est vendredi.|On est vendredi.","Oggi è venerdì."],
+[1,"Eu tenho vinte anos.","I'm twenty years old.|I am twenty years old.|I'm twenty.|I am twenty.","Tengo veinte años.","J'ai vingt ans.","Ho vent'anni.|Ho venti anni."],
+[1,"O café está quente.","The coffee is hot.","El café está caliente.","Le café est chaud.","Il caffè è caldo."],
+[1,"Até logo!","See you later!|See you soon!","¡Hasta luego!|¡Hasta pronto!","À plus tard !|À tout à l'heure !|À bientôt !","A dopo!|Ci vediamo dopo!|A presto!"],
+[1,"Desculpa, eu não sei.","Sorry, I don't know.|Sorry, I do not know.","Lo siento, no sé.|Perdón, no sé.|Perdón, no lo sé.|Lo siento, no lo sé.","Désolé, je ne sais pas.|Désolée, je ne sais pas.|Pardon, je ne sais pas.","Scusa, non lo so.|Mi dispiace, non lo so.|Scusi, non lo so."],
+[1,"Eu moro com meus pais.","I live with my parents.","Vivo con mis padres.","J'habite avec mes parents.|Je vis avec mes parents.","Abito con i miei genitori.|Vivo con i miei genitori."],
+[1,"O livro está na mesa.","The book is on the table.","El libro está en la mesa.|El libro está sobre la mesa.","Le livre est sur la table.","Il libro è sul tavolo."],
+[1,"Eu bebo café todo dia.","I drink coffee every day.","Bebo café todos los días.|Tomo café todos los días.","Je bois du café tous les jours.","Bevo caffè ogni giorno.|Bevo il caffè ogni giorno.|Bevo il caffè tutti i giorni."],
+[1,"Você tem irmãos?","Do you have any siblings?|Do you have siblings?|Do you have brothers or sisters?","¿Tienes hermanos?","Tu as des frères et sœurs ?","Hai fratelli?|Hai fratelli o sorelle?"],
+[1,"Eu estou feliz.","I'm happy.|I am happy.","Estoy feliz.|Estoy contento.|Estoy contenta.","Je suis content.|Je suis contente.|Je suis heureux.|Je suis heureuse.","Sono felice.|Sono contento.|Sono contenta."],
+[1,"Está chovendo.","It's raining.|It is raining.","Está lloviendo.","Il pleut.","Piove.|Sta piovendo."],
+[1,"Eu não gosto de acordar cedo.","I don't like waking up early.|I don't like to wake up early.|I don't like getting up early.|I don't like to get up early.","No me gusta despertarme temprano.|No me gusta levantarme temprano.","Je n'aime pas me lever tôt.|Je n'aime pas me réveiller tôt.","Non mi piace svegliarmi presto.|Non mi piace alzarmi presto."],
+[1,"Qual é o seu número?","What's your number?|What is your number?","¿Cuál es tu número?","C'est quoi ton numéro ?|Quel est ton numéro ?|Quel est votre numéro ?","Qual è il tuo numero?"],
+[1,"Eu estou em casa.","I'm at home.|I am at home.|I'm home.","Estoy en casa.","Je suis à la maison.|Je suis chez moi.","Sono a casa."],
+[1,"A loja fecha às nove.","The store closes at nine.|The shop closes at nine.","La tienda cierra a las nueve.","Le magasin ferme à neuf heures.","Il negozio chiude alle nove."],
+[2,"Eu gostaria de fazer uma reserva.","I'd like to make a reservation.|I would like to make a reservation.|I'd like to make a booking.|I would like to make a booking.","Me gustaría hacer una reserva.|Quisiera hacer una reserva.","Je voudrais faire une réservation.|J'aimerais faire une réservation.","Vorrei fare una prenotazione."],
+[2,"Meu voo foi cancelado.","My flight was cancelled.|My flight was canceled.|My flight got cancelled.|My flight got canceled.","Mi vuelo fue cancelado.|Cancelaron mi vuelo.|Han cancelado mi vuelo.","Mon vol a été annulé.","Il mio volo è stato cancellato."],
+[2,"Você aceita cartão?","Do you take cards?|Do you accept cards?|Do you take card?|Do you accept card?","¿Aceptan tarjeta?|¿Acepta tarjeta?|¿Aceptas tarjeta?","Vous acceptez la carte ?|Vous prenez la carte ?|Vous acceptez les cartes ?","Accettate la carta?|Accetta la carta?|Accettate carte?"],
+[2,"Eu perdi minha mala.","I lost my suitcase.|I've lost my suitcase.|I lost my luggage.|I've lost my luggage.","Perdí mi maleta.|He perdido mi maleta.","J'ai perdu ma valise.","Ho perso la mia valigia.|Ho perso la valigia."],
+[2,"Pode tirar uma foto da gente?","Can you take a picture of us?|Can you take a photo of us?|Could you take a picture of us?|Could you take a photo of us?","¿Puedes sacarnos una foto?|¿Nos puedes sacar una foto?|¿Puedes tomarnos una foto?|¿Nos puedes tomar una foto?","Tu peux nous prendre en photo ?|Vous pouvez nous prendre en photo ?","Puoi farci una foto?|Ci puoi fare una foto?|Può farci una foto?"],
+[2,"Tenho uma reunião às três.","I have a meeting at three.|I've got a meeting at three.","Tengo una reunión a las tres.","J'ai une réunion à trois heures.","Ho una riunione alle tre."],
+[2,"Estou procurando um apartamento.","I'm looking for an apartment.|I am looking for an apartment.|I'm looking for a flat.","Estoy buscando un apartamento.|Estoy buscando un piso.|Busco un apartamento.|Busco un piso.","Je cherche un appartement.","Sto cercando un appartamento.|Cerco un appartamento."],
+[2,"Quais são seus planos para o fim de semana?","What are your plans for the weekend?|What are your weekend plans?","¿Qué planes tienes para el fin de semana?|¿Cuáles son tus planes para el fin de semana?","Quels sont tes projets pour le week-end ?|Qu'est-ce que tu fais ce week-end ?","Che programmi hai per il fine settimana?|Che programmi hai per il weekend?|Quali sono i tuoi programmi per il fine settimana?"],
+[2,"Faz tempo que não te vejo!","Long time no see!|I haven't seen you in ages!|I haven't seen you in a long time!|I haven't seen you for ages!","¡Cuánto tiempo sin verte!|¡Hace mucho que no te veo!","Ça fait longtemps que je ne t'ai pas vu !|Ça fait longtemps que je ne t'ai pas vue !|Ça fait longtemps !","Quanto tempo che non ti vedo!|È da tanto che non ti vedo!"],
+[2,"Eu sou alérgico a amendoim.","I'm allergic to peanuts.|I am allergic to peanuts.","Soy alérgico al cacahuete.|Soy alérgica al cacahuete.|Soy alérgico al maní.|Soy alérgica al maní.","Je suis allergique aux cacahuètes.|Je suis allergique à l'arachide.","Sono allergico alle arachidi.|Sono allergica alle arachidi."],
+[2,"Pode trazer o cardápio?","Could you bring the menu?|Can you bring the menu?|Can you bring us the menu?|Could you bring us the menu?","¿Puede traer la carta?|¿Me trae la carta?|¿Nos trae la carta?|¿Puede traer el menú?","Vous pouvez apporter la carte ?|Vous pouvez m'apporter la carte ?|Vous pouvez nous apporter la carte ?","Può portare il menù?|Ci porta il menù?|Può portare il menu?|Ci porta il menu?"],
+[2,"Ela mudou de emprego no ano passado.","She changed jobs last year.|She switched jobs last year.","Ella cambió de trabajo el año pasado.|Cambió de trabajo el año pasado.","Elle a changé de travail l'année dernière.|Elle a changé de boulot l'année dernière.|Elle a changé d'emploi l'année dernière.","Ha cambiato lavoro l'anno scorso.|Lei ha cambiato lavoro l'anno scorso."],
+[2,"Eu estava dormindo quando você ligou.","I was sleeping when you called.|I was asleep when you called.","Estaba durmiendo cuando llamaste.|Estaba dormido cuando llamaste.|Estaba dormida cuando llamaste.","Je dormais quand tu as appelé.","Stavo dormendo quando hai chiamato.|Dormivo quando hai chiamato."],
+[2,"Se eu tiver tempo, vou te visitar.","If I have time, I'll visit you.|If I have time, I will visit you.|I'll visit you if I have time.","Si tengo tiempo, te visitaré.|Si tengo tiempo, voy a visitarte.|Si tengo tiempo, te voy a visitar.","Si j'ai le temps, je viendrai te voir.|Si j'ai le temps, je te rendrai visite.","Se avrò tempo, verrò a trovarti.|Se ho tempo, vengo a trovarti."],
+[2,"Você já experimentou comida japonesa?","Have you ever tried Japanese food?|Have you tried Japanese food?","¿Alguna vez has probado la comida japonesa?|¿Has probado la comida japonesa?|¿Ya probaste la comida japonesa?","Tu as déjà goûté la cuisine japonaise ?|As-tu déjà goûté la cuisine japonaise ?","Hai mai assaggiato il cibo giapponese?|Hai mai provato la cucina giapponese?|Hai mai assaggiato la cucina giapponese?"],
+[2,"Estou economizando para viajar.","I'm saving up to travel.|I'm saving to travel.|I'm saving money to travel.|I am saving up to travel.","Estoy ahorrando para viajar.","J'économise pour voyager.|Je fais des économies pour voyager.","Sto risparmiando per viaggiare."],
+[2,"Esqueci de trazer o carregador.","I forgot to bring the charger.|I forgot to bring my charger.","Olvidé traer el cargador.|Se me olvidó traer el cargador.","J'ai oublié d'apporter le chargeur.|J'ai oublié de prendre le chargeur.|J'ai oublié mon chargeur.","Ho dimenticato di portare il caricabatterie.|Ho dimenticato di portare il caricatore.|Ho dimenticato il caricabatterie."],
+[2,"Quem vai pagar a conta?","Who's going to pay the bill?|Who is going to pay the bill?|Who's paying the bill?|Who's going to pay the check?","¿Quién va a pagar la cuenta?|¿Quién paga la cuenta?","Qui va payer l'addition ?","Chi paga il conto?|Chi pagherà il conto?"],
+[2,"Eu chego amanhã de manhã.","I arrive tomorrow morning.|I'm arriving tomorrow morning.|I'll arrive tomorrow morning.|I'll be arriving tomorrow morning.","Llego mañana por la mañana.","J'arrive demain matin.","Arrivo domani mattina."],
+[2,"Posso trabalhar remotamente às sextas.","I can work remotely on Fridays.|I can work from home on Fridays.","Puedo trabajar en remoto los viernes.|Puedo trabajar a distancia los viernes.|Puedo trabajar de forma remota los viernes.","Je peux télétravailler le vendredi.|Je peux travailler à distance le vendredi.","Posso lavorare da remoto il venerdì.|Posso lavorare in smart working il venerdì."],
+[2,"Minha entrevista foi ótima.","My interview went great.|My interview was great.|My interview went really well.","Mi entrevista fue genial.|Mi entrevista salió genial.|Mi entrevista salió muy bien.","Mon entretien s'est très bien passé.|Mon entretien était super.","Il mio colloquio è andato benissimo.|Il colloquio è andato benissimo."],
+[2,"Eu trabalho com marketing.","I work in marketing.","Trabajo en marketing.|Trabajo en mercadotecnia.","Je travaille dans le marketing.","Lavoro nel marketing."],
+[2,"O trem está vinte minutos atrasado.","The train is twenty minutes late.|The train is running twenty minutes late.","El tren lleva veinte minutos de retraso.|El tren tiene veinte minutos de retraso.|El tren viene con veinte minutos de retraso.","Le train a vingt minutes de retard.","Il treno è in ritardo di venti minuti.|Il treno ha venti minuti di ritardo."],
+[2,"Você pode me indicar um bom restaurante?","Can you recommend a good restaurant?|Could you recommend a good restaurant?","¿Puedes recomendarme un buen restaurante?|¿Me recomiendas un buen restaurante?|¿Me puede recomendar un buen restaurante?","Tu peux me conseiller un bon restaurant ?|Vous pouvez me conseiller un bon restaurant ?|Tu peux me recommander un bon restaurant ?","Puoi consigliarmi un buon ristorante?|Mi consigli un buon ristorante?|Può consigliarmi un buon ristorante?"],
+[2,"A gente se conheceu numa festa.","We met at a party.","Nos conocimos en una fiesta.","On s'est rencontrés à une fête.|Nous nous sommes rencontrés à une fête.|On s'est rencontrés lors d'une fête.","Ci siamo conosciuti a una festa.|Ci siamo conosciuti ad una festa."],
+[2,"Eu adoraria ir, mas estou ocupado.","I'd love to go, but I'm busy.|I would love to go, but I'm busy.|I'd love to go, but I am busy.","Me encantaría ir, pero estoy ocupado.|Me encantaría ir, pero estoy ocupada.","J'adorerais y aller, mais je suis occupé.|J'adorerais y aller, mais je suis occupée.|J'adorerais venir, mais je suis occupé.","Mi piacerebbe andare, ma sono impegnato.|Mi piacerebbe andare, ma sono impegnata.|Mi piacerebbe venire, ma sono impegnato."],
+[2,"Quanto tempo você vai ficar?","How long are you staying?|How long will you stay?|How long are you going to stay?","¿Cuánto tiempo te vas a quedar?|¿Cuánto tiempo vas a quedarte?","Tu restes combien de temps ?|Combien de temps tu vas rester ?|Combien de temps vas-tu rester ?","Quanto tempo resti?|Quanto tempo rimani?|Per quanto tempo rimani?"],
+[3,"Eu deveria ter estudado mais.","I should have studied more.|I should've studied more.","Debería haber estudiado más.|Tendría que haber estudiado más.|Debí haber estudiado más.","J'aurais dû étudier plus.|J'aurais dû plus étudier.|J'aurais dû étudier davantage.","Avrei dovuto studiare di più."],
+[3,"Se eu fosse você, não faria isso.","If I were you, I wouldn't do that.|If I were you, I wouldn't do it.|If I was you, I wouldn't do that.","Si yo fuera tú, no lo haría.|Yo que tú, no lo haría.|Si fuera tú, no haría eso.|Si yo fuera tú, no haría eso.","Si j'étais toi, je ne ferais pas ça.|À ta place, je ne ferais pas ça.","Se fossi in te, non lo farei.|Al posto tuo, non lo farei."],
+[3,"Ela disse que viria, mas não veio.","She said she would come, but she didn't.|She said she'd come, but she didn't.","Dijo que vendría, pero no vino.|Ella dijo que vendría, pero no vino.","Elle a dit qu'elle viendrait, mais elle n'est pas venue.","Ha detto che sarebbe venuta, ma non è venuta.|Lei ha detto che sarebbe venuta, ma non è venuta."],
+[3,"Por mais que eu tente, não consigo entender.","No matter how hard I try, I can't understand.|No matter how hard I try, I can't understand it.|However hard I try, I can't understand.","Por más que lo intento, no consigo entenderlo.|Por más que lo intento, no lo entiendo.|Por mucho que lo intente, no consigo entenderlo.","J'ai beau essayer, je n'arrive pas à comprendre.","Per quanto ci provi, non riesco a capire.|Per quanto io ci provi, non riesco a capire."],
+[3,"Espero que você goste do presente.","I hope you like the gift.|I hope you like the present.","Espero que te guste el regalo.","J'espère que le cadeau te plaira.|J'espère que tu aimeras le cadeau.","Spero che il regalo ti piaccia.|Spero che ti piaccia il regalo."],
+[3,"Já faz três anos que eu moro aqui.","I've been living here for three years.|I have been living here for three years.|I've lived here for three years.|I have lived here for three years.","Hace tres años que vivo aquí.|Llevo tres años viviendo aquí.","J'habite ici depuis trois ans.|Ça fait trois ans que j'habite ici.|Je vis ici depuis trois ans.","Abito qui da tre anni.|Vivo qui da tre anni."],
+[3,"Não é tão difícil quanto parece.","It's not as hard as it seems.|It's not as difficult as it seems.|It's not as hard as it looks.|It isn't as hard as it looks.|It isn't as hard as it seems.","No es tan difícil como parece.","Ce n'est pas aussi difficile que ça en a l'air.|Ce n'est pas si difficile que ça en a l'air.","Non è così difficile come sembra.|Non è difficile come sembra."],
+[3,"Quanto mais eu estudo, mais eu aprendo.","The more I study, the more I learn.","Cuanto más estudio, más aprendo.","Plus j'étudie, plus j'apprends.","Più studio, più imparo."],
+[3,"Eu teria ido se soubesse.","I would have gone if I had known.|I'd have gone if I'd known.|I would have gone if I'd known.|I'd have gone if I had known.","Habría ido si lo hubiera sabido.|Hubiera ido si lo hubiera sabido.","J'y serais allé si j'avais su.|J'y serais allée si j'avais su.|Je serais allé si j'avais su.","Ci sarei andato se l'avessi saputo.|Ci sarei andata se l'avessi saputo.|Sarei andato se l'avessi saputo."],
+[3,"Não adianta chorar pelo leite derramado.","There's no use crying over spilt milk.|It's no use crying over spilt milk.|There's no use crying over spilled milk.|It's no use crying over spilled milk.","No sirve de nada llorar sobre la leche derramada.|A lo hecho, pecho.","Ce qui est fait est fait.|Inutile de pleurer sur le lait renversé.","È inutile piangere sul latte versato.|Inutile piangere sul latte versato."],
+[3,"Estou morrendo de vontade de ir.","I'm dying to go.|I am dying to go.","Me muero de ganas de ir.","Je meurs d'envie d'y aller.","Muoio dalla voglia di andare.|Non vedo l'ora di andare."],
+[3,"Tô nem aí.","I couldn't care less.|I don't care.|I don't give a damn.","Me da igual.|Me importa un pepino.|Me vale.","Je m'en fiche.|Je m'en fous.|Ça m'est égal.","Me ne frego.|Non me ne frega niente.|Non me ne importa niente."],
+[3,"Relaxa, tá tudo bem.","Chill, it's all good.|Relax, it's all good.|Relax, it's fine.|Chill, it's fine.|Relax, everything's fine.","Tranqui, todo bien.|Tranquilo, todo bien.|Relájate, está todo bien.","Détends-toi, tout va bien.|T'inquiète, tout va bien.","Rilassati, va tutto bene.|Tranquillo, va tutto bene."],
+[3,"Ele pisou na bola.","He dropped the ball.|He messed up.|He screwed up.","Metió la pata.|La cagó.","Il a fait une gaffe.|Il a merdé.","Ha fatto un casino.|Ha fatto una cazzata.|Ha fatto una gaffe."],
+[3,"Que vergonha!","How embarrassing!|So embarrassing!","¡Qué vergüenza!","Quelle honte !|La honte !","Che vergogna!|Che figuraccia!"],
+[3,"Estou de saco cheio do trabalho.","I'm fed up with work.|I'm sick of work.|I'm fed up with my job.|I'm sick of my job.","Estoy harto del trabajo.|Estoy harta del trabajo.|Estoy hasta las narices del trabajo.","J'en ai marre du travail.|J'en ai marre du boulot.|J'en ai ras le bol du boulot.","Sono stufo del lavoro.|Sono stufa del lavoro."],
+[3,"Valeu, você é demais!","Thanks, you're awesome!|Thanks, you're the best!|Thanks, you rock!","¡Gracias, eres lo máximo!|¡Gracias, eres genial!|¡Gracias, eres el mejor!|¡Gracias, eres la mejor!","Merci, t'es génial !|Merci, tu es génial !|Merci, t'es top !|Merci, t'es géniale !|Merci, tu es géniale !","Grazie, sei grande!|Grazie, sei un grande!|Grazie, sei il migliore!|Grazie, sei la migliore!"],
+[3,"Está caro demais, não vale a pena.","It's too expensive, it's not worth it.|It's too expensive, not worth it.|That's too expensive, it's not worth it.","Es demasiado caro, no vale la pena.|Está muy caro, no vale la pena.","C'est trop cher, ça ne vaut pas le coup.|C'est trop cher, ça ne vaut pas la peine.","È troppo caro, non ne vale la pena."],
+[3,"Eu preciso desabafar.","I need to vent.|I need to get something off my chest.|I need to get this off my chest.","Necesito desahogarme.","J'ai besoin de vider mon sac.|J'ai besoin de me confier.","Ho bisogno di sfogarmi."],
+[3,"Caiu a ficha.","It finally clicked.|The penny dropped.|It finally sank in.|It clicked.","Por fin lo entendí.|Me cayó el veinte.|Me di cuenta.","Ça a fait tilt.|J'ai enfin compris.|J'ai enfin capté.","Finalmente ho capito.|Mi si è accesa la lampadina.|Ci sono arrivato."],
+[3,"Não tenho a menor ideia.","I have no idea.|I haven't got a clue.|I have no clue.|I don't have the faintest idea.","No tengo ni idea.|No tengo la menor idea.","Je n'en ai aucune idée.|Aucune idée.|J'en ai aucune idée.","Non ne ho la minima idea.|Non ne ho idea.|Non ho la minima idea."],
+[3,"Eles estão namorando há dois anos.","They've been dating for two years.|They have been dating for two years.|They've been together for two years.","Llevan dos años saliendo.|Están saliendo desde hace dos años.|Llevan dos años juntos.","Ils sortent ensemble depuis deux ans.","Stanno insieme da due anni.|Si frequentano da due anni."],
+[3,"Me avisa quando chegar.","Let me know when you get there.|Let me know when you arrive.|Text me when you get there.","Avísame cuando llegues.","Préviens-moi quand tu arrives.|Dis-moi quand tu es arrivé.|Préviens-moi quand tu es arrivé.","Avvisami quando arrivi.|Fammi sapere quando arrivi."],
+[3,"Eu não aguento mais esse calor.","I can't stand this heat anymore.|I can't take this heat anymore.|I can't stand this heat any more.","Ya no aguanto este calor.|No aguanto más este calor.","Je ne supporte plus cette chaleur.|Je n'en peux plus de cette chaleur.","Non sopporto più questo caldo.|Non ne posso più di questo caldo."],
+[3,"Valeu a pena esperar.","It was worth the wait.|It was worth waiting.|It was worth waiting for.","Valió la pena esperar.|Mereció la pena esperar.","Ça valait le coup d'attendre.|Ça valait la peine d'attendre.","Valeva la pena aspettare.|Ne è valsa la pena aspettare."],
+[3,"Ele fala pelos cotovelos.","He talks a mile a minute.|He's a chatterbox.|He never stops talking.|He talks nonstop.|He talks too much.","Habla por los codos.","C'est un vrai moulin à paroles.|Il parle sans arrêt.|Il est bavard comme une pie.","Parla come una macchinetta.|Parla senza sosta.|Parla a raffica."],
+[3,"Ela me deu um bolo.","She stood me up.","Me dejó plantado.|Me dejó plantada.|Me dio plantón.","Elle m'a posé un lapin.","Mi ha dato buca.|Mi ha tirato un bidone."]
+];
+const R=S.map((r,i)=>[LV0[i],...r]).concat(S2); // [lvl, pt, en, es, fr, it]
+// short texts for reading comprehension: questions/answers in Portuguese, the first option is the right one
+const P=[
+{t:{en:"Marina lives in Lisbon and works at a hotel. She starts at seven in the morning and finishes at three. After work, she likes to run near the river.",es:"Marina vive en Lisboa y trabaja en un hotel. Empieza a las siete de la mañana y termina a las tres. Después del trabajo, le gusta correr cerca del río.",fr:"Marina habite à Lisbonne et travaille dans un hôtel. Elle commence à sept heures du matin et finit à trois heures. Après le travail, elle aime courir près du fleuve.",it:"Marina abita a Lisbona e lavora in un albergo. Comincia alle sette di mattina e finisce alle tre. Dopo il lavoro, le piace correre vicino al fiume."},
+ q:[["Onde Marina trabalha?",["Num hotel","Num restaurante","Numa escola","Num banco"]],["O que ela faz depois do trabalho?",["Corre perto do rio","Vai à academia","Dorme a tarde toda","Cozinha para a família"]]]},
+{t:{en:"Pedro arrived in Rome last night. The flight was two hours late, so he went straight to the hotel. Today he wants to visit the Colosseum and eat a pizza.",es:"Pedro llegó a Roma anoche. El vuelo se retrasó dos horas, así que fue directamente al hotel. Hoy quiere visitar el Coliseo y comer una pizza.",fr:"Pedro est arrivé à Rome hier soir. Le vol avait deux heures de retard, alors il est allé directement à l'hôtel. Aujourd'hui, il veut visiter le Colisée et manger une pizza.",it:"Pedro è arrivato a Roma ieri sera. Il volo era in ritardo di due ore, quindi è andato direttamente in albergo. Oggi vuole visitare il Colosseo e mangiare una pizza."},
+ q:[["Quanto o voo atrasou?",["Duas horas","Vinte minutos","Um dia inteiro","Não atrasou"]],["O que Pedro quer fazer hoje?",["Visitar o Coliseu e comer pizza","Voltar para casa","Trabalhar no hotel","Ir à praia"]]]},
+{t:{en:"Ana is looking for a new apartment. The current one is small and very expensive. She wants a place with a balcony, near the subway.",es:"Ana está buscando un piso nuevo. El actual es pequeño y muy caro. Quiere un lugar con balcón, cerca del metro.",fr:"Ana cherche un nouvel appartement. L'actuel est petit et très cher. Elle veut un endroit avec un balcon, près du métro.",it:"Ana sta cercando un nuovo appartamento. Quello attuale è piccolo e molto caro. Vuole un posto con un balcone, vicino alla metro."},
+ q:[["Por que Ana quer se mudar?",["O apartamento é pequeno e caro","Ela perdeu o emprego","O vizinho é barulhento","Ela vai se casar"]],["O que ela quer no lugar novo?",["Uma varanda","Uma piscina","Um jardim","Uma garagem"]]]},
+{t:{en:"Lucas has a job interview tomorrow at ten. He's nervous, but he prepared his answers well. The company is on the other side of the city, so he's going to leave early.",es:"Lucas tiene una entrevista de trabajo mañana a las diez. Está nervioso, pero preparó bien sus respuestas. La empresa está al otro lado de la ciudad, así que va a salir temprano.",fr:"Lucas a un entretien d'embauche demain à dix heures. Il est nerveux, mais il a bien préparé ses réponses. L'entreprise est de l'autre côté de la ville, alors il va partir tôt.",it:"Lucas ha un colloquio di lavoro domani alle dieci. È nervoso, ma ha preparato bene le risposte. L'azienda è dall'altra parte della città, quindi uscirà presto."},
+ q:[["Quando é a entrevista?",["Amanhã às dez","Hoje à noite","Na sexta-feira","Daqui a uma semana"]],["Por que ele vai sair cedo?",["A empresa fica longe","Ele tem médico antes","O carro quebrou","Vai tomar café com um amigo"]]]},
+{t:{en:"On Saturday, we went to a new restaurant downtown. The food was great, but the service was very slow. We waited almost an hour for dessert.",es:"El sábado fuimos a un restaurante nuevo en el centro. La comida estaba buenísima, pero el servicio fue muy lento. Esperamos casi una hora el postre.",fr:"Samedi, nous sommes allés dans un nouveau restaurant du centre-ville. La nourriture était excellente, mais le service était très lent. Nous avons attendu presque une heure pour le dessert.",it:"Sabato siamo andati in un ristorante nuovo in centro. Il cibo era ottimo, ma il servizio era molto lento. Abbiamo aspettato quasi un'ora per il dolce."},
+ q:[["Qual foi o problema?",["O serviço era lento","A comida estava fria","Era caro demais","O restaurante estava fechado"]],["Quanto tempo esperaram pela sobremesa?",["Quase uma hora","Dez minutos","Duas horas","Não esperaram"]]]},
+{t:{en:"The forecast says it's going to rain all weekend. That's why Júlia cancelled her trip to the beach. She's going to stay home watching series with her boyfriend.",es:"El pronóstico dice que va a llover todo el fin de semana. Por eso, Júlia canceló el viaje a la playa. Se va a quedar en casa viendo series con su novio.",fr:"La météo dit qu'il va pleuvoir tout le week-end. C'est pour ça que Júlia a annulé son voyage à la plage. Elle va rester à la maison à regarder des séries avec son copain.",it:"Le previsioni dicono che pioverà tutto il fine settimana. Per questo Júlia ha cancellato il viaggio al mare. Resterà a casa a guardare serie TV con il suo ragazzo."},
+ q:[["Por que Júlia cancelou a viagem?",["Vai chover","Ficou doente","Não tinha dinheiro","O namorado não quis ir"]],["O que ela vai fazer?",["Ver séries em casa","Ir à praia mesmo assim","Trabalhar","Viajar para a montanha"]]]},
+{t:{en:"Rafael has been studying French for six months. He understands quite a lot, but he's still shy about speaking. The teacher said he needs to talk more and make mistakes without fear.",es:"Rafael estudia francés desde hace seis meses. Entiende bastante, pero todavía le da vergüenza hablar. El profesor le dijo que necesita conversar más y equivocarse sin miedo.",fr:"Rafael apprend le français depuis six mois. Il comprend pas mal de choses, mais il a encore honte de parler. Le professeur lui a dit qu'il doit parler davantage et faire des erreurs sans peur.",it:"Rafael studia francese da sei mesi. Capisce parecchio, ma si vergogna ancora a parlare. L'insegnante gli ha detto che deve conversare di più e sbagliare senza paura."},
+ q:[["Há quanto tempo Rafael estuda francês?",["Seis meses","Dois anos","Uma semana","Três meses"]],["O que o professor recomendou?",["Falar mais, sem medo de errar","Estudar mais gramática","Ver filmes com legenda","Trocar de curso"]]]},
+{t:{en:"Yesterday I went to a party where I didn't know anyone. At first I stayed alone in the corner, but then I met two really nice people. Now we have a group to go out together.",es:"Ayer fui a una fiesta donde no conocía a nadie. Al principio me quedé solo en un rincón, pero después conocí a dos personas muy simpáticas. Ahora tenemos un grupo para salir juntos.",fr:"Hier, je suis allé à une fête où je ne connaissais personne. Au début, je suis resté seul dans un coin, mais ensuite j'ai rencontré deux personnes très sympas. Maintenant, on a un groupe pour sortir ensemble.",it:"Ieri sono andato a una festa dove non conoscevo nessuno. All'inizio sono rimasto da solo in un angolo, ma poi ho conosciuto due persone molto simpatiche. Adesso abbiamo un gruppo per uscire insieme."},
+ q:[["O que a pessoa fez no começo da festa?",["Ficou sozinha num canto","Dançou a noite toda","Foi embora logo","Brigou com alguém"]],["O que aconteceu depois?",["Conheceu duas pessoas legais","Perdeu o celular","Encontrou um ex","Dormiu no sofá"]]]}
+];
+const L={en:{i:2,n:"Inglês",tts:"en-US"},es:{i:3,n:"Espanhol",tts:"es-ES"},fr:{i:4,n:"Francês",tts:"fr-FR"},it:{i:5,n:"Italiano",tts:"it-IT"}};
+const CATS={w:{n:"Escrita",d:"Traduza do português"},r:{n:"Leitura",d:"Frases e textos curtos"},f:{n:"Fala",d:"Diga a frase em voz alta"},o:{n:"Escuta",d:"Ouça e escreva"},m:{n:"Montar",d:"Ponha as palavras na ordem"},l:{n:"Lacuna",d:"Complete a palavra que falta"}};
+const TRACKS=Object.keys(CATS),PER=10,DAILY=TRACKS.length*PER;
 const ROAST={
  bad:["DESSE JEITO TÁ ERRADO, SEU MERDA.","Que porra foi essa?","Errou feio. Errou rude.","Minha avó fala melhor que isso. E ela é um pombo.","Tá de sacanagem comigo, né?","Você digitou isso de olho fechado?","Vergonha alheia nível máximo.","Puta que pariu. De novo.","Isso aí nem o tradutor do teu tio aceitaria.","Eu vou fingir que não vi essa merda."],
  good:["Olha só, o merdinha sabe alguma coisa.","Acertou. Não se acostuma.","Tá, essa foi boa. Pouco.","Milagre registrado em cartório.","Respeito. Por enquanto.","Caralho, acertou mesmo."],
  acc:["Acertou, mas esqueceu os acentos. Preguiçoso do caralho.","Certo, mas cadê os acentos, porra?"],
- idle:["Fala logo. Não tenho o dia todo.","Vai treinar ou vai ficar me olhando?","40 desafios novos. Bora, preguiça."],
+ idle:["Fala logo. Não tenho o dia todo.","Vai treinar ou vai ficar me olhando?","60 desafios novos. Bora, preguiça."],
+ rev:["Hora de revisar as merdas que você errou.","Tuas cagadas de ontem voltaram. Vamos ver se aprendeu."],
  done:["Terminou tudo? Tô quase orgulhoso. Quase.","Dia fechado. Amanhã tem mais, seu merda."]};
 const SOFT={
  bad:["Assim está errado. Olha a resposta e tenta lembrar.","Não foi dessa vez. Respira e vai de novo.","Quase. Compara com a resposta certa."],
  good:["Boa! Continua assim.","Certinho.","Mandou bem."],
  acc:["Certo, só faltaram os acentos."],
- idle:["Vamos lá? Hoje tem 40 desafios.","Bora praticar um pouco."],
+ idle:["Vamos lá? Hoje tem 60 desafios.","Bora praticar um pouco."],
+ rev:["Hora de revisar o que você errou antes."],
  done:["Dia completo. Amanhã tem mais!"]};
 
 // ---------- state
 const KEY="labia.v1";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayNum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-let st={lang:"en",xp:0,streak:0,last:"",best:0,rude:true,ob:false,goal:"",lvl:"",mins:10,days:{}};
+let st={lang:"en",xp:0,streak:0,last:"",best:0,rude:true,ob:false,goal:"",lvl:"",mins:10,days:{},seen:{},srs:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+st.seen=st.seen||{};st.srs=st.srs||{};
 let db=null,uid=null,saveT=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(db&&uid)db.doc("data/users/"+uid+"/state").set(JSON.parse(JSON.stringify(st))).catch(()=>{})},800)};
 window.claude?.hot?.snapshot?.(()=>st);
 
-// ---------- daily set: seeded shuffle of 40 phrases into 4 tracks of 10
+// ---------- daily drop: phrases for your level, least recently seen first, stable for the whole day
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const daily=(lang,day)=>{const r=rng(dayNum(day)*7+L[lang].i*101);const ix=S.map((_,i)=>i);
- for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
- return{w:ix.slice(0,10),r:ix.slice(10,20),f:ix.slice(20,30),o:ix.slice(30,40),rand:r}};
-const rec=()=>{const d=st.days[today()]||(st.days[today()]={});return d[st.lang]||(d[st.lang]={w:[],r:[],f:[],o:[]})};
+const LVL={"iniciante":[1,2],"básico":[1,2],"intermediário":[1,2,3],"avançado":[2,3]};
+const rec=()=>{const d=st.days[today()]||(st.days[today()]={});const r=d[st.lang]||(d[st.lang]={});
+ for(const k of TRACKS.concat("v"))r[k]=r[k]||[];
+ const busy=TRACKS.some(k=>r[k].length);
+ if(!r.set||(!busy&&r.set.lvl!==st.lvl))r.set=makeSet();
+ return r};
+function makeSet(){const t=today(),dn=dayNum(t),rnd=rng(dn*7+L[st.lang].i*101);
+ const ok=LVL[st.lvl]||[1,2],seen=st.seen[st.lang]||(st.seen[st.lang]={});
+ const pool=R.map((_,i)=>i).filter(i=>ok.includes(R[i][0])).map(i=>[i,seen[i]??-1,rnd()]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+ const need=PER*5+6,out=[];for(let k=0;out.length<need;k++)out.push(pool[k%pool.length]);
+ const s={lvl:st.lvl,w:out.slice(0,10),f:out.slice(10,20),o:out.slice(20,30),m:out.slice(30,40),l:out.slice(40,50),r:out.slice(50,56),p:[(dn*2)%P.length,(dn*2+1)%P.length]};
+ return s}
+
+// ---------- spaced review of mistakes: 1, 3, 7, 14 days
+const GAP=[1,3,7,14];
+const srs=()=>st.srs[st.lang]||(st.srs[st.lang]={});
+const miss=i=>{if(i==null||i<0)return;srs()[i]={b:0,d:dayNum(today())+1}};
+const due=()=>{const n=dayNum(today());return Object.entries(srs()).filter(([,v])=>v.d<=n).sort((a,b)=>a[1].d-b[1].d).map(([k])=>+k)};
 
 // ---------- text helpers
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -258,6 +387,10 @@ const check=(ans,target)=>{const a=norm(ans);for(const t of alts(target)){if(nor
 const speechScore=(heard,target)=>{let best=0;for(const t of alts(target)){const tw=words(t),hw=words(heard);let i=0,m=0;
  for(const w of hw){const k=tw.indexOf(w,i);if(k>=0){m++;i=k+1}}best=Math.max(best,m/tw.length)}return best};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tokens=s=>s.split(" ").reduce((a,w)=>{if(/^[?!:;»]+$/.test(w)&&a.length)a[a.length-1]+=" "+w;else a.push(w);return a},[]);
+const blank=s=>{const tk=tokens(s);let bi=-1,bl=0;tk.forEach((w,i)=>{const c=w.replace(/[¿¡?!.,;:"«» ]/g,"");if(!c.includes("'")&&!c.includes("-")&&c.length>bl){bl=c.length;bi=i}});
+ const word=tk[bi].replace(/[¿¡?!.,;:"«» ]/g,"");return{word,shown:tk.map((w,i)=>i===bi?w.replace(word,"_____"):w).join(" ")}};
 
 // ---------- mascot
 const bubble=document.getElementById("bubble"),crow=document.getElementById("crow"),brow=document.getElementById("brow");
@@ -265,34 +398,35 @@ const say=(kind)=>{const bank=st.rude?ROAST:SOFT;const t=pick(bank[kind]);bubble
  bubble.className="bubble"+(kind==="bad"?" bad":kind==="good"||kind==="done"?" good":"");
  crow.classList.remove("shake","hop");void crow.offsetWidth;
  if(kind==="bad"){crow.classList.add("shake");brow.setAttribute("d","M104 60 L140 78 M196 60 L160 78")}
- else{if(kind!=="idle")crow.classList.add("hop");brow.setAttribute("d","M104 66 L140 70 M196 66 L160 70")}
+ else{if(kind!=="idle"&&kind!=="rev")crow.classList.add("hop");brow.setAttribute("d","M104 66 L140 70 M196 66 L160 70")}
  if(kind!=="idle")speakMascot(t)};
 const rudeBtn=document.getElementById("rude");
 rudeBtn.onclick=()=>{st.rude=!st.rude;rudeBtn.setAttribute("aria-pressed",st.rude);save();say("idle")};
 
 // ---------- audio: Claude TTS, else browser speechSynthesis
 let tts=null,dict=null,sample=null;
-const speak=(text,lang)=>{const clean=alts(text)[0];
- if(tts)return tts.speak(clean,{language:lang,rate:.9}).catch(()=>browserSpeak(clean,lang));
- return browserSpeak(clean,lang)};
-const browserSpeak=(t,lang)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=L[lang]?.tts||lang;u.rate=.9;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
+const speak=(text,lang,rate=.9)=>{const clean=alts(text)[0];
+ if(tts)return tts.speak(clean,{language:lang,rate}).catch(()=>browserSpeak(clean,lang,rate));
+ return browserSpeak(clean,lang,rate)};
+const browserSpeak=(t,lang,rate=.9)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=L[lang]?.tts||lang;u.rate=rate;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
 let voiceOn=false;
 const speakMascot=t=>{if(voiceOn&&tts)tts.speak(t,{language:"pt-BR",voice:"glassy"}).catch(()=>{})};
 
 // ---------- progress
 const award=(cat,ok)=>{const r=rec();r[cat].push(ok?1:0);
- if(ok){st.xp+=cat==="f"?15:10}
+ if(ok){st.xp+=cat==="f"?15:cat==="v"?12:10}
  const t=today();if(st.last!==t){const y=dayNum(t)-(st.last?dayNum(st.last):-9);st.streak=y===1?st.streak+1:1;st.last=t;st.best=Math.max(st.best,st.streak)}
  save();head()};
 const head=()=>{document.getElementById("hXp").textContent=st.xp;document.getElementById("hStreak").textContent=st.streak+(st.streak===1?" dia":" dias");stats()};
-const stats=()=>{let tot=0,ok=0;for(const d of Object.values(st.days))for(const l of Object.values(d))for(const c of Object.values(l)){tot+=c.length;ok+=c.filter(Boolean).length}
- const r=rec(),done=r.w.length+r.r.length+r.f.length+r.o.length;
- const lvl=Math.floor(st.xp/300)+1;
+const doneToday=r=>TRACKS.reduce((n,k)=>n+r[k].length,0);
+const stats=()=>{let tot=0,ok=0;for(const d of Object.values(st.days))for(const l of Object.values(d))for(const[k,c]of Object.entries(l)){if(!Array.isArray(c))continue;tot+=c.length;ok+=c.filter(Boolean).length}
+ const r=rec(),done=doneToday(r);
+ const lvl=Math.floor(st.xp/300)+1,learned=Object.values(st.seen[st.lang]||{}).length;
  document.getElementById("stats").innerHTML=[
-  [done+"/40","Desafios de hoje em "+L[st.lang].n],
+  [done+"/"+DAILY,"Desafios de hoje em "+L[st.lang].n],
   [tot?Math.round(ok/tot*100)+"%":"—","Precisão geral, "+tot+" respostas"],
   ["Nível "+lvl,(300-st.xp%300)+" XP para o próximo"],
-  [st.best+(st.best===1?" dia":" dias"),"Maior sequência"]
+  [learned+"/"+R.length,"Frases já praticadas em "+L[st.lang].n]
  ].map(([a,b])=>`<div class="stat"><div class="big">${esc(a)}</div><small>${esc(b)}</small></div>`).join("")};
 
 // ---------- views
@@ -309,76 +443,116 @@ const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Ma
 
 function home(){
  if(!st.ob)return planView(true);
- const r=rec();
- const all=r.w.length+r.r.length+r.f.length+r.o.length;
- view.innerHTML=`<div class="meta"><span class="chip">${esc(L[st.lang].n)}</span><span class="chip">Novos desafios em <b id="cd">${left()}</b></span></div>
- <h1>${all>=40?"Dia fechado.":all?"Continua de onde parou.":"Seu drop de hoje chegou."}</h1>
- <p class="mute" style="margin:0">Quatro trilhas com 10 desafios cada, sorteados para hoje. Acerte para ganhar XP e manter a sequência.</p>
- <div class="drop">${Object.entries(CATS).map(([k,c])=>`<button class="track" data-c="${k}">
+ const r=rec(),all=doneToday(r),dv=due().length;
+ view.innerHTML=`<div class="meta"><span class="chip">${esc(L[st.lang].n)} · ${esc(st.lvl||"básico")}</span><span class="chip">Novos desafios em <b id="cd">${left()}</b></span></div>
+ <h1>${all>=DAILY?"Dia fechado.":all?"Continua de onde parou.":"Seu drop de hoje chegou."}</h1>
+ <p class="mute" style="margin:0">Seis trilhas com 10 desafios cada, escolhidas para o seu nível. As frases que você erra voltam na revisão até grudar.</p>
+ <button class="track rev" id="rv"><div class="row"><span>Revisão dos seus erros</span><span>${dv?dv+" para hoje":"em dia"}</span></div>
+  <h3>${dv?"Revisar agora":"Nada para revisar"}</h3></button>
+ <div class="drop">${TRACKS.map(k=>{const c=CATS[k];return`<button class="track" data-c="${k}">
    <div class="row"><span>${esc(c.d)}</span><span>${r[k].length}/10</span></div>
    <h3>${esc(c.n)}</h3>
    <div class="pips">${Array.from({length:10},(_,i)=>`<i class="${r[k][i]===1?"ok":r[k][i]===0?"no":""}"></i>`).join("")}</div>
- </button>`).join("")}</div>`;
- view.querySelectorAll(".track").forEach(b=>b.onclick=()=>run(b.dataset.c));
+ </button>`}).join("")}</div>`;
+ view.querySelectorAll(".track[data-c]").forEach(b=>b.onclick=()=>run(b.dataset.c));
+ const rv=document.getElementById("rv");rv.disabled=!dv;rv.onclick=()=>{say("rev");run("v")};
 }
 setInterval(()=>{const c=document.getElementById("cd");if(c)c.textContent=left();
- if(st._day&&st._day!==today()){st._day=today();if(tab==="home")home()}},30000);
-st._day=today();
+ if(curDay!==today()){curDay=today();if(tab==="home")home()}},30000);
+let curDay=today();
 
 // ---------- exercise runner
 function run(cat){
- const set=daily(st.lang,today())[cat],r=rec();
- const i=r[cat].length;
- if(i>=10){say("done");return home()}
- const row=S[set[i]],tgt=row[L[st.lang].i],pt=row[0];
- const ln=st.lang;
- const top=`<div class="top"><button class="btn ghost" id="back">Voltar</button><span class="chip">${esc(CATS[cat].n)} · ${i+1}/10</span><div class="bar"><i style="width:${i*10}%"></i></div></div>`;
+ const r=rec(),s=r.set,ln=st.lang;
+ let i,ri,mode=cat,pq=null;
+ if(cat==="v"){const d=due();if(!d.length){say("done");return home()}ri=d[0];i=r.v.length;const b=srs()[ri].b;mode=["w","m","o","w"][(b+ri)%4]}
+ else{i=r[cat].length;if(i>=10){say("done");return home()}
+  if(cat==="r"){if(i<6)ri=s.r[i];else{const k=i-6;pq={p:P[s.p[k>>1]],q:k%2};ri=-1}}else ri=s[cat][i]}
+ const row=ri>=0?R[ri]:null,tgt=row?row[L[ln].i]:"",pt=row?row[1]:"";
+ const label=cat==="v"?`Revisão · ${due().length} restantes`:`${CATS[cat].n} · ${i+1}/10`;
+ const top=`<div class="top"><button class="btn ghost" id="back">Voltar</button><span class="chip">${esc(label)}</span>${cat==="v"?"":`<div class="bar"><i style="width:${i*10}%"></i></div>`}</div>`;
  let body="";
- if(cat==="w")body=`<p class="hint" style="margin:0">Escreva em ${esc(L[ln].n.toLowerCase())}:</p><div class="prompt">${esc(pt)}</div>
+ if(mode==="w")body=`<p class="hint" style="margin:0">Escreva em ${esc(L[ln].n.toLowerCase())}:</p><div class="prompt">${esc(pt)}</div>
   <label class="hint" for="ans">Sua resposta</label><textarea id="ans" rows="2" autocomplete="off" spellcheck="false"></textarea>
   <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="skip">Não sei</button></div>`;
- if(cat==="r"){const set2=daily(st.lang,today());const pool=S.map((_,k)=>k).filter(k=>k!==set[i]);
-  const opts=[set[i]];while(opts.length<4){const k=pool[Math.floor(set2.rand()*pool.length)];if(!opts.includes(k))opts.push(k)}
-  opts.sort(()=>set2.rand()-.5);
+ let opts=[],right=0;
+ if(mode==="r"&&!pq){const pool=R.map((_,k)=>k).filter(k=>k!==ri&&R[k][0]===row[0]);
+  opts=[ri,...shuffle(pool).slice(0,3)];opts=shuffle(opts);right=opts.indexOf(ri);
   body=`<p class="hint" style="margin:0">O que significa?</p><div class="prompt">${esc(alts(tgt)[0])}</div>
-  <div class="opts">${opts.map(k=>`<button class="opt" data-k="${k}">${esc(S[k][0])}</button>`).join("")}</div>`}
- if(cat==="f")body=`<p class="hint" style="margin:0">Fale em voz alta: <span class="mute">${esc(pt)}</span></p><div class="prompt">${esc(alts(tgt)[0])}</div>
+  <div class="opts">${opts.map((k,j)=>`<button class="opt" data-j="${j}">${esc(R[k][1])}</button>`).join("")}</div>`}
+ if(pq){const[q,o]=pq.p.q[pq.q];opts=shuffle(o.map((t,j)=>[t,j]));right=opts.findIndex(x=>x[1]===0);
+  body=`<p class="hint" style="margin:0">Leia o texto e responda.</p><blockquote class="text" lang="${ln}">${esc(pq.p.t[ln])}</blockquote>
+  <div class="actions"><button class="btn ghost" id="hear">Ouvir texto</button></div>
+  <div class="prompt" style="font-size:clamp(20px,2.4vw,26px)">${esc(q)}</div>
+  <div class="opts">${opts.map(([t],j)=>`<button class="opt" data-j="${j}">${esc(t)}</button>`).join("")}</div>`}
+ if(mode==="f")body=`<p class="hint" style="margin:0">Fale em voz alta: <span class="mute">${esc(pt)}</span></p><div class="prompt">${esc(alts(tgt)[0])}</div>
   <div class="actions"><button class="btn ghost say" id="hear">Ouvir pronúncia</button></div>
   <button class="mic" id="mic" aria-label="Gravar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
   <div class="heard" id="heard">${dict?"Toque no microfone e fale.":"Seu navegador não liberou o microfone aqui. Ouça, repita em voz alta e diga se acertou."}</div>
   <div class="actions" id="selfchk" ${dict?"hidden":""}><button class="btn acc" id="sOk">Falei certo</button><button class="btn ghost" id="sNo">Travei</button></div>`;
- if(cat==="o")body=`<p class="hint" style="margin:0">Ouça e escreva exatamente o que foi dito.</p>
+ if(mode==="o")body=`<p class="hint" style="margin:0">Ouça e escreva exatamente o que foi dito.</p>
   <div class="actions"><button class="btn acc say" id="hear">Tocar áudio</button><button class="btn ghost" id="slow">Mais devagar</button></div>
   <label class="hint" for="ans">O que você ouviu</label><textarea id="ans" rows="2" autocomplete="off" spellcheck="false"></textarea>
   <div class="actions"><button class="btn" id="go">Conferir</button><button class="btn ghost" id="skip">Não entendi</button></div>`;
+ let tk=[];
+ if(mode==="m"){tk=tokens(alts(tgt)[0]);let extra=[];
+  if(row[0]>1){const own=new Set(tk.map(w=>norm(w)));const other=shuffle(R.filter((_,k)=>k!==ri)).flatMap(x=>tokens(alts(x[L[ln].i])[0])).filter(w=>!own.has(norm(w)));extra=other.slice(0,2)}
+  tk=shuffle(tk.concat(extra).map((w,j)=>({w,j})));
+  body=`<p class="hint" style="margin:0">Monte em ${esc(L[ln].n.toLowerCase())}${row[0]>1?" (tem 2 palavras sobrando)":""}:</p><div class="prompt">${esc(pt)}</div>
+  <div class="line" id="line" aria-live="polite"></div><div class="bank" id="bank"></div>
+  <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="skip">Não sei</button></div>`}
+ let bl=null;
+ if(mode==="l"){bl=blank(alts(tgt)[0]);
+  body=`<p class="hint" style="margin:0">Complete a palavra que falta. <span class="mute">${esc(pt)}</span></p><div class="prompt">${esc(bl.shown)}</div>
+  <label class="hint" for="ans">Palavra que falta</label><input type="text" id="ans" autocomplete="off" spellcheck="false">
+  <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="hint">Dica</button><button class="btn ghost" id="skip">Não sei</button></div>`}
  view.innerHTML=`<div class="ex">${top}${body}<div id="fb"></div></div>`;
  const $=id=>document.getElementById(id);
  $("back").onclick=home;
- const finish=(res,extra)=>{const ok=res!=="bad";award(cat,ok);say(res==="ok"?"good":res);
-  $("fb").innerHTML=`<div class="fb ${ok?"":"bad"}"><b>${ok?"Certo.":"Resposta certa:"}</b> ${esc(alts(tgt)[0])}${extra||""}<br><span class="mute">${esc(pt)}</span></div>
-  <div class="actions" style="margin-top:12px"><button class="btn acc" id="next">${i<9?"Próximo":"Fechar trilha"}</button></div>`;
-  view.querySelectorAll("textarea,#go,#skip,.opt,#mic,#sOk,#sNo").forEach(e=>e.disabled=true);
+ const finish=(res,extra)=>{const ok=res!=="bad";
+  if(cat==="v"){const it=srs()[ri];if(ok){it.b++;if(it.b>=GAP.length)delete srs()[ri];else it.d=dayNum(today())+GAP[it.b]}else{it.b=0;it.d=dayNum(today())+1}}
+  else if(!ok)miss(ri);
+  if(ri>=0)(st.seen[st.lang]||(st.seen[st.lang]={}))[ri]=dayNum(today());
+  award(cat,ok);say(res==="ok"?"good":res);
+  const ans=pq?pq.p.q[pq.q][1][0]:mode==="l"?bl.word+"  ·  "+alts(tgt)[0]:alts(tgt)[0];
+  const more=!pq&&row?`<br><span class="mute">${esc(pt)}</span>`:"";
+  const nextLabel=cat==="v"?(due().length?"Próxima revisão":"Fechar revisão"):i<9?"Próximo":"Fechar trilha";
+  $("fb").innerHTML=`<div class="fb ${ok?"":"bad"}"><b>${ok?"Certo.":"Resposta certa:"}</b> ${esc(ans)}${extra||""}${more}${!ok&&ri>=0?`<br><span class="mute">Essa volta amanhã na revisão.</span>`:""}</div>
+  <div class="actions" style="margin-top:12px"><button class="btn acc" id="next">${nextLabel}</button></div>`;
+  view.querySelectorAll("textarea,input,#go,#skip,#clr,#hint,.opt,.bank button,.line button,#mic,#sOk,#sNo").forEach(e=>e.disabled=true);
   $("next").onclick=()=>run(cat);$("next").focus()};
- if(cat==="w"||cat==="o"){const a=$("ans");a.focus();
-  const sub=()=>{if(!a.value.trim())return;const res=check(a.value,tgt);
+ if(mode==="w"||mode==="o"||mode==="l"){const a=$("ans");a.focus();
+  const sub=()=>{if(!a.value.trim())return;const res=mode==="l"?check(a.value,bl.word):check(a.value,tgt);
    finish(res,res==="bad"?`<br><span class="mute">Você escreveu: ${esc(a.value)}</span>`:res==="acc"?`<br><span class="mute">Repare nos acentos.</span>`:"")};
   $("go").onclick=sub;a.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sub()}};
   $("skip").onclick=()=>finish("bad")}
- if(cat==="o"){$("hear").onclick=()=>speak(tgt,ln);$("slow").onclick=()=>{const t=alts(tgt)[0];
-   if(tts)tts.speak(t,{language:ln,rate:.7}).catch(()=>browserSpeak(t,ln));else browserSpeak(t,ln)};setTimeout(()=>speak(tgt,ln),300)}
- if(cat==="r")view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===set[i];
-  b.classList.add(ok?"right":"wrong");view.querySelector(`.opt[data-k="${set[i]}"]`).classList.add("right");finish(ok?"ok":"bad")});
- if(cat==="f"){$("hear").onclick=()=>speak(tgt,ln);
+ if(mode==="l")$("hint").onclick=e=>{a2=$("ans");a2.placeholder=bl.word[0]+"…  ("+bl.word.length+" letras)";e.target.disabled=true;a2.focus()};
+ let a2;
+ if(mode==="o"){$("hear").onclick=()=>speak(tgt,ln);$("slow").onclick=()=>speak(tgt,ln,.7);setTimeout(()=>speak(tgt,ln),300)}
+ if(pq)$("hear").onclick=()=>speak(pq.p.t[ln],ln);
+ if(mode==="r"||pq)view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===right;
+  b.classList.add(ok?"right":"wrong");view.querySelector(`.opt[data-j="${right}"]`).classList.add("right");finish(ok?"ok":"bad")});
+ if(mode==="m"){let used=[];const line=$("line"),bank=$("bank");
+  const draw=()=>{line.innerHTML=used.length?used.map((t,k)=>`<button data-k="${k}">${esc(t.w)}</button>`).join(""):`<span class="mute">Toque nas palavras abaixo</span>`;
+   bank.innerHTML=tk.map((t,k)=>`<button data-k="${k}" ${used.includes(t)?"disabled":""}>${esc(t.w)}</button>`).join("");
+   line.querySelectorAll("button").forEach(b=>b.onclick=()=>{used.splice(+b.dataset.k,1);draw()});
+   bank.querySelectorAll("button").forEach(b=>b.onclick=()=>{used.push(tk[+b.dataset.k]);draw()})};
+  draw();
+  $("clr").onclick=()=>{used=[];draw()};
+  $("go").onclick=()=>{if(!used.length)return;const built=used.map(t=>t.w).join(" ");const res=check(built,tgt);
+   finish(res,res==="bad"?`<br><span class="mute">Você montou: ${esc(built)}</span>`:"")};
+  $("skip").onclick=()=>finish("bad")}
+ if(mode==="f"){$("hear").onclick=()=>speak(tgt,ln);
   $("sOk").onclick=()=>finish("ok");$("sNo").onclick=()=>finish("bad");
   const mic=$("mic"),h=$("heard");let txt="",on=false,offs=[];
+  const off=()=>offs.forEach(f=>{try{f&&f()}catch(e){}});
   mic.onclick=()=>{if(!dict){speak(tgt,ln);return}
    if(on){dict.stop().catch(()=>{});return}
-   txt="";h.textContent="Ouvindo…";
-   offs.forEach(f=>{try{f&&f()}catch(e){}});
+   txt="";h.textContent="Ouvindo…";off();
    offs=[dict.onPartial(({text})=>{h.textContent=txt+" "+text}),
     dict.onFinal(({text})=>{txt+=" "+text;h.textContent=txt}),
     dict.onState(({state})=>{on=state==="listening";mic.classList.toggle("on",on);
-     if(!on&&txt.trim()){const sc=speechScore(txt,tgt);offs.forEach(f=>{try{f&&f()}catch(e){}});
+     if(!on&&txt.trim()){const sc=speechScore(txt,tgt);off();
       finish(sc>=.85?"ok":"bad",`<br><span class="mute">Entendi: “${esc(txt.trim())}” · ${Math.round(sc*100)}% da frase</span>`)}})];
    dict.start().catch(e=>{h.textContent=e&&e.code==="not_granted"?"Microfone negado. Use a autoavaliação.":"Não deu para gravar. Tenta de novo.";
     if(e&&e.code==="not_granted"){dict=null;$("selfchk").hidden=false}})}}
@@ -423,7 +597,7 @@ function planView(first){
  const M=[[5,"5 min"],[10,"10 min"],[20,"20 min"],[30,"30 min+"]];
  const grp=(id,arr,cur)=>`<div class="grid" id="${id}">${arr.map(([k,n])=>`<button data-v="${k}" aria-pressed="${String(cur)===String(k)}">${esc(n)}</button>`).join("")}</div>`;
  view.innerHTML=`<h1>${first?"Antes de começar.":"Seu plano"}</h1>
- <p class="mute" style="margin:0">Três respostas e o Conde ajusta a conversa ao seu nível. Os desafios diários continuam sendo 40.</p>
+ <p class="mute" style="margin:0">Três respostas e o Conde ajusta a conversa ao seu nível. Os 60 desafios diários seguem esse nível.</p>
  <div class="ob"><b>Idioma</b>${grp("pL",Object.entries(L).map(([k,v])=>[k,v.n]),st.lang)}
  <b>Para quê</b>${grp("pG",G,st.goal)}
  <b>Seu nível hoje</b>${grp("pV",V,st.lvl)}
