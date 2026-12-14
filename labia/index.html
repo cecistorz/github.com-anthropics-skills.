@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lábia</title>
-<meta name="claude:search" content="Lábia é um app de idiomas com desafios diários de escrita, leitura, fala e escuta em inglês, espanhol, francês e italiano. Um corvo de smoking chamado Conde corrige cada resposta com deboche e palavrão, e há um modo de conversa com o tutor. Visual escuro vinho e champanhe, estilo luxo jovem, parecido com apps de idioma gamificados.">
+<meta name="claude:search" content="Lábia é um app de idiomas com desafios diários, revisão dos erros e abas de situações (balada, cantadas, reunião, pedir informação), vocabulário de mais de 30 profissões e gírias reais em inglês, espanhol, francês e italiano. Um corvo de smoking chamado Conde corrige cada resposta com deboche, e há conversa e geração de frases novas com IA. Visual escuro vinho e champanhe, parecido com apps de idioma gamificados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,22 @@ textarea,input[type=text]{width:100%;font-size:18px;background:var(--bg);border:
 .line button,.bank button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:17px}
 .line button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bank button:disabled{opacity:.25}
+.stage{align-self:start;position:sticky;top:80px}
+@media(max-width:820px){.stage{position:relative;top:0}}
+nav{overflow-x:auto;max-width:100%}nav button{flex:none}
+.sel{width:100%;min-height:48px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.list b{display:block;font-size:17px}.list span{color:var(--mute);font-size:15px}.list em{font-style:normal;font-size:13px;color:var(--gold)}
+@media(max-width:480px){.list li{grid-template-columns:44px minmax(0,1fr)}.list em{grid-column:2}}
+.play{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--gold)}
+.slg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.sl{background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.slh{display:flex;justify-content:space-between;align-items:center;gap:8px}.sl h3{font-size:24px}
+.sl dl{margin:0;display:grid;gap:2px}.sl dt{font-size:13px;color:var(--mute)}.sl dd{margin:0 0 6px}
+.sl .ex{margin:0;font-style:italic;color:var(--gold)}.sl .chip{align-self:flex-start}
+@media(max-width:1180px){header nav{order:5;flex-basis:100%}}
+@media(max-width:820px){body:not([data-tab=home]) .crow,body:not([data-tab=home]) .stage .name{display:none}body:not([data-tab=home]) .bubble{position:static}body:not([data-tab=home]) .stage{padding:12px;border-radius:20px;min-height:0}}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-block:22px}
 [hidden]{display:none!important}
 </style>
@@ -120,6 +136,9 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
   <div class="logo">lábia<i>.</i></div>
   <nav aria-label="Seções">
     <button id="nHome" aria-current="true">Hoje</button>
+    <button id="nSitu">Situações</button>
+    <button id="nPro">Profissões</button>
+    <button id="nGir">Gírias</button>
     <button id="nChat">Conversa</button>
     <button id="nPlan">Plano</button>
   </nav>
@@ -175,8 +194,11 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
   <section class="stats" id="stats"></section>
 </main>
 
-<footer><div class="wrap">Todo dia à meia-noite caem 60 desafios novos por idioma, 10 em cada trilha: escrita, leitura, fala, escuta, montar frases e lacunas. O que você erra volta na revisão depois de 1, 3, 7 e 14 dias. Seu progresso fica salvo neste navegador e, se você estiver logado, na sua conta.</div></footer>
+<footer><div class="wrap">Todo dia à meia-noite caem 60 desafios novos por idioma, 10 em cada trilha: escrita, leitura, fala, escuta, montar frases e lacunas. O que você erra volta na revisão depois de 1, 3, 7 e 14 dias. Nas abas Situações, Profissões e Gírias, o botão de IA gera conteúdo novo sem fim. Seu progresso fica salvo neste navegador e, se você estiver logado, na sua conta.</div></footer>
 
+<script src="data/situ.js"></script>
+<script src="data/pro.js"></script>
+<script src="data/girias.js"></script>
 <script>
 {
 // ---------- content: [pt, en, es, fr, it]; alternatives separated by |
@@ -347,9 +369,9 @@ const SOFT={
 const KEY="labia.v1";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayNum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-let st={lang:"en",xp:0,streak:0,last:"",best:0,rude:true,ob:false,goal:"",lvl:"",mins:10,days:{},seen:{},srs:{}};
+let st={lang:"en",xp:0,streak:0,last:"",best:0,rude:true,ob:false,goal:"",lvl:"",mins:10,days:{},seen:{},srs:{},gen:{},area:""};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
-st.seen=st.seen||{};st.srs=st.srs||{};
+st.seen=st.seen||{};st.srs=st.srs||{};st.gen=st.gen||{};
 let db=null,uid=null,saveT=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(db&&uid)db.doc("data/users/"+uid+"/state").set(JSON.parse(JSON.stringify(st))).catch(()=>{})},800)};
@@ -359,7 +381,7 @@ window.claude?.hot?.snapshot?.(()=>st);
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const LVL={"iniciante":[1,2],"básico":[1,2],"intermediário":[1,2,3],"avançado":[2,3]};
 const rec=()=>{const d=st.days[today()]||(st.days[today()]={});const r=d[st.lang]||(d[st.lang]={});
- for(const k of TRACKS.concat("v"))r[k]=r[k]||[];
+ for(const k of TRACKS.concat("v","x"))r[k]=r[k]||[];
  const busy=TRACKS.some(k=>r[k].length);
  if(!r.set||(!busy&&r.set.lvl!==st.lvl))r.set=makeSet();
  return r};
@@ -374,7 +396,7 @@ function makeSet(){const t=today(),dn=dayNum(t),rnd=rng(dn*7+L[st.lang].i*101);
 const GAP=[1,3,7,14];
 const srs=()=>st.srs[st.lang]||(st.srs[st.lang]={});
 const miss=i=>{if(i==null||i<0)return;srs()[i]={b:0,d:dayNum(today())+1}};
-const due=()=>{const n=dayNum(today());return Object.entries(srs()).filter(([,v])=>v.d<=n).sort((a,b)=>a[1].d-b[1].d).map(([k])=>+k)};
+const due=()=>{const n=dayNum(today());return Object.entries(srs()).filter(([,v])=>v.d<=n).sort((a,b)=>a[1].d-b[1].d).map(([k])=>k)};
 
 // ---------- text helpers
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -432,10 +454,11 @@ const stats=()=>{let tot=0,ok=0;for(const d of Object.values(st.days))for(const 
 // ---------- views
 const view=document.getElementById("view");
 let tab="home";
-const navs={home:"nHome",chat:"nChat",plan:"nPlan"};
+const navs={home:"nHome",situacoes:"nSitu",profissoes:"nPro",girias:"nGir",chat:"nChat",plan:"nPlan"};
 const go=t=>{tab=t;for(const[k,id]of Object.entries(navs))document.getElementById(id).setAttribute("aria-current",k===t);
  if(location.hash.slice(1)!==t){try{history.replaceState(null,"","#"+t)}catch(e){}}
- (t==="chat"?chatView:t==="plan"?planView:home)()};
+ document.body.dataset.tab=t;
+ ({chat:chatView,plan:planView,girias:slangView,situacoes:()=>deckView("situ"),profissoes:()=>deckView("pro")}[t]||home)()};
 for(const[k,id]of Object.entries(navs))document.getElementById(id).onclick=()=>go(k);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(navs[h]&&h!==tab)go(h)});
 
@@ -449,12 +472,14 @@ function home(){
  <p class="mute" style="margin:0">Seis trilhas com 10 desafios cada, escolhidas para o seu nível. As frases que você erra voltam na revisão até grudar.</p>
  <button class="track rev" id="rv"><div class="row"><span>Revisão dos seus erros</span><span>${dv?dv+" para hoje":"em dia"}</span></div>
   <h3>${dv?"Revisar agora":"Nada para revisar"}</h3></button>
+ ${st.area&&PRO.find(x=>x.id===st.area)?`<button class="track rev" id="ar"><div class="row"><span>Termos da sua área</span><span>${PRO.find(x=>x.id===st.area).i.length}+ itens</span></div><h3>${esc(PRO.find(x=>x.id===st.area).n)}</h3></button>`:""}
  <div class="drop">${TRACKS.map(k=>{const c=CATS[k];return`<button class="track" data-c="${k}">
    <div class="row"><span>${esc(c.d)}</span><span>${r[k].length}/10</span></div>
    <h3>${esc(c.n)}</h3>
    <div class="pips">${Array.from({length:10},(_,i)=>`<i class="${r[k][i]===1?"ok":r[k][i]===0?"no":""}"></i>`).join("")}</div>
  </button>`}).join("")}</div>`;
  view.querySelectorAll(".track[data-c]").forEach(b=>b.onclick=()=>run(b.dataset.c));
+ const ar=document.getElementById("ar");if(ar)ar.onclick=()=>{deckSel.pro=st.area;go("profissoes")};
  const rv=document.getElementById("rv");rv.disabled=!dv;rv.onclick=()=>{say("rev");run("v")};
 }
 setInterval(()=>{const c=document.getElementById("cd");if(c)c.textContent=left();
@@ -464,11 +489,12 @@ let curDay=today();
 // ---------- exercise runner
 function run(cat){
  const r=rec(),s=r.set,ln=st.lang;
- let i,ri,mode=cat,pq=null;
- if(cat==="v"){const d=due();if(!d.length){say("done");return home()}ri=d[0];i=r.v.length;const b=srs()[ri].b;mode=["w","m","o","w"][(b+ri)%4]}
+ let i,ri,mode=cat,pq=null,vk=null,vit=null;
+ if(cat==="v"){const d=due();if(!d.length){say("done");return home()}vk=d[0];vit=itemOf(vk);if(!vit){delete srs()[vk];save();return run("v")}
+  i=r.v.length;ri=-2;const b=srs()[vk].b;mode=alts(vit.tgt)[0].split(" ").length<3?(b%2?"o":"w"):["w","m","o","w"][(b+hsh(vk))%4]}
  else{i=r[cat].length;if(i>=10){say("done");return home()}
   if(cat==="r"){if(i<6)ri=s.r[i];else{const k=i-6;pq={p:P[s.p[k>>1]],q:k%2};ri=-1}}else ri=s[cat][i]}
- const row=ri>=0?R[ri]:null,tgt=row?row[L[ln].i]:"",pt=row?row[1]:"";
+ const row=ri>=0?R[ri]:null,tgt=vit?vit.tgt:row?row[L[ln].i]:"",pt=vit?vit.pt:row?row[1]:"",lv=vit?vit.lvl:row?row[0]:1;
  const label=cat==="v"?`Revisão · ${due().length} restantes`:`${CATS[cat].n} · ${i+1}/10`;
  const top=`<div class="top"><button class="btn ghost" id="back">Voltar</button><span class="chip">${esc(label)}</span>${cat==="v"?"":`<div class="bar"><i style="width:${i*10}%"></i></div>`}</div>`;
  let body="";
@@ -496,9 +522,9 @@ function run(cat){
   <div class="actions"><button class="btn" id="go">Conferir</button><button class="btn ghost" id="skip">Não entendi</button></div>`;
  let tk=[];
  if(mode==="m"){tk=tokens(alts(tgt)[0]);let extra=[];
-  if(row[0]>1){const own=new Set(tk.map(w=>norm(w)));const other=shuffle(R.filter((_,k)=>k!==ri)).flatMap(x=>tokens(alts(x[L[ln].i])[0])).filter(w=>!own.has(norm(w)));extra=other.slice(0,2)}
+  if(lv>1){const own=new Set(tk.map(w=>norm(w)));const other=shuffle(R.filter((_,k)=>k!==ri)).flatMap(x=>tokens(alts(x[L[ln].i])[0])).filter(w=>!own.has(norm(w)));extra=other.slice(0,2)}
   tk=shuffle(tk.concat(extra).map((w,j)=>({w,j})));
-  body=`<p class="hint" style="margin:0">Monte em ${esc(L[ln].n.toLowerCase())}${row[0]>1?" (tem 2 palavras sobrando)":""}:</p><div class="prompt">${esc(pt)}</div>
+  body=`<p class="hint" style="margin:0">Monte em ${esc(L[ln].n.toLowerCase())}${lv>1?" (tem 2 palavras sobrando)":""}:</p><div class="prompt">${esc(pt)}</div>
   <div class="line" id="line" aria-live="polite"></div><div class="bank" id="bank"></div>
   <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="skip">Não sei</button></div>`}
  let bl=null;
@@ -510,12 +536,12 @@ function run(cat){
  const $=id=>document.getElementById(id);
  $("back").onclick=home;
  const finish=(res,extra)=>{const ok=res!=="bad";
-  if(cat==="v"){const it=srs()[ri];if(ok){it.b++;if(it.b>=GAP.length)delete srs()[ri];else it.d=dayNum(today())+GAP[it.b]}else{it.b=0;it.d=dayNum(today())+1}}
+  if(cat==="v"){const it=srs()[vk];if(ok){it.b++;if(it.b>=GAP.length)delete srs()[vk];else it.d=dayNum(today())+GAP[it.b]}else{it.b=0;it.d=dayNum(today())+1}}
   else if(!ok)miss(ri);
   if(ri>=0)(st.seen[st.lang]||(st.seen[st.lang]={}))[ri]=dayNum(today());
   award(cat,ok);say(res==="ok"?"good":res);
   const ans=pq?pq.p.q[pq.q][1][0]:mode==="l"?bl.word+"  ·  "+alts(tgt)[0]:alts(tgt)[0];
-  const more=!pq&&row?`<br><span class="mute">${esc(pt)}</span>`:"";
+  const more=!pq&&(row||vit)?`<br><span class="mute">${esc(pt)}</span>`:"";
   const nextLabel=cat==="v"?(due().length?"Próxima revisão":"Fechar revisão"):i<9?"Próximo":"Fechar trilha";
   $("fb").innerHTML=`<div class="fb ${ok?"":"bad"}"><b>${ok?"Certo.":"Resposta certa:"}</b> ${esc(ans)}${extra||""}${more}${!ok&&ri>=0?`<br><span class="mute">Essa volta amanhã na revisão.</span>`:""}</div>
   <div class="actions" style="margin-top:12px"><button class="btn acc" id="next">${nextLabel}</button></div>`;
@@ -557,6 +583,136 @@ function run(cat){
    dict.start().catch(e=>{h.textContent=e&&e.code==="not_granted"?"Microfone negado. Use a autoavaliação.":"Não deu para gravar. Tenta de novo.";
     if(e&&e.code==="not_granted"){dict=null;$("selfchk").hidden=false}})}}
 }
+
+// ---------- decks: situations + professions (hand-written) and AI-generated extras
+const SITU=(window.LABIA_SITU||[]).map(d=>({...d,g:"situ"})),PRO=(window.LABIA_PRO||[]).map(d=>({...d,g:"pro"}));
+const DECKS=SITU.concat(PRO);
+const LVN=["","Básico","Intermediário","Avançado"];
+const hsh=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
+const itemOf=k=>{k=String(k);const ln=st.lang;
+ if(/^\d+$/.test(k)){const r=R[+k];return r&&{pt:r[1],tgt:r[L[ln].i],lvl:r[0]}}
+ const[t,d,n]=k.split(":");
+ if(t==="x"){const g=(st.gen[ln+":"+d]||[])[+n];return g&&{pt:g[1],tgt:g[2],lvl:g[0]}}
+ const dk=DECKS.find(x=>x.id===d),r=dk&&dk.i[+n];return r&&{pt:r[1],tgt:r[L[ln].i],lvl:r[0]}};
+const deckItems=d=>d.i.map((r,n)=>({k:`d:${d.id}:${n}`,pt:r[1],tgt:r[L[st.lang].i],lvl:r[0],t:r[6]||"f"}))
+ .concat((st.gen[st.lang+":"+d.id]||[]).map((r,n)=>({k:`x:${d.id}:${n}`,pt:r[1],tgt:r[2],lvl:r[0],t:"f",ai:1})));
+const deckSel={situ:"cantadas",pro:""};let lvF=0;
+
+function deckView(g){
+ const decks=DECKS.filter(d=>d.g===g);
+ if(g==="pro"&&!deckSel.pro)deckSel.pro=st.area||decks[0].id;
+ const d=decks.find(x=>x.id===deckSel[g])||decks[0];deckSel[g]=d.id;
+ const items=deckItems(d),shown=items.filter(x=>!lvF||x.lvl===lvF);
+ const ln=L[st.lang].n.toLowerCase();
+ view.innerHTML=`<h1>${g==="pro"?"Profissões":"Situações"}</h1>
+ <p class="mute" style="margin:0">${g==="pro"?`Termos e frases de cada área, do básico ao avançado, em ${esc(ln)}. Escolha a sua.`:`Frases prontas para cada momento, em ${esc(ln)}.`}</p>
+ <label class="hint" for="deck">${g==="pro"?"Área de atuação":"Situação"}</label>
+ <select id="deck" class="sel">${decks.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x.n)}</option>`).join("")}</select>
+ <div class="scen" role="group" aria-label="Nível">${[0,1,2,3].map(v=>`<button class="btn ghost" data-l="${v}" aria-pressed="${lvF===v}">${v?LVN[v]:"Todos"}</button>`).join("")}</div>
+ <div class="actions"><button class="btn acc" id="tr">Treinar 10</button><button class="btn ghost" id="gen">Gerar mais com IA</button></div>
+ <p class="hint" id="gnote" style="margin:0">${items.length} itens${items.some(x=>x.ai)?`, ${items.filter(x=>x.ai).length} gerados pela IA`:""}.</p>
+ <ul class="list">${shown.map((x,j)=>`<li><button class="play" data-j="${j}" aria-label="Ouvir">▶</button><div><b lang="${st.lang}">${esc(alts(x.tgt)[0])}</b><span>${esc(x.pt)}</span></div><em>${LVN[x.lvl]||""}${x.t==="t"?" · termo":""}${x.ai?" · IA":""}</em></li>`).join("")}</ul>`;
+ document.getElementById("deck").onchange=e=>{deckSel[g]=e.target.value;deckView(g)};
+ view.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lvF=+b.dataset.l;deckView(g)});
+ view.querySelectorAll(".play").forEach(b=>b.onclick=()=>speak(shown[+b.dataset.j].tgt,st.lang));
+ document.getElementById("tr").onclick=()=>drill(shown.length>=4?shown:items,d.n,()=>deckView(g));
+ document.getElementById("gen").onclick=e=>genDeck(d,e.target,()=>deckView(g));
+}
+
+// ---------- slang
+const GF=[["Todas",null],["Rua",/rua|banlieue/i],["Música e rap",/rap|drill|reggaeton|música|ballroom/i],["Crime e gângster",/gângster|crime|gangue/i],["Juventude",/juventude|verlan/i],["Internet",/internet|games/i]];
+let gF=0,gQ="";
+const slangAll=()=>(window.LABIA_GIRIAS?.[st.lang]||[]).map(r=>({r})).concat((st.gen["g:"+st.lang]||[]).map(r=>({r,ai:1})));
+function slangView(){
+ view.innerHTML=`<h1>Gírias</h1>
+ <p class="mute" style="margin:0">Gírias de verdade em ${esc(L[st.lang].n.toLowerCase())}: o que significam, como se diz do jeito normal e quando usar.</p>
+ <div class="scen" role="group" aria-label="Origem">${GF.map(([n],j)=>`<button class="btn ghost" data-f="${j}" aria-pressed="${gF===j}">${esc(n)}</button>`).join("")}</div>
+ <label class="hint" for="gq">Buscar</label><input type="text" id="gq" value="${esc(gQ)}" placeholder="Gíria ou significado" autocomplete="off">
+ <div class="actions"><button class="btn acc" id="gtr">Quiz de gírias</button><button class="btn ghost" id="ggen">Gerar mais gírias com IA</button></div>
+ <p class="hint" id="gnote" style="margin:0"></p>
+ <div class="slg" id="slg"></div>`;
+ const list=document.getElementById("slg"),note=document.getElementById("gnote");
+ const draw=()=>{const re=GF[gF][1],q=noAcc(gQ.toLowerCase());
+  const f=slangAll().filter(({r})=>(!re||re.test(r[4]+" "+r[3]))&&(!q||noAcc((r[0]+" "+r[2]+" "+r[1]).toLowerCase()).includes(q)));
+  note.textContent=f.length+" gírias"+(f.some(x=>x.ai)?", algumas geradas pela IA":"")+".";
+  list.innerHTML=f.map(({r,ai},j)=>`<article class="sl"><div class="slh"><h3 lang="${st.lang}">${esc(r[0])}</h3><button class="play" data-j="${j}" aria-label="Ouvir exemplo">▶</button></div>
+   <dl><dt>Significa</dt><dd>${esc(r[2])}</dd><dt>Do jeito normal</dt><dd lang="${st.lang}">${esc(r[1])}</dd><dt>Quando usar</dt><dd>${esc(r[3])}</dd></dl>
+   <p class="ex" lang="${st.lang}">“${esc(r[5])}”</p><span class="chip">${esc(r[4])}${ai?" · IA":""}</span></article>`).join("")||`<p class="mute">Nenhuma gíria com esse filtro.</p>`;
+  list.querySelectorAll(".play").forEach(b=>b.onclick=()=>speak(f[+b.dataset.j].r[5],st.lang));
+  return f};
+ let cur=draw();
+ view.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{gF=+b.dataset.f;slangView()});
+ document.getElementById("gq").oninput=e=>{gQ=e.target.value;cur=draw()};
+ document.getElementById("gtr").onclick=()=>{const src=cur.length>=4?cur:slangAll();
+  drill(src.map(({r})=>({k:null,tgt:r[0],pt:r[2],lvl:2})),"Gírias",slangView,true)};
+ document.getElementById("ggen").onclick=e=>genSlang(e.target,slangView);
+}
+
+// ---------- quick drill used by decks and slang (10 items, mixed or multiple choice)
+function drill(list,title,back,mcOnly){
+ const q=shuffle(list).slice(0,10);let n=0,good=0;
+ const step=()=>{
+  if(n>=q.length){const pct=good/q.length;say(pct>=.8?"good":"bad");
+   view.innerHTML=`<h1>${good}/${q.length}</h1><p class="mute" style="margin:0">${esc(title)}. ${pct>=.8?"Mandou bem.":"Os erros vão para a sua revisão."}</p>
+   <div class="actions"><button class="btn acc" id="again">Treinar de novo</button><button class="btn ghost" id="bk">Voltar</button></div>`;
+   document.getElementById("again").onclick=()=>drill(list,title,back,mcOnly);document.getElementById("bk").onclick=back;return}
+  const it=q[n],t0=alts(it.tgt)[0],mc=mcOnly||(n%2===1&&list.length>=4);
+  let opts=[],right=0;
+  if(mc){const others=shuffle(list.filter(x=>x.pt!==it.pt)).slice(0,3).map(x=>x.pt);opts=shuffle([it.pt,...others]);right=opts.indexOf(it.pt)}
+  view.innerHTML=`<div class="ex"><div class="top"><button class="btn ghost" id="back">Voltar</button><span class="chip">${esc(title)} · ${n+1}/${q.length}</span><div class="bar"><i style="width:${n*10}%"></i></div></div>
+   ${mc?`<p class="hint" style="margin:0">O que significa?</p><div class="prompt" lang="${st.lang}">${esc(t0)}</div><div class="actions"><button class="btn ghost" id="hear">Ouvir</button></div>
+     <div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>`
+   :`<p class="hint" style="margin:0">Escreva em ${esc(L[st.lang].n.toLowerCase())}:</p><div class="prompt">${esc(it.pt)}</div>
+     <label class="hint" for="ans">Sua resposta</label><textarea id="ans" rows="2" autocomplete="off" spellcheck="false"></textarea>
+     <div class="actions"><button class="btn acc" id="go">Conferir</button><button class="btn ghost" id="skip">Não sei</button></div>`}
+   <div id="fb"></div></div>`;
+  const $=id=>document.getElementById(id);$("back").onclick=back;
+  const fin=(res,extra)=>{const ok=res!=="bad";if(ok)good++;else if(it.k)miss(it.k);award("x",ok);say(res==="ok"?"good":res);
+   $("fb").innerHTML=`<div class="fb ${ok?"":"bad"}"><b>${ok?"Certo.":"Resposta certa:"}</b> ${esc(mc?it.pt:t0)}${extra||""}${!ok&&it.k?`<br><span class="mute">Essa volta amanhã na revisão.</span>`:""}</div>
+   <div class="actions" style="margin-top:12px"><button class="btn acc" id="next">${n<q.length-1?"Próximo":"Ver resultado"}</button></div>`;
+   view.querySelectorAll("textarea,#go,#skip,.opt").forEach(e=>e.disabled=true);
+   $("next").onclick=()=>{n++;step()};$("next").focus()};
+  if(mc){$("hear").onclick=()=>speak(it.tgt,st.lang);
+   view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===right;b.classList.add(ok?"right":"wrong");
+    view.querySelector(`.opt[data-j="${right}"]`).classList.add("right");fin(ok?"ok":"bad")})}
+  else{const a=$("ans");a.focus();const sub=()=>{if(!a.value.trim())return;const res=check(a.value,it.tgt);
+    fin(res,res==="bad"?`<br><span class="mute">Você escreveu: ${esc(a.value)}</span>`:"")};
+   $("go").onclick=sub;a.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sub()}};$("skip").onclick=()=>fin("bad")}
+ };
+ step();
+}
+
+// ---------- AI: endless new phrases, terms and slang
+const parseArr=t=>{try{const a=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const aiErr=(e,note)=>{note.textContent=e&&e.code==="rate_limited"?"Muitos pedidos seguidos. Espera um pouco.":e&&e.code==="not_granted"?"A geração com IA não foi liberada nesta página.":"Não consegui gerar agora. Tenta de novo.";if(e&&e.code==="not_granted")sample=null};
+async function genDeck(d,btn,done){const note=document.getElementById("gnote");
+ if(!sample){note.textContent="A geração com IA precisa do Claude ligado nesta página. O conteúdo escrito à mão funciona sem ele.";return}
+ btn.disabled=true;note.textContent="Gerando 12 novos…";
+ const key=st.lang+":"+d.id,have=deckItems(d).map(x=>x.pt);
+ const p=`Você cria material de estudo de ${L[st.lang].n} para brasileiros. Tema: "${d.n}" (${d.g==="pro"?"vocabulário profissional nichado dessa área: termos técnicos, jargões, siglas e frases do dia a dia de trabalho, do básico ao avançado":"frases reais para essa situação, como nativos falam"}). Nível do aluno: ${st.lvl||"básico"}.
+Crie 12 itens NOVOS, misturando termos e frases curtas. Não repita nenhum destes: ${JSON.stringify(have.slice(-120))}.
+A tradução deve ser exatamente o que um nativo diria. Se houver outra forma igualmente correta, junte com |.
+Responda SOMENTE com JSON: [{"lvl":1,"pt":"em português","tgt":"em ${L[st.lang].n}"}], lvl 1 básico, 2 intermediário, 3 avançado.`;
+ try{const r=await sample(p,{cache:false,modelTier:"default"});
+  const seen=new Set(have.map(s=>s.toLowerCase()));
+  const add=parseArr(r.text).filter(x=>x&&typeof x.pt==="string"&&typeof x.tgt==="string"&&x.pt.trim()&&x.tgt.trim()&&!seen.has(x.pt.toLowerCase()))
+   .map(x=>[[1,2,3].includes(+x.lvl)?+x.lvl:2,x.pt.trim().slice(0,200),x.tgt.trim().slice(0,300)]);
+  st.gen[key]=(st.gen[key]||[]).concat(add).slice(-300);save();done();
+  const n2=document.getElementById("gnote");if(n2)n2.textContent=add.length?`${add.length} novos itens gerados pela IA no fim da lista. Revise antes de decorar.`:"A IA não trouxe nada novo. Tenta de novo."}
+ catch(e){aiErr(e,note);btn.disabled=false}}
+async function genSlang(btn,done){const note=document.getElementById("gnote");
+ if(!sample){note.textContent="A geração com IA precisa do Claude ligado nesta página.";return}
+ btn.disabled=true;note.textContent="Garimpando gírias novas…";
+ const have=slangAll().map(x=>x.r[0]);
+ const p=`Liste 12 gírias REAIS e atuais de ${L[st.lang].n} que não estejam nesta lista: ${JSON.stringify(have)}. Misture rua, rap e trap, funk e reggaeton, filmes de crime, juventude e internet, e diga a região quando for regional. Nada de insultos racistas, homofóbicos ou contra grupos. Não invente gírias.
+Responda SOMENTE com JSON: [{"giria":"","normal":"o mesmo sentido dito de forma padrão em ${L[st.lang].n}","significado":"em português","ocasiao":"em português, quando e onde se usa","origem":"Rua | Rap | Gângster | Juventude | Internet | região","exemplo":"frase de exemplo em ${L[st.lang].n}"}]`;
+ try{const r=await sample(p,{cache:false,modelTier:"default"});
+  const seen=new Set(have.map(s=>s.toLowerCase()));
+  const add=parseArr(r.text).filter(x=>x&&["giria","normal","significado","ocasiao","origem","exemplo"].every(k=>typeof x[k]==="string")&&!seen.has(x.giria.toLowerCase()))
+   .map(x=>[x.giria,x.normal,x.significado,x.ocasiao,x.origem,x.exemplo].map(s=>s.trim().slice(0,240)));
+  const k="g:"+st.lang;st.gen[k]=(st.gen[k]||[]).concat(add).slice(-300);save();done();
+  const n2=document.getElementById("gnote");if(n2)n2.textContent=add.length?`${add.length} gírias novas da IA no fim da lista. Confira antes de usar.`:"Nada novo dessa vez."}
+ catch(e){aiErr(e,note);btn.disabled=false}}
 
 // ---------- AI conversation (Praktika-style, but with a foul-mouthed crow)
 const SCEN=[["cafe","Pedindo num café"],["job","Entrevista de emprego"],["date","Primeiro encontro"],["air","Perdido no aeroporto"],["party","Festa com estranhos"]];
@@ -601,12 +757,14 @@ function planView(first){
  <div class="ob"><b>Idioma</b>${grp("pL",Object.entries(L).map(([k,v])=>[k,v.n]),st.lang)}
  <b>Para quê</b>${grp("pG",G,st.goal)}
  <b>Seu nível hoje</b>${grp("pV",V,st.lvl)}
- <b>Tempo por dia</b>${grp("pM",M,st.mins)}</div>
+ <b>Tempo por dia</b>${grp("pM",M,st.mins)}
+ <label for="pA"><b>Sua área de atuação</b></label><select id="pA" class="sel"><option value="">Nenhuma por enquanto</option>${PRO.map(x=>`<option value="${x.id}" ${st.area===x.id?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div>
  <label class="toggle" style="align-self:flex-start" id="vox" aria-pressed="${voiceOn}" role="button" tabindex="0">Conde fala em voz alta <span></span></label>
  <div class="actions"><button class="btn acc" id="pGo">${first?"Começar agora":"Salvar plano"}</button></div>`;
  const bind=(id,f)=>document.getElementById(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
   document.getElementById(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));f(b.dataset.v)});
  bind("pL",v=>{st.lang=v;langSel.value=v});bind("pG",v=>st.goal=v);bind("pV",v=>st.lvl=v);bind("pM",v=>st.mins=+v);
+ document.getElementById("pA").onchange=e=>{st.area=e.target.value;deckSel.pro=st.area};
  const vx=document.getElementById("vox");vx.onclick=()=>{voiceOn=!voiceOn;vx.setAttribute("aria-pressed",voiceOn)};
  vx.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();vx.click()}};
  document.getElementById("pGo").onclick=()=>{st.ob=true;save();head();go("home");say("idle")};
