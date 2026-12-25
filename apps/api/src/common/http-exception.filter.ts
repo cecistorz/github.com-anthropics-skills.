@@ -15,6 +15,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const body = exception.getResponse();
+      if (status === 403 || status === 429) this.logger.warn({ msg: "security_event", kind: status === 429 ? "rate_limited" : "forbidden", requestId: req.id, method: req.method, path: req.path });
       const payload = typeof body === "string" ? { error: body } : (body as Record<string, unknown>);
       res.status(status).json({ statusCode: status, ...payload, requestId: req.id });
       return;

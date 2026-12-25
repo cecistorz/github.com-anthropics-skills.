@@ -43,6 +43,7 @@ export class AuthService {
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!user || user.disabledAt) {
       await verifyPassword(input.password, DUMMY_HASH); // equalise timing
+      this.logger.warn({ msg: "security_event", kind: "login_unknown_or_disabled" }); // no e-mail: it may be a typo of a real one
       throw invalid();
     }
     if (user.lockedUntil && user.lockedUntil > new Date()) {
@@ -93,6 +94,7 @@ export class AuthService {
       .where(eq(users.id, userId))
       .returning({ failedAttempts: users.failedAttempts });
     const lock = row?.failedAttempts === 0;
+    this.logger.warn({ msg: "security_event", kind: lock ? "account_locked" : "login_failed", userId });
     await this.audit.record({ actorId: userId, action: lock ? "auth.locked" : "auth.failed", targetType: "user", targetId: userId });
   }
 
