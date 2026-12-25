@@ -71,7 +71,7 @@ export function ArticleEditor({ id }: { id?: string }) {
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) => { setDraft((d) => ({ ...d, [key]: value })); setDirty(true); };
   const updateL10n = (key: "title" | "dek" | "byline" | "body", l: StudioLang, value: string) => update(key, { ...draft[key], [l]: value });
 
-  const live = article?.status === "published";
+  const live = article?.live ?? false;
   const locked = article?.status === "retracted";
   const blocks = useMemo(() => parseBody(draft.body[previewLang]), [draft.body, previewLang]);
 
