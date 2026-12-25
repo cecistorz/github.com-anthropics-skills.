@@ -1,0 +1,13 @@
+{
+  "id": "P030",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I read for work, and a brand-new title with no named journalists and no track record hasn't shown me it will tell me about launches, people and market moves I can't already get. Most stories are free, so I'd follow those for a while before paying for anything, even if the company could cover it.",
+  "objection": "Who is actually reporting this, and do the locked stories have real market information or just press releases dressed up nicely?",
+  "would_change_my_mind": "A few weeks of members-only stories by named, credible journalists with exclusive, early information on launches, executive moves and market numbers that I couldn't find elsewhere.",
+  "price_too_cheap": 12,
+  "price_cheap": 29,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business magazine that covers luxury, and on Saturday with my coffee I want a printed object from a name I know, not another website login. The money is nothing to me, but I have no cause to pay for a title nobody has heard of yet.",
+  "objection": "There are no named writers and no track record: if I can't tell who is writing about a watch or a yacht, the masthead gives me no authority to pay for.",
+  "would_change_my_mind": "A beautifully made printed edition that comes with the membership, signed by recognised journalists.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 69,
+  "price_too_expensive": 120
+}

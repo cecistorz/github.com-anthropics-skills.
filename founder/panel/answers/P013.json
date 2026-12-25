@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already read the best coverage in English on my phone before work, and most of this is free anyway. I'm not taking on another subscription for a brand-new title with no named writers.",
+  "objection": "With no journalists signing the stories, I can't tell what a members-only piece gives me that the established titles don't, and after being burned before I want the cancellation terms in writing before I hand over a card.",
+  "would_change_my_mind": "A few members-only stories, open to sample, with exclusive reporting on the luxury business in Brazil, signed by named specialists, that I can't find in the English press.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 39,
+  "price_too_expensive": 69
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P029",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business publication and read its luxury section, and I won't add a second subscription for something new when most of its stories are free anyway. I'd read the free ones, poke around the Heritage Archive and see if I keep coming back.",
+  "objection": "With no named writers and no track record, I don't know whether the members-only stories have access or insight I can't get from what I already read and the accounts I follow. I'd also want proof that cancelling really is one click, not the usual Brazilian runaround.",
+  "would_change_my_mind": "Reading a few full members-only stories, signed by writers I can check, with original reporting on the Brazilian and international luxury business that I could actually use in my work.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

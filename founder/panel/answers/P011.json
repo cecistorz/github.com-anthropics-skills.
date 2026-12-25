@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already get the best coverage in English for free, from news sites, brand newsletters and Instagram, and I've never paid for luxury journalism. R$ 39 is nothing to me, but I see no reason to add one more thing to my Saturday.",
+  "objection": "No named writers. In this world I trust a critic or journalist with access and a track record, and an institutional byline gives me no way to judge whether this is real reporting or rewritten press releases.",
+  "would_change_my_mind": "Signed, exclusive reporting from recognised writers with real access to the maisons, collectors and auctions, especially on the Brazilian scene, that I can't find in the English titles.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 59,
+  "price_too_expensive": 120
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "R$ 39 is nothing for me, but I skim luxury news on my phone before work through free sites, newsletters and Instagram, and I've never paid for it. I'd read the free stories of a new title first and see whether I actually come back.",
+  "objection": "A new title with 15 stories: will there be enough to read every week, and is the members-only part really better than what I already get for free, when no journalist even signs it?",
+  "would_change_my_mind": "A few weeks of free reading showing a steady flow of new, original members-only stories every week, signed by writers who clearly know watches and jewellery and have access I can't get elsewhere.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}
