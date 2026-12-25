@@ -431,6 +431,25 @@ a.kicker__name:hover { color: var(--ink); }
 .standards__title { font: 500 var(--step-2) / 1.15 var(--font-display); }
 .standards p { color: var(--ink-soft); max-width: var(--measure); }
 
+/* Privacy and terms */
+.legal-updated { font: 400 var(--step--2) / 1.5 var(--font-ui); color: var(--ink-muted); }
+.legal-text { display: grid; gap: var(--space-s); min-width: 0; }
+.legal-table { width: 100%; margin-top: var(--space-2xs); border-collapse: collapse; font: 400 var(--step--1) / 1.5 var(--font-ui); color: var(--ink-soft); }
+.legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-s) var(--space-xs) 0; border-top: var(--hairline) solid var(--rule); font-weight: 400; }
+.legal-table thead th { border-top: 0; padding-block: 0 var(--space-2xs); font-size: var(--step--2); color: var(--ink-muted); }
+.legal-table code { color: var(--ink); white-space: nowrap; }
+@media (max-width: 48rem) {
+  .legal-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legal-table tr { display: grid; padding-block: var(--space-xs); border-top: var(--hairline) solid var(--rule); }
+  .legal-table tbody th, .legal-table td { border: 0; padding: 0.1rem 0; }
+}
+.legal-clear, .legal-controller { display: grid; gap: var(--space-s); justify-items: start; max-width: 56rem; padding-block: var(--space-l); border-top: var(--hairline) solid var(--rule); }
+.legal-clear p { color: var(--ink-soft); max-width: var(--measure); }
+.legal-clear__status { min-height: 1.6em; }
+.legal-controller dl { display: grid; gap: var(--space-2xs); font: 400 var(--step--1) / 1.5 var(--font-ui); }
+.legal-controller dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
+.legal-controller dt { color: var(--ink-muted); }
+
 /* Library */
 .library { display: grid; max-width: 56rem; }
 .library__item { padding-block: var(--space-m); border-top: var(--hairline) solid var(--rule); display: grid; gap: 0.35rem; justify-items: start; }

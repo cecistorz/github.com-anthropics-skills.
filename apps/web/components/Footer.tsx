@@ -28,6 +28,8 @@ export function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
             <li><Link href={href.innerCircle(locale)}>{t.nav.innerCircle}</Link></li>
             <li><Link href={href.library(locale)}>{t.nav.library}</Link></li>
             <li><Link href={href.about(locale)}>{t.nav.about}</Link></li>
+            <li><Link href={href.privacy(locale)}>{t.footer.privacyLink}</Link></li>
+            <li><Link href={href.terms(locale)}>{t.footer.termsLink}</Link></li>
             <li><a href={href.feed(locale)}>{t.footer.rss}</a></li>
           </ul>
         </nav>

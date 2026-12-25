@@ -163,6 +163,28 @@ test.describe("studio", () => {
   });
 });
 
+test.describe("privacy", () => {
+  test("is linked from every page and erases what this device stores", async ({ page, context }) => {
+    await page.goto("/en/article/the-tourbillon-two-centuries-on");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.evaluate(() => localStorage.setItem("hlj-theme", "dark"));
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear my data here" }).click();
+    await expect(page.getByText("Done. Nothing from this site is stored in this browser.")).toBeVisible();
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("hlj-")))).toEqual([]);
+    expect((await context.cookies()).filter((c) => c.name.startsWith("hlj-"))).toEqual([]);
+  });
+  test("reading sets no cookie and calls no other host", async ({ page, context, baseURL }) => {
+    const hosts = new Set<string>();
+    page.on("request", (r) => { if (r.url().startsWith("http")) hosts.add(new URL(r.url()).host); });
+    await page.goto("/pt");
+    await page.goto("/pt/privacy");
+    expect([...hosts]).toEqual([new URL(baseURL!).host]);
+    expect(await context.cookies()).toEqual([]);
+  });
+});
+
 test.describe("routing & feeds", () => {
   test("unknown article returns 404", async ({ request }) => {
     expect((await request.get("/pt/article/does-not-exist")).status()).toBe(404);
@@ -172,7 +194,7 @@ test.describe("routing & feeds", () => {
     expect(rss.headers()["content-type"]).toContain("application/rss+xml");
     expect(await rss.text()).toContain("<title>The tourbillon, two centuries on</title>");
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/pt/heritage");
+    for (const path of ["/pt/heritage", "/en/search", "/pt/privacy", "/en/terms"]) expect(sitemap).toContain(path);
     expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
   });
   test("security headers are present", async ({ request }) => {
@@ -186,7 +208,7 @@ test.describe("routing & feeds", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/search", "/en/search?q=concorde", "/studio"]) {
+  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/privacy", "/en/terms", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/search", "/en/search?q=concorde", "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });

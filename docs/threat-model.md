@@ -57,10 +57,10 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 2. **Rate limit em memória por instância.** Com múltiplas instâncias o limite efetivo se multiplica. Caminho: storage em Redis e rate limit na borda (WAF).
 3. **Sem WAF/anti-DDoS ainda.** Depende de contratação (Cloudflare recomendado).
 4. **Sem passkeys ainda.** O Studio usa senha + TOTP; WebAuthn é o próximo passo. O Inner Circle não aceita adesões nem pagamentos.
-7. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
-8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
-5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
-6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
+5. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
+6. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
+7. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
+8. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
 
 ## Próximos controles (Inner Circle e evolução do Studio)
 

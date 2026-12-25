@@ -16,6 +16,8 @@ export const href = {
   library: (l: Locale) => `/${l}/library`,
   search: (l: Locale) => `/${l}/search`,
   about: (l: Locale) => `/${l}/about`,
+  privacy: (l: Locale) => `/${l}/privacy`,
+  terms: (l: Locale) => `/${l}/terms`,
   feed: (l: Locale) => `/${l}/feed.xml`,
 };
 
