@@ -25,6 +25,7 @@ suite("studio API (integration)", () => {
   let pool: pg.Pool;
   const agents: Record<string, ReturnType<typeof request.agent>> = {};
   let chiefSecret = "";
+  let editorSecret = "";
 
   const post = (who: string, path: string, body?: object) =>
     agents[who]!.post(`/v1/studio${path}`).set("x-hlj-studio", "1").set("Origin", ORIGIN).send(body ?? {});
@@ -171,6 +172,10 @@ suite("studio API (integration)", () => {
   });
 
   it("requires a bilingual correction note to edit a published story", async () => {
+    const change = { expectedVersion: version, dek: { pt: "Nova linha.", en: "New standfirst." }, revision: { kind: "correction", note: { pt: "x", en: "y" } } };
+    expect((await patch("editor", `/articles/${id}`, change).expect(403)).body.error).toBe("mfa_enrolment_required");
+    editorSecret = (await post("editor", "/auth/totp/setup", { password: PASSWORD }).expect(200)).body.secret;
+    await post("editor", "/auth/totp/enable", { code: totpCode(editorSecret, totpStep()) }).expect(200);
     await patch("editor", `/articles/${id}`, { expectedVersion: version, dek: { pt: "Nova linha.", en: "New standfirst." } }).expect(400);
     await patch("editor", `/articles/${id}`, { expectedVersion: version, slug: "another-url", revision: { kind: "updated", note: { pt: "x", en: "y" } } }).expect(400);
     const res = await patch("editor", `/articles/${id}`, {
@@ -233,7 +238,7 @@ suite("studio API (integration)", () => {
 
   it("revokes other sessions on password change and ends the session on logout", async () => {
     const second = request.agent(app.getHttpServer());
-    await second.post("/v1/studio/auth/login").set("x-hlj-studio", "1").send({ email: "editor@example.org", password: PASSWORD }).expect(200);
+    await second.post("/v1/studio/auth/login").set("x-hlj-studio", "1").send({ email: "editor@example.org", password: PASSWORD, totp: totpCode(editorSecret, totpStep() + 1) }).expect(200);
     const sessions = await get("editor", "/auth/sessions").expect(200);
     expect(sessions.body.length).toBe(2);
     expect(sessions.body[0].handle).toMatch(/^[0-9a-f]{12}$/);
