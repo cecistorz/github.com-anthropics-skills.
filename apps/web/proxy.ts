@@ -20,8 +20,33 @@ function negotiate(request: NextRequest): Locale {
   return "pt";
 }
 
+/** The Studio handles credentials, so it accepts no inline script without this request's nonce. */
+function studio(request: NextRequest) {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const isDev = process.env.NODE_ENV === "development";
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+  const headers = new Headers(request.headers);
+  headers.set("Content-Security-Policy", csp); // Next reads the nonce from here while rendering
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/studio" || pathname.startsWith("/studio/")) return studio(request);
   if (LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
   const url = request.nextUrl.clone();
   url.pathname = `/${negotiate(request)}${pathname === "/" ? "" : pathname}`;
@@ -32,5 +57,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip framework assets and metadata files served at the root.
-  matcher: ["/((?!_next/|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|api/|studio(?:/|$)).*)"],
+  matcher: ["/((?!_next/|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|api/).*)"],
 };

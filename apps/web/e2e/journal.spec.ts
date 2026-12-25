@@ -156,6 +156,11 @@ test.describe("studio", () => {
     const res = await request.get("/studio");
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     expect(res.headers()["cache-control"]).toContain("no-store");
+    const scripts = /script-src ([^;]+)/.exec(res.headers()["content-security-policy"] ?? "")?.[1] ?? "";
+    expect(scripts).toContain("'nonce-");
+    expect(scripts).not.toContain("unsafe-inline");
+    const again = await request.get("/studio");
+    expect(again.headers()["content-security-policy"]).not.toBe(res.headers()["content-security-policy"]);
     await page.goto("/studio");
     // In static mode (no API configured) the Studio must not pretend to work.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Studio (indisponível|unavailable)/);
