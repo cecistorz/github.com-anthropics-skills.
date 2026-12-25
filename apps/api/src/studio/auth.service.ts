@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { ENV, type Env } from "../config/env.js";
 import { DB, type Database } from "../database/database.module.js";
 import { sessions, users, type Role } from "../database/schema.js";
@@ -49,19 +49,25 @@ export class AuthService {
       throw invalid();
     }
     if (!(await verifyPassword(input.password, user.passwordHash))) {
-      await this.registerFailure(user.id, user.failedAttempts);
+      await this.registerFailure(user.id);
       throw invalid();
     }
     if (user.totpEnabled) {
       if (!input.totp) throw new UnauthorizedException({ error: "mfa_required" });
       const step = verifyTotp(this.totpSecret(user.totpSecretEnc!), input.totp);
       if (step === null || step <= user.totpLastStep) {
-        await this.registerFailure(user.id, user.failedAttempts);
+        await this.registerFailure(user.id);
         throw new UnauthorizedException({ error: "invalid_mfa_code" });
       }
       await this.db.update(users).set({ totpLastStep: step }).where(eq(users.id, user.id));
     }
-    await this.db.update(users).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(users.id, user.id));
+    // Re-checked in the write itself: an account locked while this password was being verified stays locked.
+    const [opened] = await this.db
+      .update(users)
+      .set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() })
+      .where(and(eq(users.id, user.id), or(isNull(users.lockedUntil), lte(users.lockedUntil, sql`now()`))))
+      .returning({ id: users.id });
+    if (!opened) throw invalid();
     const token = randomToken(32);
     const id = sha256(token);
     await this.db.insert(sessions).values({ id, userId: user.id, userAgent: userAgent?.slice(0, 160) ?? null, expiresAt: new Date(Date.now() + SESSION_ABSOLUTE_MS) });
@@ -69,10 +75,19 @@ export class AuthService {
     return { token, user: publicUser({ id: user.id, email: user.email, displayName: user.displayName, roles: user.roles, mfa: user.totpEnabled, passwordChangedAt: user.passwordChangedAt }) };
   }
 
-  private async registerFailure(userId: string, previous: number) {
-    const failures = previous + 1;
-    const lock = failures >= MAX_FAILURES;
-    await this.db.update(users).set({ failedAttempts: lock ? 0 : failures, lockedUntil: lock ? new Date(Date.now() + LOCK_MS) : undefined }).where(eq(users.id, userId));
+  /** Counts in the database, not from a value read earlier: parallel guesses cannot share one attempt. */
+  private async registerFailure(userId: string) {
+    const reached = sql`${users.failedAttempts} + 1 >= ${MAX_FAILURES}`;
+    const until = new Date(Date.now() + LOCK_MS).toISOString();
+    const [row] = await this.db
+      .update(users)
+      .set({
+        failedAttempts: sql`case when ${reached} then 0 else ${users.failedAttempts} + 1 end`,
+        lockedUntil: sql`case when ${reached} then ${until}::timestamptz else ${users.lockedUntil} end`,
+      })
+      .where(eq(users.id, userId))
+      .returning({ failedAttempts: users.failedAttempts });
+    const lock = row?.failedAttempts === 0;
     await this.audit.record({ actorId: userId, action: lock ? "auth.locked" : "auth.failed", targetType: "user", targetId: userId });
   }
 
