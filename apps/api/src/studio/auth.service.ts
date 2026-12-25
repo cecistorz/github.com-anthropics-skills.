@@ -9,7 +9,8 @@ import {
 } from "./crypto.js";
 import { permissionsOf } from "./rbac.js";
 
-export const SESSION_COOKIE = "hlj_studio";
+/** `__Host-` makes browsers insist on Secure, Path=/ and no Domain, so a sibling subdomain cannot plant a session. */
+export const sessionCookie = (env: Pick<Env, "NODE_ENV">) => (env.NODE_ENV === "production" ? "__Host-hlj_studio" : "hlj_studio");
 export const SESSION_ABSOLUTE_MS = 12 * 60 * 60 * 1000;
 export const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
 const MAX_FAILURES = 5;
