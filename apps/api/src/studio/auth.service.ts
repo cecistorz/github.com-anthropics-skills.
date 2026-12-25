@@ -16,6 +16,8 @@ const MAX_FAILURES = 5;
 /** Credential-endpoint throttle, resolved per request from configuration (see StudioAuthController). */
 export const credentialThrottle = { limit: 10, ttl: 60_000 };
 const LOCK_MS = 15 * 60 * 1000;
+/** Ended sessions are kept briefly for incident review, then erased. */
+const SESSION_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type StudioUser = { id: string; email: string; displayName: string; roles: Role[]; mfa: boolean; passwordChangedAt: Date };
 export type StudioContext = { user: StudioUser; sessionId: string };
@@ -70,6 +72,7 @@ export class AuthService {
       .where(and(eq(users.id, user.id), or(isNull(users.lockedUntil), lte(users.lockedUntil, sql`now()`))))
       .returning({ id: users.id });
     if (!opened) throw invalid();
+    await this.db.delete(sessions).where(lt(sessions.expiresAt, new Date(Date.now() - SESSION_RETENTION_MS)));
     const token = randomToken(32);
     const id = sha256(token);
     await this.db.insert(sessions).values({ id, userId: user.id, userAgent: userAgent?.slice(0, 160) ?? null, expiresAt: new Date(Date.now() + SESSION_ABSOLUTE_MS) });
