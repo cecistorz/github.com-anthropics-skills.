@@ -19,6 +19,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       res.status(status).json({ statusCode: status, ...payload, requestId: req.id });
       return;
     }
+    // Client errors raised before Nest (body parser): 413 too large, 415 unsupported charset…
+    const status = (exception as { status?: unknown } | null)?.status;
+    if (exception instanceof Error && typeof status === "number" && status >= 400 && status < 500) {
+      res.status(status).json({ statusCode: status, error: status === 413 ? "payload_too_large" : "invalid_request", requestId: req.id });
+      return;
+    }
     this.logger.error({ msg: "unhandled_error", requestId: req.id, path: req.path, error: exception instanceof Error ? exception.message : String(exception) });
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ statusCode: 500, error: "internal_error", requestId: req.id });
   }
