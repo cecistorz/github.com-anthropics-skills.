@@ -59,7 +59,9 @@ export class AuthService {
         await this.registerFailure(user.id);
         throw new UnauthorizedException({ error: "invalid_mfa_code" });
       }
-      await this.db.update(users).set({ totpLastStep: step }).where(eq(users.id, user.id));
+      // Claims the step in one statement: of several simultaneous requests with one code, a single one wins.
+      const [claimed] = await this.db.update(users).set({ totpLastStep: step }).where(and(eq(users.id, user.id), lt(users.totpLastStep, step))).returning({ id: users.id });
+      if (!claimed) throw new UnauthorizedException({ error: "invalid_mfa_code" });
     }
     // Re-checked in the write itself: an account locked while this password was being verified stays locked.
     const [opened] = await this.db
