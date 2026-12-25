@@ -23,6 +23,7 @@ const Id = z.uuid();
 
 const Login = z.object({ email: z.email().max(254), password: z.string().min(1).max(256), totp: z.string().regex(/^\d{6}$/).optional() }).strict();
 const Totp = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
+const Reauth = z.object({ password: z.string().min(1).max(256) }).strict();
 const PasswordChange = z.object({ current: z.string().min(1).max(256), next: z.string().min(1).max(256) }).strict();
 
 const ArticleFields = {
@@ -127,8 +128,9 @@ export class StudioAuthController {
 
   @Post("totp/setup")
   @HttpCode(200)
-  totpSetup(@Ctx() ctx: StudioContext) {
-    return this.auth.totpSetup(ctx);
+  @Throttle({ default: { limit: () => credentialThrottle.limit, ttl: credentialThrottle.ttl } })
+  totpSetup(@Ctx() ctx: StudioContext, @Body() body: unknown) {
+    return this.auth.totpSetup(ctx, parseInput(Reauth, body).password);
   }
 
   @Post("totp/enable")

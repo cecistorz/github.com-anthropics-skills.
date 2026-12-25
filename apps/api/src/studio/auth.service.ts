@@ -164,8 +164,20 @@ export class AuthService {
     return decryptSecret(enc, this.key());
   }
 
-  async totpSetup(ctx: StudioContext) {
+  /** Sensitive changes ask for the password again: an open session alone is not enough. */
+  private async confirmPassword(ctx: StudioContext, password: string) {
+    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+    if (!u || !(await verifyPassword(password, u.passwordHash))) {
+      await this.audit.record({ actorId: ctx.user.id, action: "auth.reauth_failed", targetType: "user", targetId: ctx.user.id });
+      // 403, not 401: the session is still valid, only this confirmation failed.
+      throw new ForbiddenException({ error: "wrong_password" });
+    }
+    return u;
+  }
+
+  async totpSetup(ctx: StudioContext, password: string) {
     if (ctx.user.mfa) throw new ForbiddenException({ error: "mfa_already_enabled" });
+    await this.confirmPassword(ctx, password);
     const secret = newTotpSecret();
     await this.db.update(users).set({ totpSecretEnc: encryptSecret(secret, this.key()) }).where(eq(users.id, ctx.user.id));
     const label = encodeURIComponent(`High Luxury Journal:${ctx.user.email}`);
@@ -183,8 +195,7 @@ export class AuthService {
   }
 
   async changePassword(ctx: StudioContext, current: string, next: string) {
-    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
-    if (!u || !(await verifyPassword(current, u.passwordHash))) throw invalid();
+    const u = await this.confirmPassword(ctx, current);
     const problem = passwordProblems(next, u.email);
     if (problem) throw new BadRequestException({ error: "weak_password", message: problem });
     const now = new Date();

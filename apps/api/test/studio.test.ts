@@ -144,7 +144,7 @@ suite("studio API (integration)", () => {
   it("requires an enrolled second factor to publish", async () => {
     const res = await post("chief", `/articles/${id}/transitions`, { action: "publish", expectedVersion: version }).expect(403);
     expect(res.body.error).toBe("mfa_enrolment_required");
-    const setup = await post("chief", "/auth/totp/setup").expect(200);
+    const setup = await post("chief", "/auth/totp/setup", { password: PASSWORD }).expect(200);
     chiefSecret = setup.body.secret;
     expect(setup.body.otpauthUri).toMatch(/^otpauth:\/\/totp\//);
     await post("chief", "/auth/totp/enable", { code: "000000" === totpCode(chiefSecret, totpStep()) ? "111111" : "000000" }).expect(401);
