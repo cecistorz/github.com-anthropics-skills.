@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "R$ 39 is nothing to me, but I already follow specialist English titles and forums in my category, and a brand-new journal with no named writers across nine subjects gives me no reason to think it goes deeper than what I read.",
+  "objection": "Who is actually writing this? Without a named specialist I can judge, I expect broad, generalist coverage, and I don't see what sits behind the members-only wall that I can't get elsewhere.",
+  "would_change_my_mind": "Named writers with real standing in my category, publishing original reporting I can't find in the English specialist titles, with a few full members-only stories to judge first.",
+  "price_too_cheap": 12,
+  "price_cheap": 29,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

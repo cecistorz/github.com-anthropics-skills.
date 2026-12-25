@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business magazine that covers luxury, and most of these stories are free anyway, so I would read the free ones on my phone and not add a second subscription.",
+  "objection": "No named writers and no track record: I don't know who is writing or why the members-only stories would be better than what I already get.",
+  "would_change_my_mind": "Named journalists with real standing in the luxury world, publishing original reporting on the business of the maisons that my business title does not have.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 49,
+  "price_too_expensive": 80
+}
