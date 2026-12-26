@@ -1,0 +1,445 @@
+{
+ "business": "High Luxury Journal: a bilingual (Portuguese/English) digital newspaper of the high-luxury world, with a paid membership, The Inner Circle",
+ "seed": 645916,
+ "dealt": 100,
+ "answered": 30,
+ "skipped": [
+  [
+   "P031",
+   "missing"
+  ],
+  [
+   "P032",
+   "missing"
+  ],
+  [
+   "P033",
+   "missing"
+  ],
+  [
+   "P034",
+   "missing"
+  ],
+  [
+   "P035",
+   "missing"
+  ],
+  [
+   "P036",
+   "missing"
+  ],
+  [
+   "P037",
+   "missing"
+  ],
+  [
+   "P038",
+   "missing"
+  ],
+  [
+   "P039",
+   "missing"
+  ],
+  [
+   "P040",
+   "missing"
+  ],
+  [
+   "P041",
+   "missing"
+  ],
+  [
+   "P042",
+   "missing"
+  ],
+  [
+   "P043",
+   "missing"
+  ],
+  [
+   "P044",
+   "missing"
+  ],
+  [
+   "P045",
+   "missing"
+  ],
+  [
+   "P046",
+   "missing"
+  ],
+  [
+   "P047",
+   "missing"
+  ],
+  [
+   "P048",
+   "missing"
+  ],
+  [
+   "P049",
+   "missing"
+  ],
+  [
+   "P050",
+   "missing"
+  ],
+  [
+   "P051",
+   "missing"
+  ],
+  [
+   "P052",
+   "missing"
+  ],
+  [
+   "P053",
+   "missing"
+  ],
+  [
+   "P054",
+   "missing"
+  ],
+  [
+   "P055",
+   "missing"
+  ],
+  [
+   "P056",
+   "missing"
+  ],
+  [
+   "P057",
+   "missing"
+  ],
+  [
+   "P058",
+   "missing"
+  ],
+  [
+   "P059",
+   "missing"
+  ],
+  [
+   "P060",
+   "missing"
+  ],
+  [
+   "P061",
+   "missing"
+  ],
+  [
+   "P062",
+   "missing"
+  ],
+  [
+   "P063",
+   "missing"
+  ],
+  [
+   "P064",
+   "missing"
+  ],
+  [
+   "P065",
+   "missing"
+  ],
+  [
+   "P066",
+   "missing"
+  ],
+  [
+   "P067",
+   "missing"
+  ],
+  [
+   "P068",
+   "missing"
+  ],
+  [
+   "P069",
+   "missing"
+  ],
+  [
+   "P070",
+   "missing"
+  ],
+  [
+   "P071",
+   "missing"
+  ],
+  [
+   "P072",
+   "missing"
+  ],
+  [
+   "P073",
+   "missing"
+  ],
+  [
+   "P074",
+   "missing"
+  ],
+  [
+   "P075",
+   "missing"
+  ],
+  [
+   "P076",
+   "missing"
+  ],
+  [
+   "P077",
+   "missing"
+  ],
+  [
+   "P078",
+   "missing"
+  ],
+  [
+   "P079",
+   "missing"
+  ],
+  [
+   "P080",
+   "missing"
+  ],
+  [
+   "P081",
+   "missing"
+  ],
+  [
+   "P082",
+   "missing"
+  ],
+  [
+   "P083",
+   "missing"
+  ],
+  [
+   "P084",
+   "missing"
+  ],
+  [
+   "P085",
+   "missing"
+  ],
+  [
+   "P086",
+   "missing"
+  ],
+  [
+   "P087",
+   "missing"
+  ],
+  [
+   "P088",
+   "missing"
+  ],
+  [
+   "P089",
+   "missing"
+  ],
+  [
+   "P090",
+   "missing"
+  ],
+  [
+   "P091",
+   "missing"
+  ],
+  [
+   "P092",
+   "missing"
+  ],
+  [
+   "P093",
+   "missing"
+  ],
+  [
+   "P094",
+   "missing"
+  ],
+  [
+   "P095",
+   "missing"
+  ],
+  [
+   "P096",
+   "missing"
+  ],
+  [
+   "P097",
+   "missing"
+  ],
+  [
+   "P098",
+   "missing"
+  ],
+  [
+   "P099",
+   "missing"
+  ],
+  [
+   "P100",
+   "missing"
+  ]
+ ],
+ "buys": 0,
+ "passes": 30,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Affluent professional (income in R$)",
+   14,
+   0.0
+  ],
+  [
+   "High-net-worth executive or business owner (income in R$)",
+   9,
+   0.0
+  ],
+  [
+   "Luxury-industry professional: brand, retail, PR, design (income in R$)",
+   5,
+   0.0
+  ],
+  [
+   "Aspirational enthusiast (income in R$)",
+   2,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Free-content reader",
+   8,
+   0.0
+  ],
+  [
+   "Professional need",
+   5,
+   0.0
+  ],
+  [
+   "Already pays for a business title",
+   7,
+   0.0
+  ],
+  [
+   "Cautious with subscriptions",
+   3,
+   0.0
+  ],
+  [
+   "Print and magazine loyalist",
+   4,
+   0.0
+  ],
+  [
+   "Collector or specialist",
+   3,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "$770,000 and up",
+   10,
+   0.0
+  ],
+  [
+   "under $494,000",
+   10,
+   0.0
+  ],
+  [
+   "$494,000 to $770,000",
+   10,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "habit",
+   17,
+   [
+    "I already get luxury news for free on Instagram and brand sites, and I skim it on my phone before work. R$ 39 wouldn't hurt, but I've never paid for this kind of reading and I don't see yet what I'd be missing.",
+    "I already pay for a business title and read its luxury section, and most of your stories are free anyway. I won't add a second subscription for members-only pieces with no named writers from a journal I've never seen."
+   ],
+   [
+    "P001",
+    "P005"
+   ]
+  ],
+  [
+   "trust",
+   10,
+   [
+    "R$ 39 is nothing to me, but I don't pay for a new title with no named writers. Most stories are free, so I'd read those on a Saturday and see whether it earns more.",
+    "I read this for work, so I need to know who is reporting and that there is something new every week. A new title with no named writers hasn't shown me either yet, and I'd read the free stories first."
+   ],
+   [
+    "P002",
+    "P004"
+   ]
+  ],
+  [
+   "need",
+   2,
+   [
+    "R$ 39 is nothing for me, but I need launches, people moves and market news before the meeting, and nothing here shows me I'd get that sooner or better than what I already read. Most stories are free, so I'd skim those on my phone first and see.",
+    "I already pay for a business magazine that covers luxury, and most of this is free anyway. I'd read the free stories and the Heritage Archive before paying for members-only texts I haven't seen."
+   ],
+   [
+    "P003",
+    "P010"
+   ]
+  ],
+  [
+   "quality",
+   1,
+   [
+    "R$ 39 is nothing to me, but I already go deep with specialist titles in English and forums, and a broad journal with no named writers doesn't show me it knows my subject better than they do. I'd read the free stories and see."
+   ],
+   [
+    "P021"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "Reading a few free stories over some weeks and finding reporting and analysis, signed by people with real standing in watches, jewellery and art, that I can't get from brands or Instagram.",
+  "Named journalists with a track record, plus a clear public policy that labels anything brands pay for, including trips and gifts.",
+  "A few weeks of seeing a steady flow of timely launches, appointments and market moves, especially on Brazil, with members-only analysis I can't find elsewhere.",
+  "A month or two of free reading showing several new stories every week, with exclusive reporting on launches, people and market moves signed by named journalists.",
+  "Named, respected writers with original reporting and access in the members-only stories, which I could judge from a few free samples over some weeks.",
+  "A few weeks of free reading showing a steady flow of new, original members-only stories every week, signed by writers who clearly know watches and jewellery and have access I can't get elsewhere.",
+  "Named editors and writers with a track record I can check in the luxury world, signing the members-only stories.",
+  "Respected, named journalists and editors publishing members-only reporting and access that I couldn't find in my magazines or on Instagram.",
+  "Seeing several exclusive, deeply reported stories signed by writers who are recognised authorities in watchmaking and art, with access and information I can't find in my current publication or from the brands.",
+  "Named journalists with real credentials publishing exclusive, in-depth watch and fashion reporting that my business magazine doesn't have, proven over some weeks of reading for free.",
+  "Signed, exclusive reporting from recognised writers with real access to the maisons, collectors and auctions, especially on the Brazilian scene, that I can't find in the English titles.",
+  "A few months of reading members-only pieces by named, recognised journalists that openly disclose brand relationships and give me real reporting I can't find on Instagram or free sites.",
+  "A few members-only stories, open to sample, with exclusive reporting on the luxury business in Brazil, signed by named specialists, that I can't find in the English press.",
+  "Named, respected journalists publishing exclusive, first-hand stories (maison access, interviews, auctions) on a visible weekly rhythm.",
+  "A visible run of several weeks with new members-only stories every week, signed by named writers, with original reporting I cannot find in my business title or the international sources I already read.",
+  "A few weeks of free reading showing real, original coverage of the Brazilian luxury market (launches, people, business moves), signed by named journalists, that I can't find in the English press.",
+  "A beautifully made printed edition that comes with the membership, signed by recognised journalists.",
+  "Named, respected editors and writers signing the stories, with a clear published policy that separates brand-paid content from independent editorial.",
+  "A few weeks of free reading showing named specialist writers publishing original, deep pieces in my category every week that I don't find in the English titles.",
+  "Recognised, named journalists publishing original reporting and interviews I can't find in the English press, especially on Brazilian collectors, ateliers and the local market, proven over a few months of free reading.",
+  "Named writers with real standing in my category publishing original, in-depth reporting at least weekly that I can't get from the English titles I already follow.",
+  "Reading a few of the free stories over several weeks and then hitting a members-only piece, signed by a writer I respect, with real access or reporting I cannot find anywhere else.",
+  "A few weeks of free reading that showed me exclusive reporting signed by journalists with real access to maisons, auctions and collectors, things my business title and Instagram don't carry.",
+  "A few free long reads in my category, signed by a recognised specialist, with original access or market analysis I can't find in the English titles or forums.",
+  "A few months of members-only reporting signed by respected writers, with real access to maisons, collectors and auctions that I couldn't find elsewhere, good enough to read with my Saturday coffee.",
+  "Reading several members-only stories that have real reporting I can't find anywhere else, signed by journalists who know watches, yachts or travel first-hand.",
+  "A few months of free stories showing exclusive, well-sourced reporting on the luxury business, signed by journalists I respect, that I don't find in the publication I already pay for.",
+  "A few weeks of free stories by named journalists with original reporting on launches, executive moves and the market, with a clear published policy that labels anything a brand has paid for.",
+  "Reading a few full members-only stories, signed by writers I can check, with original reporting on the Brazilian and international luxury business that I could actually use in my work.",
+  "A few weeks of members-only stories by named, credible journalists with exclusive, early information on launches, executive moves and market numbers that I couldn't find elsewhere."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 30
+}

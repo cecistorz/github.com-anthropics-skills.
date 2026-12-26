@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "R$ 39 is nothing to me, but I already go deep with specialist titles in English and forums, and a broad journal with no named writers doesn't show me it knows my subject better than they do. I'd read the free stories and see.",
+  "objection": "Who is writing this? Without a named specialist I can't tell real expertise from rewritten press releases, and spread over nine areas there may be very little each week for my one.",
+  "would_change_my_mind": "Named writers with real standing in my category publishing original, in-depth reporting at least weekly that I can't get from the English titles I already follow.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

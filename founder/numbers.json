@@ -1,0 +1,27 @@
+{
+  "business": "High Luxury Journal: The Inner Circle membership (all values in R$; most are estimates, see cfo-sources.md)",
+  "unit": "member-month",
+  "price": 39.00,
+  "variable": [
+    {"label": "Card processing (3.99% + R$ 0.39, third-party reading of Stripe Brazil, unverified)", "cost": 1.95},
+    {"label": "Email, hosting and database usage per member (estimate)", "cost": 0.50}
+  ],
+  "fixed_monthly": [
+    {"label": "Editor, employed, salary plus payroll charges (estimate)", "cost": 11000},
+    {"label": "Freelance contributors: 12 signed stories a month at R$ 800 (estimate)", "cost": 9600},
+    {"label": "Photography licensing (estimate)", "cost": 2000},
+    {"label": "Hosting, email and database (about US$ 65 a month, estimate in R$)", "cost": 360},
+    {"label": "Accountant (estimate)", "cost": 800},
+    {"label": "Software and domain (estimate)", "cost": 200},
+    {"label": "Ongoing marketing (estimate)", "cost": 3000}
+  ],
+  "startup": [
+    {"label": "Company registration and legal setup (estimate)", "cost": 3000},
+    {"label": "Trademark filing (estimate)", "cost": 1000},
+    {"label": "Brand identity and logo (estimate)", "cost": 8000},
+    {"label": "Launch marketing (estimate)", "cost": 5000}
+  ],
+  "days_per_month": 1,
+  "plan_per_day": 1000,
+  "ramp_per_day": [0, 0, 0, 80, 140, 200, 260, 320, 380, 440, 500, 560]
+}

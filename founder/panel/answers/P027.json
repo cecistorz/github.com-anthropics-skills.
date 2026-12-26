@@ -1,0 +1,13 @@
+{
+  "id": "P027",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business magazine that covers luxury, and I won't add a second subscription lightly. I'd read the free stories and the Heritage Archive if something from Instagram led me there, but I wouldn't pay for a journal that's new to me.",
+  "objection": "With no named writers, I can't tell who is behind the reporting or why the members-only stories would be better than what I already get from my business magazine and the accounts I follow.",
+  "would_change_my_mind": "A few months of free stories showing exclusive, well-sourced reporting on the luxury business, signed by journalists I respect, that I don't find in the publication I already pay for.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "P001",
+  "name": "Leah",
+  "age": 50,
+  "segment": "Luxury-industry professional: brand, retail, PR, design (income in R$)",
+  "income": 241000,
+  "behaviour": "Professional need",
+  "behaviour_how": "Reads for work: needs to know launches, people and market moves; the company may pay.",
+  "objection": "Is this independent journalism or paid brand content?",
+  "habit": "you travel abroad a few times a year"
+ },
+ {
+  "id": "P002",
+  "name": "Farah",
+  "age": 43,
+  "segment": "Aspirational enthusiast (income in R$)",
+  "income": 212000,
+  "behaviour": "Collector or specialist",
+  "behaviour_how": "Deep in one category (watches, art, cars); follows specialist English-language titles and forums.",
+  "objection": "A new title with 15 stories: will there be enough to read every week?",
+  "habit": "you switch between Portuguese and English sources without thinking"
+ },
+ {
+  "id": "P003",
+  "name": "Priya",
+  "age": 51,
+  "segment": "Affluent professional (income in R$)",
+  "income": 530000,
+  "behaviour": "Already pays for a business title",
+  "behaviour_how": "Subscribes to a business publication and reads its luxury or lifestyle section; would not add a second subscription lightly.",
+  "objection": "Will it be hard to cancel, like other Brazilian subscriptions?",
+  "habit": "you follow several watch and fashion accounts on Instagram"
+ },
+ {
+  "id": "P004",
+  "name": "Felix",
+  "age": 63,
+  "segment": "Affluent professional (income in R$)",
+  "income": 358000,
+  "behaviour": "Print and magazine loyalist",
+  "behaviour_how": "Buys or subscribes to glossy luxury and fashion magazines; values the object and the brand name.",
+  "objection": "I read the best coverage in English anyway",
+  "habit": "you travel abroad a few times a year"
+ },
+ {
+  "id": "P005",
+  "name": "Jasper",
+  "age": 54,
+  "segment": "Affluent professional (income in R$)",
+  "income": 575000,
+  "behaviour": "Cautious with subscriptions",
+  "behaviour_how": "Has been burned by hard-to-cancel subscriptions and unexpected charges; checks cancellation terms first.",
+  "objection": "Who writes this? I don't see any names I know",
+  "habit": "you read the news on your phone before work"
+ },
+ {
+  "id": "P006",
+  "name": "Fatima",
+  "age": 51,
+  "segment": "High-net-worth executive or business owner (income in R$)",
+  "income": 1445000,
+  "behaviour": "Free-content reader",
+  "behaviour_how": "Reads luxury news on free sites, brand newsletters and Instagram; has never paid for luxury journalism.",
+  "objection": "I already get luxury news for free on Instagram and brand sites",
+  "habit": "you switch between Portuguese and English sources without thinking"
+ },
+ {
+  "id": "P007",
+  "name": "Iris",
+  "age": 55,
+  "segment": "High-net-worth executive or business owner (income in R$)",
+  "income": 995000,
+  "behaviour": "Print and magazine loyalist",
+  "behaviour_how": "Buys or subscribes to glossy luxury and fashion magazines; values the object and the brand name.",
+  "objection": "I already get luxury news for free on Instagram and brand sites",
+  "habit": "you read the news on your phone before work"
+ },
+ {
+  "id": "P008",
+  "name": "Sara",
+  "age": 58,
+  "segment": "Affluent professional (income in R$)",
+  "income": 358000,
+  "behaviour": "Already pays for a business title",
+  "behaviour_how": "Subscribes to a business publication and reads its luxury or lifestyle section; would not add a second subscription lightly.",
+  "objection": "Is this independent journalism or paid brand content?",
+  "habit": "you travel abroad a few times a year"
+ },
+ {
+  "id": "P009",
+  "name": "Rosa",
+  "age": 29,
+  "segment": "High-net-worth executive or business owner (income in R$)",
+  "income": 1080000,
+  "behaviour": "Free-content reader",
+  "behaviour_how": "Reads luxury news on free sites, brand newsletters and Instagram; has never paid for luxury journalism.",
+  "objection": "I already get luxury news for free on Instagram and brand sites",
+  "habit": "you travel abroad a few times a year"
+ },
+ {
+  "id": "P010",
+  "name": "Mason",
+  "age": 62,
+  "segment": "Affluent professional (income in R$)",
+  "income": 788000,
+  "behaviour": "Collector or specialist",
+  "behaviour_how": "Deep in one category (watches, art, cars); follows specialist English-language titles and forums.",
+  "objection": "I already pay for a business magazine that covers luxury",
+  "habit": "you read the news on your phone before work"
+ }
+]

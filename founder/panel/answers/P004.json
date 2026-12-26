@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I read this for work, so I need to know who is reporting and that there is something new every week. A new title with no named writers hasn't shown me either yet, and I'd read the free stories first.",
+  "objection": "With 15 stories and no names behind them, will there be enough fresh news on launches, people and market moves to read every week, beyond what I already follow?",
+  "would_change_my_mind": "A month or two of free reading showing several new stories every week, with exclusive reporting on launches, people and market moves signed by named journalists.",
+  "price_too_cheap": 12,
+  "price_cheap": 29,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

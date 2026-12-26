@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already follow specialist English titles and forums in my field, where I know who is writing; a new journal with no named writers hasn't shown me anything I can't get there. I'd read the free stories and the archive on my phone and see.",
+  "objection": "With no named journalists, how do I know the members-only stories have real expertise and access, and will 15 stories spread across nine subjects give me enough in my own category to read every week?",
+  "would_change_my_mind": "A few weeks of free reading showing named specialist writers publishing original, deep pieces in my category every week that I don't find in the English titles.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

@@ -97,3 +97,7 @@ pnpm build && pnpm test:e2e
 - [Threat model e riscos residuais](docs/threat-model.md)
 - [Diretrizes editoriais](docs/editorial-guidelines.md)
 - [ADRs](docs/adr/)
+- [Solução de problemas](docs/troubleshooting.md)
+- [Como contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Código de Conduta](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+- Regras para agentes: [AGENTS.md](AGENTS.md) (`CLAUDE.md` aponta para ele)
+- Skills de negócio (Founder skill pack): [.claude/skills](.claude/skills/README.md)

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I already pay for a business magazine that covers luxury, and most of this is free anyway. I'd read the free stories and the Heritage Archive before paying for members-only texts I haven't seen.",
+  "objection": "No named writers. I don't see why I should pay for unsigned stories from a new title with no track record, whatever it promises about not inventing things.",
+  "would_change_my_mind": "Named journalists with real credentials publishing exclusive, in-depth watch and fashion reporting that my business magazine doesn't have, proven over some weeks of reading for free.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 49,
+  "price_too_expensive": 79
+}

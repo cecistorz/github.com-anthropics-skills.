@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business magazine that covers luxury, and what I spend on beyond that is a glossy object with a name behind it. This is a new website with no name yet and nobody signing the stories, so I'd read the free pieces and stop there.",
+  "objection": "Who is actually writing this? Without named journalists, a track record or access to the maisons that I can see, I don't know why its members-only text would be better than what I already get, in Portuguese or in English.",
+  "would_change_my_mind": "Respected, named writers publishing original reporting from inside the industry, especially on the Brazilian luxury market, that I can't find in my magazines or the English-language press.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 39,
+  "price_too_expensive": 69
+}

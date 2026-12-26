@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd sign up for the free Morning Brief and see how it goes, but I won't pay for an Inner Circle that isn't open yet and whose writers I can't name. I already follow specialist English titles and forums, so three members-only stories a week across watches, jewellery and art has to show me something I don't get there.",
+  "objection": "Will there be enough to read every week, and deep enough in my own category? Split three ways, I might get only one story a week that I care about, from someone I don't know yet.",
+  "would_change_my_mind": "Named contributors with a track record I recognise in my category, plus a few sample members' stories with original Brazil reporting that I can't find in the English titles.",
+  "price_too_cheap": 12,
+  "price_cheap": 25,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

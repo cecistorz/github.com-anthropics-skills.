@@ -1,0 +1,7 @@
+# High Luxury Journal
+
+- What it is: a bilingual (Portuguese and English) daily digital newspaper of the high-luxury world, with a paid membership layer, The Inner Circle.
+- Who it is for: readers of high-luxury culture (fine watchmaking, high jewellery, haute couture, art, residences, yachting, aviation, cars, gastronomy, travel, heritage, society). The repository's threat model describes members as "a high-net-worth, highly exposed audience". No narrower segment, geography or reader research is defined yet (open question).
+- What it sells, at what price: free public journalism; The Inner Circle membership unlocks full text of members-only stories. Membership is not open. Proposed by the pack (founder to confirm): R$ 39/month or R$ 390/year, founding R$ 290 for year 1 ([pricing.md](pricing.md)); The Morning Brief free for everyone ([offer.md](offer.md)). Advertising and events are not decided.
+- Where and how: online at a domain not yet chosen; found through search (NewsArticle structured data, sitemap, RSS) and shareable social cards; delivered as a static/ISR web site in pt and en.
+- Budget and constraints: no budget stated (open question). Already built: public site, API, newsroom Studio with MFA, RBAC and audit, launch edition of 15 stories and a 78-entry Heritage Archive. Editorial rule: never invent facts, quotes, sources, people or news; bylines are institutional until real journalists exist. Pending decisions: hosting, CDN, email provider, payment provider (Stripe recommended), media storage and photography licensing, final domain.

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I pay for magazines with a name I already know and an object I can hold with my Saturday coffee. This is a new website with no named writers, and most of it is free anyway, so I would read the free stories first and see.",
+  "objection": "Is this independent journalism or paid brand content? With no journalists signing the stories and nothing said about advertisers or brand money, I cannot tell who is really speaking.",
+  "would_change_my_mind": "Named, respected editors and writers signing the stories, with a clear published policy that separates brand-paid content from independent editorial.",
+  "price_too_cheap": 12,
+  "price_cheap": 29,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}
