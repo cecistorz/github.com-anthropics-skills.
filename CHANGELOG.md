@@ -13,6 +13,7 @@ Cada mudança visível adiciona uma linha em `[Unreleased]` no mesmo commit, esc
 - Últimas notícias, newsletter e créditos entram no sitemap.
 - Founder skill pack em `.claude/skills/` para decisões de negócio do jornal (preço, oferta, marketing, contas).
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, este changelog e o guia de [solução de problemas](docs/troubleshooting.md).
+- Teste das cinco portas na API: chave exposta, dado vindo do navegador, item de outra pessoa, formulário sem limite e área da redação sem senha. Rota nova sem proteção reprova.
 
 ### Changed
 - Primeira página recomposta: linhas finas nas colunas, duas matérias com imagem sob a principal, seis famílias em duas linhas; os cartões mostram a editoria, e a data só onde informa.
