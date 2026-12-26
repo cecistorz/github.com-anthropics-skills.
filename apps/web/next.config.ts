@@ -28,7 +28,6 @@ const csp = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -56,6 +55,8 @@ const config: NextConfig = {
       // webmail shows it from another origin. Only images are opened up; pages stay same-origin.
       { source: "/images/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
       { source: "/_next/image", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      // The Studio sets its own, stricter policy with a nonce per request (see proxy.ts).
+      { source: "/((?!studio(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
       // The Studio is private: never indexed, never cached.
       { source: "/studio/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
       { source: "/studio", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },

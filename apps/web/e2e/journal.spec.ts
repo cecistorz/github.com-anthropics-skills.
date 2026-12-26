@@ -207,10 +207,37 @@ test.describe("studio", () => {
     const res = await request.get("/studio");
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     expect(res.headers()["cache-control"]).toContain("no-store");
+    const scripts = /script-src ([^;]+)/.exec(res.headers()["content-security-policy"] ?? "")?.[1] ?? "";
+    expect(scripts).toContain("'nonce-");
+    expect(scripts).not.toContain("unsafe-inline");
+    const again = await request.get("/studio");
+    expect(again.headers()["content-security-policy"]).not.toBe(res.headers()["content-security-policy"]);
     await page.goto("/studio");
     // In static mode (no API configured) the Studio must not pretend to work.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Studio (indisponível|unavailable)/);
     await expect(page.getByRole("button", { name: /Tentar novamente|Try again/ })).toBeVisible();
+  });
+});
+
+test.describe("privacy", () => {
+  test("is linked from every page and erases what this device stores", async ({ page, context }) => {
+    await page.goto("/en/article/the-tourbillon-two-centuries-on");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.evaluate(() => localStorage.setItem("hlj-theme", "dark"));
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear my data here" }).click();
+    await expect(page.getByText("Done. Nothing from this site is stored in this browser.")).toBeVisible();
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("hlj-")))).toEqual([]);
+    expect((await context.cookies()).filter((c) => c.name.startsWith("hlj-"))).toEqual([]);
+  });
+  test("reading sets no cookie and calls no other host", async ({ page, context, baseURL }) => {
+    const hosts = new Set<string>();
+    page.on("request", (r) => { if (r.url().startsWith("http")) hosts.add(new URL(r.url()).host); });
+    await page.goto("/pt");
+    await page.goto("/pt/privacy");
+    expect([...hosts]).toEqual([new URL(baseURL!).host]);
+    expect(await context.cookies()).toEqual([]);
   });
 });
 
@@ -223,7 +250,7 @@ test.describe("routing & feeds", () => {
     expect(rss.headers()["content-type"]).toContain("application/rss+xml");
     expect(await rss.text()).toContain("<title>The tourbillon, two centuries on</title>");
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/pt/heritage");
+    for (const path of ["/pt/heritage", "/en/search", "/pt/privacy", "/en/terms"]) expect(sitemap).toContain(path);
     expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
   });
   test("security headers are present", async ({ request }) => {
@@ -254,7 +281,7 @@ test.describe("morning edition newsletter", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", "/en/newsletter/confirm?token=abcdefghijklmnop1234", "/studio"]) {
+  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/privacy", "/en/terms", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", "/en/newsletter/confirm?token=abcdefghijklmnop1234", "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });

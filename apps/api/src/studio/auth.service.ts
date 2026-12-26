@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { ENV, type Env } from "../config/env.js";
 import { DB, type Database } from "../database/database.module.js";
 import { sessions, users, type Role } from "../database/schema.js";
@@ -9,13 +9,16 @@ import {
 } from "./crypto.js";
 import { permissionsOf } from "./rbac.js";
 
-export const SESSION_COOKIE = "hlj_studio";
+/** `__Host-` makes browsers insist on Secure, Path=/ and no Domain, so a sibling subdomain cannot plant a session. */
+export const sessionCookie = (env: Pick<Env, "NODE_ENV">) => (env.NODE_ENV === "production" ? "__Host-hlj_studio" : "hlj_studio");
 export const SESSION_ABSOLUTE_MS = 12 * 60 * 60 * 1000;
 export const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
 const MAX_FAILURES = 5;
 /** Credential-endpoint throttle, resolved per request from configuration (see StudioAuthController). */
 export const credentialThrottle = { limit: 10, ttl: 60_000 };
 const LOCK_MS = 15 * 60 * 1000;
+/** Ended sessions are kept briefly for incident review, then erased. */
+const SESSION_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type StudioUser = { id: string; email: string; displayName: string; roles: Role[]; mfa: boolean; passwordChangedAt: Date };
 export type StudioContext = { user: StudioUser; sessionId: string };
@@ -41,6 +44,7 @@ export class AuthService {
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!user || user.disabledAt) {
       await verifyPassword(input.password, DUMMY_HASH); // equalise timing
+      this.logger.warn({ msg: "security_event", kind: "login_unknown_or_disabled" }); // no e-mail: it may be a typo of a real one
       throw invalid();
     }
     if (user.lockedUntil && user.lockedUntil > new Date()) {
@@ -49,21 +53,30 @@ export class AuthService {
       throw invalid();
     }
     if (!(await verifyPassword(input.password, user.passwordHash))) {
-      await this.registerFailure(user.id, user.failedAttempts);
+      await this.registerFailure(user.id);
       throw invalid();
     }
     if (user.totpEnabled) {
       if (!input.totp) throw new UnauthorizedException({ error: "mfa_required" });
       const step = verifyTotp(this.totpSecret(user.totpSecretEnc!), input.totp);
       if (step === null || step <= user.totpLastStep) {
-        await this.registerFailure(user.id, user.failedAttempts);
+        await this.registerFailure(user.id);
         throw new UnauthorizedException({ error: "invalid_mfa_code" });
       }
-      await this.db.update(users).set({ totpLastStep: step }).where(eq(users.id, user.id));
+      // Claims the step in one statement: of several simultaneous requests with one code, a single one wins.
+      const [claimed] = await this.db.update(users).set({ totpLastStep: step }).where(and(eq(users.id, user.id), lt(users.totpLastStep, step))).returning({ id: users.id });
+      if (!claimed) throw new UnauthorizedException({ error: "invalid_mfa_code" });
     }
+    // Re-checked in the write itself: an account locked while this password was being verified stays locked.
+    const [opened] = await this.db
+      .update(users)
+      .set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() })
+      .where(and(eq(users.id, user.id), or(isNull(users.lockedUntil), lte(users.lockedUntil, sql`now()`))))
+      .returning({ id: users.id });
+    if (!opened) throw invalid();
+    await this.db.delete(sessions).where(lt(sessions.expiresAt, new Date(Date.now() - SESSION_RETENTION_MS)));
     // Transparent upgrade: legacy scrypt (or older Argon2 parameters) becomes current Argon2id, only if unchanged meanwhile.
     const rehash = needsRehash(user.passwordHash) ? await hashPassword(input.password) : null;
-    await this.db.update(users).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(users.id, user.id));
     if (rehash) await this.db.update(users).set({ passwordHash: rehash }).where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)));
     const token = randomToken(32);
     const id = sha256(token);
@@ -72,10 +85,20 @@ export class AuthService {
     return { token, user: publicUser({ id: user.id, email: user.email, displayName: user.displayName, roles: user.roles, mfa: user.totpEnabled, passwordChangedAt: user.passwordChangedAt }) };
   }
 
-  private async registerFailure(userId: string, previous: number) {
-    const failures = previous + 1;
-    const lock = failures >= MAX_FAILURES;
-    await this.db.update(users).set({ failedAttempts: lock ? 0 : failures, lockedUntil: lock ? new Date(Date.now() + LOCK_MS) : undefined }).where(eq(users.id, userId));
+  /** Counts in the database, not from a value read earlier: parallel guesses cannot share one attempt. */
+  private async registerFailure(userId: string) {
+    const reached = sql`${users.failedAttempts} + 1 >= ${MAX_FAILURES}`;
+    const until = new Date(Date.now() + LOCK_MS).toISOString();
+    const [row] = await this.db
+      .update(users)
+      .set({
+        failedAttempts: sql`case when ${reached} then 0 else ${users.failedAttempts} + 1 end`,
+        lockedUntil: sql`case when ${reached} then ${until}::timestamptz else ${users.lockedUntil} end`,
+      })
+      .where(eq(users.id, userId))
+      .returning({ failedAttempts: users.failedAttempts });
+    const lock = row?.failedAttempts === 0;
+    this.logger.warn({ msg: "security_event", kind: lock ? "account_locked" : "login_failed", userId });
     await this.audit.record({ actorId: userId, action: lock ? "auth.locked" : "auth.failed", targetType: "user", targetId: userId });
   }
 
@@ -150,8 +173,20 @@ export class AuthService {
     return decryptSecret(enc, this.key());
   }
 
-  async totpSetup(ctx: StudioContext) {
+  /** Sensitive changes ask for the password again: an open session alone is not enough. */
+  private async confirmPassword(ctx: StudioContext, password: string) {
+    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+    if (!u || !(await verifyPassword(password, u.passwordHash))) {
+      await this.audit.record({ actorId: ctx.user.id, action: "auth.reauth_failed", targetType: "user", targetId: ctx.user.id });
+      // 403, not 401: the session is still valid, only this confirmation failed.
+      throw new ForbiddenException({ error: "wrong_password" });
+    }
+    return u;
+  }
+
+  async totpSetup(ctx: StudioContext, password: string) {
     if (ctx.user.mfa) throw new ForbiddenException({ error: "mfa_already_enabled" });
+    await this.confirmPassword(ctx, password);
     const secret = newTotpSecret();
     await this.db.update(users).set({ totpSecretEnc: encryptSecret(secret, this.key()) }).where(eq(users.id, ctx.user.id));
     const label = encodeURIComponent(`High Luxury Journal:${ctx.user.email}`);
@@ -169,8 +204,7 @@ export class AuthService {
   }
 
   async changePassword(ctx: StudioContext, current: string, next: string) {
-    const [u] = await this.db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
-    if (!u || !(await verifyPassword(current, u.passwordHash))) throw invalid();
+    const u = await this.confirmPassword(ctx, current);
     const problem = passwordProblems(next, u.email);
     if (problem) throw new BadRequestException({ error: "weak_password", message: problem });
     const now = new Date();

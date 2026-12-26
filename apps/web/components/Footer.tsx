@@ -35,6 +35,8 @@ export function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
           <h2 className="site-footer__heading">{t.portal.legal}</h2>
           <ul>
             <li><Link href={href.about(locale)}>{t.nav.about}</Link></li>
+            <li><Link href={href.privacy(locale)}>{t.footer.privacyLink}</Link></li>
+            <li><Link href={href.terms(locale)}>{t.footer.termsLink}</Link></li>
             <li><Link href={`${href.about(locale)}#corrections`}>{locale === "pt" ? "Política de correções" : "Corrections policy"}</Link></li>
             <li><Link href={`${href.about(locale)}#sources`}>{locale === "pt" ? "Política de fontes" : "Sources policy"}</Link></li>
             <li><Link href={`${href.about(locale)}#ai`}>{locale === "pt" ? "Uso de inteligência artificial" : "Use of artificial intelligence"}</Link></li>

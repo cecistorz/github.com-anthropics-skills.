@@ -4,7 +4,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
 import { ENV, type Env } from "../config/env.js";
-import { AuthService, SESSION_COOKIE, type StudioContext } from "./auth.service.js";
+import { AuthService, sessionCookie, type StudioContext } from "./auth.service.js";
 import { MFA_REQUIRED, can, type Permission } from "./rbac.js";
 
 export const PERMISSIONS_KEY = "hlj:permissions";
@@ -27,7 +27,13 @@ export function readCookie(header: string | undefined, name: string): string | u
   if (!header) return undefined;
   for (const part of header.split(";")) {
     const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0 && part.slice(0, i).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(i + 1).trim());
+      } catch {
+        return undefined; // malformed escape: treat as no cookie
+      }
+    }
   }
   return undefined;
 }
@@ -44,11 +50,13 @@ const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
 @Injectable()
 export class StudioGuard implements CanActivate {
   private readonly origins: Set<string>;
+  private readonly cookie: string;
   constructor(
     @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(ENV) env: Env,
   ) {
+    this.cookie = sessionCookie(env);
     this.origins = new Set((env.STUDIO_ORIGINS.length ? env.STUDIO_ORIGINS : env.CORS_ORIGINS).map((o) => new URL(o).origin));
   }
 
@@ -60,7 +68,7 @@ export class StudioGuard implements CanActivate {
       if (origin && !this.origins.has(origin)) throw new ForbiddenException({ error: "csrf_rejected" });
     }
     const targets = [context.getHandler(), context.getClass()];
-    const ctx = await this.auth.resolve(readCookie(req.get("cookie"), SESSION_COOKIE));
+    const ctx = await this.auth.resolve(readCookie(req.get("cookie"), this.cookie));
     if (ctx) req.studio = ctx;
     if (this.reflector.getAllAndOverride<boolean>(PUBLIC_KEY, targets)) return true;
     if (!ctx) throw new UnauthorizedException({ error: "unauthenticated" });
