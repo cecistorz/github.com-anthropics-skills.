@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business title and read its luxury section, and most of your stories are free anyway. I won't add a second subscription for members-only pieces with no named writers from a journal I've never seen.",
+  "objection": "Who is actually writing this? With only institutional bylines and no track record, I can't tell that the paid stories are better than what I already get.",
+  "would_change_my_mind": "Named, respected writers with original reporting and access in the members-only stories, which I could judge from a few free samples over some weeks.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 45,
+  "price_too_expensive": 80
+}

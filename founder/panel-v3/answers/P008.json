@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business publication and read its luxury section, so I won't add a second subscription for something I haven't seen; the free site and Morning Brief are enough for now.",
+  "objection": "Is this really independent journalism or brand content? A no-paid-content policy is a promise, and the specialists who would sign the paid stories haven't even been announced.",
+  "would_change_my_mind": "Seeing named specialists I respect and reading a few months of their reporting that is clearly independent, something my current business title doesn't give me.",
+  "price_too_cheap": 12,
+  "price_cheap": 25,
+  "price_expensive": 49,
+  "price_too_expensive": 80
+}

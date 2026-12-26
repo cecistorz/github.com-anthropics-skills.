@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already pay for a business publication and read its lifestyle section, and luxury news reaches me free on Instagram and brand sites. I'd glance at the free stories on my phone, but I won't add a second subscription for a newcomer with no named writers.",
+  "objection": "What would I get for R$ 39 a month that I don't already get free? With no journalists signing the pieces, I can't tell whether there is real reporting or expert judgement behind them.",
+  "would_change_my_mind": "Seeing several exclusive, deeply reported stories signed by writers who are recognised authorities in watchmaking and art, with access and information I can't find in my current publication or from the brands.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 39,
+  "price_too_expensive": 59
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P024",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "R$ 39 is nothing to me, but I already get luxury news free on Instagram and brand sites, and in my own field I follow specialist English titles and forums. A new journal with no named writers hasn't shown me it knows more than they do.",
+  "objection": "Who is actually writing this? Without a named specialist and original reporting or access, I expect a polished rewrite of brand press releases spread thin across nine subjects.",
+  "would_change_my_mind": "A few free long reads in my category, signed by a recognised specialist, with original access or market analysis I can't find in the English titles or forums.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already read the best coverage in English, plus brand newsletters and Instagram, without paying anything. A new paper with no named writers gives me no reason to start now; on Saturday I'd rather sit with my weekend magazine.",
+  "objection": "Who is writing this? Without names, access or a track record, I can't tell it apart from well-rewritten press releases.",
+  "would_change_my_mind": "Recognised, named journalists publishing original reporting and interviews I can't find in the English press, especially on Brazilian collectors, ateliers and the local market, proven over a few months of free reading.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 39,
+  "price_too_expensive": 70
+}
