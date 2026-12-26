@@ -8,6 +8,8 @@ const DURATION_MS = 1100;
 
 export type LeafTurn = { goTo: (index: number) => void; next: () => void; previous: () => void; destroy: () => void };
 
+const nextFrame = () => new Promise<number>((done) => requestAnimationFrame(done));
+
 export function createLeafTurn(book: HTMLElement, onChange: (first: number, visible: number) => void): LeafTurn {
   const pages = [...book.querySelectorAll<HTMLElement>(":scope > .sheet")];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,8 +73,13 @@ export function createLeafTurn(book: HTMLElement, onChange: (first: number, visi
       return { strip, light: recto.shade, dark: verso.shade };
     });
 
-    show(one ? [forward ? target : current] : forward ? [from[0]!, to[1]!] : [to[0]!, from[1]!]);
+    // The leaf is painted lying flat before the pages under it change, so the first frame is never missing.
+    strips.forEach(({ strip }) => { strip.style.transform = "rotateY(0deg)"; });
+    if (!forward) strips[0]!.strip.style.transform = "rotateY(-180deg)";
     book.append(leaf);
+    await nextFrame();
+    await nextFrame();
+    show(one ? [forward ? target : current] : forward ? [from[0]!, to[1]!] : [to[0]!, from[1]!]);
     const start = performance.now();
     await new Promise<void>((done) => {
       const draw = (now: number) => {
@@ -85,8 +92,8 @@ export function createLeafTurn(book: HTMLElement, onChange: (first: number, visi
           const angle = Math.max(-179.6, Math.min(-0.4, -180 * eased + bend * (i - STRIPS / 2)));
           strip.style.transform = `rotateY(${(angle - before).toFixed(2)}deg)`;
           before = angle;
-          light.style.opacity = (Math.min(1, Math.abs(angle) / 90) * 0.3).toFixed(3);
-          dark.style.opacity = (Math.min(1, Math.abs(180 + angle) / 90) * 0.26).toFixed(3);
+          light.style.opacity = (Math.min(1, Math.abs(angle) / 90) * 0.2).toFixed(3);
+          dark.style.opacity = (Math.min(1, Math.abs(180 + angle) / 90) * 0.16).toFixed(3);
         });
         if (one) leaf.style.opacity = t > 0.8 ? String(Math.max(0, 1 - (t - 0.8) / 0.2)) : "1";
         if (elapsed < 1) frame = requestAnimationFrame(draw);

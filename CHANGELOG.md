@@ -7,11 +7,22 @@ Cada mudança visível adiciona uma linha em `[Unreleased]` no mesmo commit, esc
 ## [Unreleased]
 
 ### Added
+- **A edição para folhear** (`/pt/edition`, `/en/edition`): o jornal do dia em doze páginas que viram em 3D por botão, seta ou dedo; imprime em A4 ou salva em PDF e funciona sem JavaScript.
+- **Ouvir a matéria:** leitura em voz alta com a voz do próprio aparelho, marcando o trecho lido, com pausa.
+- Política de privacidade cobre a newsletter, a redação com inteligência artificial e a leitura em voz alta.
+- Últimas notícias, newsletter e créditos entram no sitemap.
 - Founder skill pack em `.claude/skills/` para decisões de negócio do jornal (preço, oferta, marketing, contas).
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, este changelog e o guia de [solução de problemas](docs/troubleshooting.md).
 
 ### Changed
+- Primeira página recomposta: linhas finas nas colunas, duas matérias com imagem sob a principal, seis famílias em duas linhas; os cartões mostram a editoria, e a data só onde informa.
+- Código reorganizado: uma matéria por arquivo, textos da interface separados por idioma, estilos por área e componentes por pasta. Nada muda na tela (comparação elemento a elemento em 21 páginas).
+- Fontes antigas sem uso saíram das dependências.
 - As regras para agentes passam a viver em `AGENTS.md`; `CLAUDE.md` é um link para ele.
+
+### Fixed
+- A linha fina pedida para os cartões de texto da primeira página era ignorada.
+- Links pequenos no celular (“Ver todas”, “Continuar lendo”, índice da matéria, calendário) têm agora ao menos 24 px de altura.
 
 ## [0.1.0] — 2026-12-06
 

@@ -1,6 +1,7 @@
 import "@/styles/tokens.css";
 import "@/styles/base.css";
-import "@/styles/editorial.css";
+import "@/styles/story.css";
+import "@/styles/article.css";
 import "@/styles/studio.css";
 
 import type { Metadata, Viewport } from "next";

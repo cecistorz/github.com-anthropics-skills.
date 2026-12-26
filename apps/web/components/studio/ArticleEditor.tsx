@@ -4,8 +4,8 @@ import { PlateMotif, PlateTone, parseBody, sections } from "@hlj/content/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from "react";
-import { ArticleBody } from "@/components/ArticleBody";
-import { Plate } from "@/components/Plate";
+import { ArticleBody } from "@/components/article/ArticleBody";
+import { Plate } from "@/components/story/Plate";
 import { api, can, type Action, type L10n, type StudioArticle } from "@/lib/studio/api";
 import type { StudioLang } from "@/lib/studio/i18n";
 import { useStudio } from "./StudioShell";
@@ -301,8 +301,8 @@ export function ArticleEditor({ id }: { id?: string }) {
             </div>
             <div className="studio-preview__paper" data-theme="light" lang={previewLang === "pt" ? "pt-BR" : "en"}>
               <Plate motif={draft.plate.motif as PlateMotif} tone={draft.plate.tone as PlateTone} label={draft.plate.caption[previewLang]} />
-              <h3 className="article-head__title studio-preview__title">{draft.title[previewLang] || "—"}</h3>
-              <p className="article-head__dek">{draft.dek[previewLang]}</p>
+              <h3 className="article-header__title studio-preview__title">{draft.title[previewLang] || "—"}</h3>
+              <p className="article-header__dek">{draft.dek[previewLang]}</p>
               <ArticleBody blocks={blocks} dropcap={draft.template !== "opinion"} />
             </div>
           </section>
@@ -312,7 +312,7 @@ export function ArticleEditor({ id }: { id?: string }) {
               <h2 id="vh-h" className="studio-h2">{t.editor.history}</h2>
               <ol className="studio-versions">
                 {versions.map((v) => (
-                  <li key={v.version}><strong>v{v.version}</strong> <span>{v.note ?? ""}</span> <span className="studio-muted">{formatWhen(v.createdAt, lang)}{v.author ? ` · ${v.author}` : ""}</span></li>
+                  <li key={v.version}><strong>v{v.version}</strong> <span>{v.note ?? ""}</span> <span className="studio-muted">{formatWhen(v.createdAt, lang)}{v.author ? `, ${v.author}` : ""}</span></li>
                 ))}
               </ol>
             </section>

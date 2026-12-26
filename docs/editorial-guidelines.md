@@ -18,7 +18,7 @@
 
 ## Como adicionar um artigo hoje
 
-1. Adicione a entrada em `packages/content/src/articles.ts`, com corpo em pt e en e a mesma estrutura de blocos (o teste verifica).
+1. Crie `packages/content/src/stories/<endereço-da-matéria>.ts` a partir de uma matéria existente e coloque-a na lista de `stories/index.ts`, com corpo em pt e en e a mesma estrutura de blocos (o teste verifica).
 2. Marcação: parágrafos separados por linha em branco, `## ` para intertítulos, `> texto — atribuição` para pull quotes.
 3. Para a primeira página, edite `frontPage` (curadoria manual).
 4. `pnpm test && pnpm build`.

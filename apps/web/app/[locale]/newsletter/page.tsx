@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@hlj/content";
-import { NewsletterForm } from "@/components/NewsletterForm";
+import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { getDictionary } from "@/lib/dictionary";
 import { newsletterEnabled } from "@/lib/newsletter";
 import { alternates, href } from "@/lib/site";

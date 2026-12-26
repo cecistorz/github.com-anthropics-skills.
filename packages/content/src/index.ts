@@ -1,14 +1,11 @@
 import { z } from "zod";
-import { articles as launchArticles, frontPage } from "./articles.js";
-import { deskArticles } from "./articles-desk.js";
-import { evergreenArticles } from "./articles-evergreen.js";
-import { sportArticles } from "./articles-sport.js";
-import { worldArticles } from "./articles-world.js";
 import { calendarKinds, societyCalendar, programmes } from "./calendar.js";
+import { frontPage } from "./front-page.js";
 import { parseBody, readingMinutes, type Block } from "./markup.js";
 import { eras, milestoneCategories, milestones as milestoneSources } from "./milestones.js";
 import { storyImages } from "./images.js";
 import { sectionBySlug, sections } from "./sections.js";
+import { stories } from "./stories/index.js";
 import { ArticleSource, CalendarEntry, LOCALES, Milestone, Section, type Locale } from "./types.js";
 
 export * from "./types.js";
@@ -20,10 +17,10 @@ export type Article = z.output<typeof ArticleSource> & {
   blocks: Record<Locale, Block[]>;
 };
 
-/** Validate every record at load time: a malformed entry fails the build, never the reader. */
-/** Launch stories, each with its licensed lead image when one is pertinent (see images.ts). */
-const articleSources = [...launchArticles, ...evergreenArticles, ...worldArticles, ...sportArticles, ...deskArticles].map((a) => (storyImages[a.slug] ? { ...a, image: storyImages[a.slug] } : a));
+/** Every story, each with its licensed lead image when one is pertinent (see images.ts). */
+const articleSources = stories.map((a) => (storyImages[a.slug] ? { ...a, image: storyImages[a.slug] } : a));
 
+/** Validate every record at load time: a malformed entry fails the build, never the reader. */
 function load(): { articles: Article[]; milestones: Milestone[] } {
   z.array(Section).parse(sections);
   z.array(CalendarEntry).parse(societyCalendar);

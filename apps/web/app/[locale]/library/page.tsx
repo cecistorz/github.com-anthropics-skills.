@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, sectionBySlug } from "@hlj/content";
 import { getEdition } from "@/lib/edition";
-import { LibraryList } from "@/components/LibraryList";
+import { LibraryList } from "@/components/story/LibraryList";
 import { getDictionary } from "@/lib/dictionary";
 import { alternates, href } from "@/lib/site";
 

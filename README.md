@@ -7,6 +7,8 @@
 - **Primeira página editorial** com mastro próprio, matéria de capa assimétrica, destaques em colunas, faixa de opinião, faixa noturna *Mar & Máquina*, trecho do arquivo, leitura longa, *Lugares & Mesas*, The Society Calendar, programas editoriais e The Inner Circle.
 - **Arquivo Histórico** (`/pt/heritage`, `/en/heritage`): 78 marcos do mundo high luxury, de 1570 a 2022, narrados em capítulos (cada época com ensaio próprio), filtráveis por época e domínio, com faixa "neste mês, na história" e ligação às reportagens completas. A leitura não depende de JavaScript.
 - **15 reportagens** na edição de lançamento, incluindo a The Legacy Series (Concorde, Fabergé, Palladio, Carnegie, a Temporada).
+- **A edição para folhear** (`/pt/edition`): doze páginas que viram em 3D, com impressão em A4 e PDF.
+- **Ouvir a matéria:** leitura com a voz do aparelho do leitor.
 - **Busca** (`/pt/search`): índice no próprio dispositivo sobre reportagens e marcos, sem acentos obrigatórios e com `?q=` compartilhável; nada do que se digita é enviado.
 - **Studio** (`/studio`): redação com login + TOTP, papéis (colaborador, editor, editor-chefe, admin), fluxo rascunho → revisão → aprovação → agendamento/publicação → correção/retratação, versões, curadoria da primeira página, gestão de usuários e trilha de auditoria append-only.
 - **Páginas de artigo** com três templates (reportagem, long-form com índice, opinião): capitular, pull quotes, barra de progresso, tempo de leitura, salvar na biblioteca pessoal, compartilhar, modo leitura, histórico editorial e matérias relacionadas.
@@ -24,9 +26,29 @@ packages/content  Modelo editorial, conteúdo validado (Zod), Arquivo Histórico
 docs/             Arquitetura, design system, threat model, diretrizes, ADRs
 ```
 
+## Onde mexer
+
+| Quero mudar… | Vá a |
+|---|---|
+| Uma matéria | `packages/content/src/stories/<endereço>.ts` (um arquivo por matéria) |
+| A ordem da primeira página | `packages/content/src/front-page.ts`, ou *Primeira página* no Studio |
+| Uma imagem de matéria, seu crédito ou foco | `packages/content/src/images.ts` |
+| Calendário social, arquivo histórico, editorias | `packages/content/src/calendar.ts`, `milestones.ts`, `sections.ts` |
+| Um texto da interface | `apps/web/lib/dictionary/pt.ts` e `en.ts` |
+| Privacidade, termos e dados da empresa | `apps/web/lib/legal.ts` (`CONTROLLER` no topo) |
+| Cores, fontes e espaços | `apps/web/styles/tokens.css` |
+| O visual de uma área | `apps/web/styles/<área>.css` (`masthead`, `story`, `front`, `article`, `archive`, `calendar`, `paper`…) |
+| Quais editorias aparecem no topo | `apps/web/lib/portal.ts` |
+| Uma página do site | `apps/web/app/[locale]/<página>/page.tsx` |
+| O virar de folha e a leitura em voz alta | `apps/web/lib/leaf-turn.ts` e `speech.ts` |
+| Como a redação automatizada pesquisa e confere | `apps/api/src/newsroom/` |
+| E-mail da manhã | `apps/api/src/newsletter/templates.ts` |
+| Regras de publicação e papéis do Studio | `apps/api/src/studio/workflow.ts` e `rbac.ts` |
+| Tabelas do banco | `apps/api/src/database/schema.ts` |
+
 ## Rodando localmente
 
-Requisitos: Node 22+, pnpm 10, PostgreSQL 16 (ou Docker).
+Requisitos: Node 24.7+, pnpm 10, PostgreSQL 16 (ou Docker).
 
 ```bash
 pnpm install

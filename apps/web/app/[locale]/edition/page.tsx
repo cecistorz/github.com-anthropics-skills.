@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale, milestones, sectionBySlug, societyCalendar } from "@hlj/content";
 import { EditionBook } from "@/components/EditionBook";
-import { EditorialImage } from "@/components/EditorialImage";
+import { EditorialImage } from "@/components/story/EditorialImage";
 import { getDictionary } from "@/lib/dictionary";
 import { type EditionArticle, getEdition } from "@/lib/edition";
 import { formatToday } from "@/lib/format";

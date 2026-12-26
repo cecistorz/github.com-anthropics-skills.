@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { bestVoice, sentences } from "../lib/speech";
 
 test.describe("locale negotiation", () => {
   test("root redirects by Accept-Language", async ({ browser }) => {
@@ -38,7 +39,7 @@ test.describe("front page", () => {
     await expect(page.getByRole("heading", { name: "Por editoria" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Arquivo Histórico" })).toBeVisible();
     // The lead story carries its licensed photograph and visible credit.
-    await expect(page.locator(".front-top__lead img")).toHaveAttribute("src", /place-vendome-the-octagon-of-light/);
+    await expect(page.locator(".front-top__lead .story--lead img")).toHaveAttribute("src", /place-vendome-the-octagon-of-light/);
     await expect(page.locator(".front-top__lead .photo__credit")).toContainText("Rijksmuseum");
     // Phones carry the sections in the "Editorias" menu instead of the masthead row.
     if ((page.viewportSize()?.width ?? 0) > 640) await expect(page.locator(".masthead__nav").getByRole("link", { name: "Cripto", exact: true })).toHaveAttribute("href", "/pt/section/crypto-assets");
@@ -60,7 +61,7 @@ test.describe("portal navigation", () => {
     await page.goto("/pt");
     await page.locator("summary.menu__toggle").click();
     const menu = page.getByRole("navigation", { name: "Todas as editorias" });
-    await expect(menu.getByRole("link")).toHaveCount(24 + 8);
+    await expect(menu.getByRole("link")).toHaveCount(24 + 9);
     await expect(menu.getByRole("link", { name: "Energia & Mineração" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("details.menu")).not.toHaveAttribute("open", "");
@@ -281,7 +282,7 @@ test.describe("morning edition newsletter", () => {
 });
 
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/privacy", "/en/terms", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", "/en/newsletter/confirm?token=abcdefghijklmnop1234", "/studio"]) {
+  for (const path of ["/pt", "/pt/edition", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/privacy", "/en/terms", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", "/en/newsletter/confirm?token=abcdefghijklmnop1234", "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -292,4 +293,68 @@ test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
       });
     }
   }
+});
+
+test.describe("the edition to leaf through", () => {
+  test("turns by button, arrow key and index, and says which page is open", async ({ page, isMobile }) => {
+    await page.goto("/pt/edition");
+    const where = page.locator(".paper__where");
+    await expect(where).toHaveText(isMobile ? "Página 1 de 12" : "Páginas 1–2 de 12");
+    await expect(page.getByRole("button", { name: "Página anterior" })).toBeDisabled();
+    await page.getByRole("button", { name: "Próxima página" }).click();
+    await expect(where).toHaveText(isMobile ? "Página 2 de 12" : "Páginas 3–4 de 12");
+    await page.keyboard.press("ArrowLeft");
+    await expect(where).toHaveText(isMobile ? "Página 1 de 12" : "Páginas 1–2 de 12");
+    if (isMobile) await page.keyboard.press("ArrowRight");
+    await page.locator(".sheet__index a").last().click();
+    await expect(where).toHaveText(isMobile ? "Página 10 de 12" : "Páginas 9–10 de 12");
+    await expect(page.locator(".leaf")).toHaveCount(0);
+    await expect(page.locator(".sheet:visible")).toHaveCount(isMobile ? 1 : 2);
+  });
+
+  test("reads in full without JavaScript, every page on show", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/en/edition");
+    await expect(page.locator(".sheet:visible")).toHaveCount(12);
+    await expect(page.locator(".paper__bar")).toBeHidden();
+    await ctx.close();
+  });
+});
+
+test.describe("listening to a story", () => {
+  const voice = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice;
+
+  test("prefers a calm male voice in the story's language", () => {
+    const installed = [voice("Google português do Brasil", "pt-BR"), voice("Luciana", "pt-BR"), voice("Microsoft Antonio Online (Natural)", "pt-BR"), voice("Daniel", "en-GB"), voice("Samantha", "en-US")];
+    expect(bestVoice(installed, "pt")?.name).toContain("Antonio");
+    expect(bestVoice(installed, "en")?.name).toBe("Daniel");
+    expect(bestVoice([voice("Thomas", "fr-FR")], "pt")).toBeUndefined();
+  });
+
+  test("cuts text into sentences without losing a word", () => {
+    const text = "Patenteado em 1801. Um mecanismo “sobrevive”? Sim: até hoje";
+    expect(sentences(text)).toHaveLength(3);
+    expect(sentences(text).join(" ")).toBe(text);
+  });
+
+  test("reads the story in order, marks the passage, and pauses", async ({ page }) => {
+    await page.addInitScript(() => {
+      const spoken: string[] = [];
+      const synth = {
+        getVoices: () => [{ name: "Daniel", lang: "pt-BR" }], addEventListener() {}, removeEventListener() {}, cancel() {}, pause() {}, resume() {},
+        speak(u: SpeechSynthesisUtterance) { spoken.push(u.text); u.onstart?.({} as SpeechSynthesisEvent); if (spoken.length < 4) setTimeout(() => u.onend?.({} as SpeechSynthesisEvent), 30); },
+      };
+      Object.defineProperty(window, "speechSynthesis", { value: synth });
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class { constructor(public text: string) {} } });
+      Object.assign(window, { spoken });
+    });
+    await page.goto("/pt/article/the-tourbillon-two-centuries-on");
+    await page.getByRole("button", { name: "Ouvir" }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.length)).toBe(4);
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toBe("O turbilhão, dois séculos depois");
+    await expect(page.locator("[data-speaking]")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pausar" }).click();
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeVisible();
+  });
 });

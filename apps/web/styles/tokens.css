@@ -22,7 +22,6 @@
   --c-mineral: #575b60;
   /* Heat-blued steel: links, focus, the current position. Never decoration. */
   --c-blued: #1d3c96;
-  --c-blued-deep: #142b6e;
   --c-blued-light: #9db2ff;
   /* Salmon dial */
   --c-salmon: #e4b29b;
@@ -44,7 +43,6 @@
   --font-serif: var(--font-serif-local), "Source Serif 4", Georgia, serif;
   --font-ui: var(--font-ui-local), "Jost", "Futura", system-ui, sans-serif;
   --font-text: var(--font-serif);
-  --font-logo: var(--font-display);
 
   /* Fluid type scale (min @ 360px → max @ 1440px) */
   --step--2: clamp(0.69rem, 0.67rem + 0.08vw, 0.75rem);
@@ -80,7 +78,6 @@
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur-quick: 160ms;
   --dur-calm: 420ms;
-  --dur-slow: 900ms;
   --radius: 0; /* dial apertures: square corners; functional controls may use 2px */
 
   color-scheme: light;
@@ -104,7 +101,6 @@
   --kicker: var(--c-blued);
   --focus: var(--c-blued);
   --selection: rgb(29 60 150 / 0.18);
-  --plate-paper: var(--c-opaline-2);
   --window: var(--c-opaline-0);
   --window-ink: var(--c-print);
 }
@@ -127,7 +123,6 @@
   --kicker: var(--c-blued-light);
   --focus: var(--c-blued-light);
   --selection: rgb(157 178 255 / 0.25);
-  --plate-paper: var(--c-anthracite-2);
   --window: #f2f3f1;
   --window-ink: var(--c-print);
 }
@@ -148,7 +143,6 @@
   --accent-ink: var(--c-blued-light);
   --kicker: var(--c-blued-light);
   --focus: var(--c-blued-light);
-  --plate-paper: var(--c-anthracite-2);
   background: var(--surface);
   color: var(--ink);
 }

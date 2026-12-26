@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@hlj/content";
-import { NewsletterAction } from "@/components/NewsletterAction";
+import { NewsletterAction } from "@/components/newsletter/NewsletterAction";
 import { getDictionary } from "@/lib/dictionary";
 
 /** Personal, token-bearing page: never indexed, never cached. */

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, isLocale, sectionBySlug, sections } from "@hlj/content";
-import { BandHead, Card } from "@/components/Card";
+import { BandHead, Card } from "@/components/story/Card";
 import { getDictionary } from "@/lib/dictionary";
 import { getEdition, inSection } from "@/lib/edition";
 import { alternates, href } from "@/lib/site";

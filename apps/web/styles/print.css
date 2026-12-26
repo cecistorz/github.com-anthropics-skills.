@@ -1,0 +1,7 @@
+/* Printing a story. The paper edition has its own print rules in paper.css. */
+
+@media print {
+  [data-chrome], .article-tools, .reading-progress, .related, .skip-link { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  a { text-decoration: underline; }
+}

@@ -31,7 +31,7 @@ Revisão do High Luxury Journal pela lista de segurança, LGPD e acessibilidade 
 | Dependências | ✅ `pnpm audit --prod`: nenhuma vulnerabilidade |
 | Arquivos expostos / segredos no Git | ✅ `.env` fora do Git; histórico sem chaves |
 | CORS | ✅ API só GET/HEAD/OPTIONS e só às origens listadas |
-| ⚠️ Risco residual | CSP com `'unsafe-inline'` em scripts (páginas estáticas não têm nonce); mitigado por nunca renderizar HTML cru e por SRI nos scripts |
+| ⚠️ Risco residual | CSP com `'unsafe-inline'` em scripts no site público (o Studio já usa nonce por requisição; as páginas estáticas não têm nonce); mitigado por nunca renderizar HTML cru e por SRI nos scripts |
 
 ## LGPD, conteúdo e acessibilidade
 

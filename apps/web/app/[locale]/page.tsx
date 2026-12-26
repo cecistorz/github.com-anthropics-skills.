@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, milestoneCategories, milestones, sectionBySlug, societyCalendar } from "@hlj/content";
-import { BandHead, Card, Meta } from "@/components/Card";
-import { DressWatch } from "@/components/DressWatch";
-import { EditorialImage, isUpright } from "@/components/EditorialImage";
+import { BandHead, Card, Meta } from "@/components/story/Card";
+import { DressWatch } from "@/components/newsletter/DressWatch";
+import { EditorialImage, isUpright } from "@/components/story/EditorialImage";
 import { JsonLd } from "@/components/JsonLd";
-import { NewsletterForm } from "@/components/NewsletterForm";
+import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { getDictionary } from "@/lib/dictionary";
 import { type EditionArticle, getEdition } from "@/lib/edition";
 import { newsletterEnabled } from "@/lib/newsletter";
