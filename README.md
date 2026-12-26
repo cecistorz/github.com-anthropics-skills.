@@ -85,7 +85,7 @@ pnpm dev:api
 ### Studio
 
 1. Na API (`apps/api/.env`), defina `STUDIO_SECRET_KEY` (32 bytes aleatórios em base64), `STUDIO_ORIGINS` e `REVALIDATE_SECRET` (32+ caracteres).
-2. No web (`apps/web/.env.local`), defina `HLJ_API_ORIGIN=http://localhost:4000` e o mesmo `REVALIDATE_SECRET`.
+2. No web (`apps/web/.env.local`), defina `HLJ_API_ORIGIN=http://localhost:4000` e o mesmo `REVALIDATE_SECRET`. O endereço da API entra no site durante o `pnpm build`: se ele mudar, compile de novo, com a API no ar.
 3. Crie o primeiro usuário. A senha é lida da entrada padrão, nunca da linha de comando:
 
 ```bash
