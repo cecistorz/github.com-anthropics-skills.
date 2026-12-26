@@ -39,7 +39,7 @@ Um jornal digital original e bilíngue (português e inglês, com troca de idiom
 
 ## Como rodar
 
-Requisitos: Node 22+, pnpm 10. Dentro da pasta `high-luxury-journal/`:
+Requisitos: Node 24.7+, pnpm 10. Dentro da pasta `high-luxury-journal/`:
 
     pnpm install
     pnpm --filter @hlj/content build
