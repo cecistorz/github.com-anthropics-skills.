@@ -31,6 +31,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip framework assets and metadata files served at the root.
-  matcher: ["/((?!_next/|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|api/|studio(?:/|$)).*)"],
+  // Skip framework assets, editorial images and metadata files served at the root.
+  matcher: ["/((?!_next/|images/|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|api/|studio(?:/|$)).*)"],
 };

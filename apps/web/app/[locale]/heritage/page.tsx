@@ -88,8 +88,8 @@ export default async function HeritagePage({ params }: PageProps<"/[locale]/heri
         itemListElement: items.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: `${m.year} — ${m.title}`, url: `${SITE_URL}${href.heritage(locale)}#${m.id}` })),
       }} />
       <header className="heritage-head">
-        <p className="label label--accent">{t.heritage.kicker}</p>
         <h1 className="page-title page-title--display">{t.heritage.title}</h1>
+        <p className="label label--accent">{t.heritage.kicker}</p>
         <p className="heritage-head__span" aria-hidden="true"><span>{first}</span><span className="heritage-head__rule" /><span>{last}</span></p>
         <p className="page-intro">{t.heritage.intro}</p>
       </header>

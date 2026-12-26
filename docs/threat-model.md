@@ -61,6 +61,9 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
 5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
 6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
+9. **Matéria automatizada sem revisão humana (decisão do publisher).** Um erro factual do modelo pode ser publicado e enviado por e-mail antes de qualquer pessoa ler. Mitigação: só URLs realmente acessadas na pesquisa contam como fonte; mínimo de duas fontes independentes; checagem de cópia; proibição de citações diretas; checagem de fatos independente; nada é publicado se uma etapa falhar; aviso de IA e fontes visíveis; correção pública pelo Studio. Risco que permanece: o verificador também é um modelo e pode aprovar um erro.
+10. **Injeção de instruções via páginas pesquisadas.** Uma página lida pelo repórter pode conter texto que tenta mudar o comportamento do modelo. Mitigação: o repórter não tem ferramentas com efeito colateral (só busca e leitura); as saídas passam por esquema estrito (Zod), por URLs de fontes conferidas no código e pelos filtros de HTML, links e citações; o texto nunca é renderizado como HTML. Risco que permanece: uma página maliciosa pode distorcer fatos de uma matéria.
+11. **Envio de e-mail.** A reputação do remetente depende do provedor SMTP e de SPF/DKIM/DMARC no domínio, que precisam ser configurados na contratação. Endereços de assinantes ficam só no PostgreSQL; logs nunca registram e-mails nem tokens.
 
 ## Próximos controles (Inner Circle e evolução do Studio)
 

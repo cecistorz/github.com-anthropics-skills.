@@ -5,7 +5,7 @@ import { DB, type Database } from "../database/database.module.js";
 import { sessions, users, type Role } from "../database/schema.js";
 import { AuditService } from "./audit.service.js";
 import {
-  DUMMY_HASH, decryptSecret, encryptSecret, hashPassword, newTotpSecret, passwordProblems, randomToken, sha256, verifyPassword, verifyTotp,
+  DUMMY_HASH, decryptSecret, encryptSecret, hashPassword, needsRehash, newTotpSecret, passwordProblems, randomToken, sha256, verifyPassword, verifyTotp,
 } from "./crypto.js";
 import { permissionsOf } from "./rbac.js";
 
@@ -61,7 +61,10 @@ export class AuthService {
       }
       await this.db.update(users).set({ totpLastStep: step }).where(eq(users.id, user.id));
     }
+    // Transparent upgrade: legacy scrypt (or older Argon2 parameters) becomes current Argon2id, only if unchanged meanwhile.
+    const rehash = needsRehash(user.passwordHash) ? await hashPassword(input.password) : null;
     await this.db.update(users).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(users.id, user.id));
+    if (rehash) await this.db.update(users).set({ passwordHash: rehash }).where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)));
     const token = randomToken(32);
     const id = sha256(token);
     await this.db.insert(sessions).values({ id, userId: user.id, userAgent: userAgent?.slice(0, 160) ?? null, expiresAt: new Date(Date.now() + SESSION_ABSOLUTE_MS) });

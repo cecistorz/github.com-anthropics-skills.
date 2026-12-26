@@ -26,6 +26,33 @@ export const Plate = z.object({
 });
 export type Plate = z.infer<typeof Plate>;
 
+/**
+ * A licensed editorial image. Only public-domain or openly licensed works (e.g. Wikimedia Commons,
+ * museum open-access collections) or photographs the house owns; every image carries its credit,
+ * licence and source, shown under the image and on the photo-credits page.
+ */
+export const ArticleImage = z.object({
+  /** Path under the website's public folder, e.g. /images/stories/<slug>.jpg */
+  /** A local file, or a Wikimedia Commons rendition chosen by the automated newsroom's picture desk. */
+  src: z.string().regex(/^(\/images\/[a-z0-9/._-]+\.(jpg|jpeg|png|webp|avif)|https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/\S+)$/),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** Dominant colour of the picture, painted behind the frame while it loads. */
+  tone: z.string().regex(/^#[0-9a-f]{6}$/).optional(),
+  alt: LocalizedText,
+  caption: LocalizedText,
+  /** Photographer, artist or institution, exactly as the source attributes it. */
+  credit: z.string().trim().min(1),
+  /** E.g. "CC BY-SA 4.0", "CC0", "Domínio público / Public domain". */
+  license: LocalizedText,
+  licenseUrl: z.url().optional(),
+  /** Page where the work and its licence can be verified. */
+  sourceUrl: z.url(),
+  /** Focal point for crops, in percent of width and height. */
+  focal: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+});
+export type ArticleImage = z.infer<typeof ArticleImage>;
+
 export const Section = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: LocalizedText,
@@ -64,6 +91,8 @@ export const ArticleSource = z.object({
   body: LocalizedText,
   revisions: z.array(Revision).min(1),
   tags: z.array(z.string()).default([]),
+  /** Lead image. Optional: a story without a pertinent licensed image is presented typographically. */
+  image: ArticleImage.optional(),
 });
 export type ArticleSource = z.input<typeof ArticleSource>;
 
@@ -94,14 +123,36 @@ export const Milestone = z.object({
 });
 export type Milestone = z.infer<typeof Milestone>;
 
+export const CalendarKind = z.enum(["art", "auctions", "fashion", "watches", "cars", "yachting", "racing", "polo", "sport", "film", "music", "society", "gastronomy", "design", "power"]);
+export type CalendarKind = z.infer<typeof CalendarKind>;
+
 export const CalendarEntry = z.object({
   id: z.string(),
-  /** 1–12: the month in which the event is customarily held. */
+  /** 1–12: the month in which the event is customarily held (or opens). */
   month: z.number().int().min(1).max(12),
   city: LocalizedText,
+  /** Country, for the reader's orientation. */
+  country: LocalizedText,
   name: LocalizedText,
+  kind: CalendarKind,
   domain: LocalizedText,
+  /** One factual line on what the event is. */
+  about: LocalizedText,
   note: LocalizedText,
+  /** A story of ours about the event or its world, when there is one. */
+  story: z.string().optional(),
+  /**
+   * The next edition's dates, published only once announced by the organiser (or reported from the
+   * organiser's announcement), always with the source. Day precision (YYYY-MM-DD) or month (YYYY-MM).
+   */
+  next: z.object({
+    start: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+    end: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
+    source: z.string().url(),
+    sourceName: z.string(),
+    /** When the newsroom last checked the source (YYYY-MM-DD). */
+    checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }).optional(),
 });
 export type CalendarEntry = z.infer<typeof CalendarEntry>;
 

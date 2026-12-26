@@ -1,5 +1,7 @@
 # Design system — High Luxury Journal
 
+> **Atualização de 6 de dezembro de 2026 — linguagem de jornal internacional.** Duas famílias: **Newsreader** (variável, com eixo de tamanho óptico) no masthead, manchetes (48–64 px na principal), títulos (24–32 px) e corpo (20 px, ~70 caracteres por linha); **Inter** pequena (11–13 px) em navegação, metadados e rótulos. Papel marfim `#f6f2e9`, preto de impressão `#161514`, cinza mineral `#5f5b54`, bordô `#6a2232` nos rótulos de editoria, dourado envelhecido `#9b7d4e` só em filetes e no monograma, azul-marinho `#13213a` no rodapé e faixas institucionais. Cantos retos (0–2 px), nenhuma sombra, filetes finos e duplos organizando a página, grid de 12 colunas, transições de 150–250 ms. Masthead com o nome em grande presença, data, "Edição internacional", busca, idioma e navegação centrada que quebra linha em vez de cortar. Fotografias e obras licenciadas (`packages/content/src/images.ts`) com legenda, crédito, licença e ponto focal; quando não há imagem pertinente, a matéria é só tipográfica. Estilos em `apps/web/styles/portal.css`.
+
 Uma linguagem visual própria: herança editorial impressa, quiet luxury e modernismo europeu.
 Nenhum elemento copia publicações existentes.
 

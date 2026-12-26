@@ -27,15 +27,21 @@ test.describe("locale negotiation", () => {
 });
 
 test.describe("front page", () => {
-  test("renders masthead, cover and editorial bands without console errors", async ({ page }) => {
+  test("renders the header, main story, highlights and section bands without console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/pt");
     await expect(page.getByRole("link", { name: /High Luxury Journal/ }).first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Place Vendôme, o octógono da luz" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Destaques do editor" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Do arquivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Reportagem especial" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Por editoria" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Arquivo Histórico" })).toBeVisible();
+    // The lead story carries its licensed photograph and visible credit.
+    await expect(page.locator(".front-top__lead img")).toHaveAttribute("src", /place-vendome-the-octagon-of-light/);
+    await expect(page.locator(".front-top__lead .photo__credit")).toContainText("Rijksmuseum");
+    // Phones carry the sections in the "Editorias" menu instead of the masthead row.
+    if ((page.viewportSize()?.width ?? 0) > 640) await expect(page.locator(".masthead__nav").getByRole("link", { name: "Cripto", exact: true })).toHaveAttribute("href", "/pt/section/crypto-assets");
     expect(errors).toEqual([]);
   });
   test("theme toggle persists across navigation", async ({ page }) => {
@@ -46,6 +52,49 @@ test.describe("front page", () => {
     expect(after).not.toBe(before);
     await page.goto("/pt/calendar");
     await expect(page.locator("html")).toHaveAttribute("data-theme", after!);
+  });
+});
+
+test.describe("portal navigation", () => {
+  test("the menu lists every section, and the header search goes to the search page", async ({ page }) => {
+    await page.goto("/pt");
+    await page.locator("summary.menu__toggle").click();
+    const menu = page.getByRole("navigation", { name: "Todas as editorias" });
+    await expect(menu.getByRole("link")).toHaveCount(24 + 8);
+    await expect(menu.getByRole("link", { name: "Energia & Mineração" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("details.menu")).not.toHaveAttribute("open", "");
+  });
+  test("latest news is a dated archive that filters by section and format", async ({ page }) => {
+    await page.goto("/en/latest");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Latest news");
+    expect(await page.locator(".entry").count()).toBeGreaterThanOrEqual(15);
+    await page.goto("/en/latest?editoria=haute-horlogerie");
+    await expect(page.locator(".entry")).toHaveCount(2);
+    for (const section of await page.locator(".entry .tag").allTextContents()) expect(section).toBe("Horology");
+    await page.goto("/en/latest?formato=analysis");
+    await expect(page.locator(".entry__title")).toHaveText(["In defence of waiting", "The case for quiet"]);
+  });
+  test("the society calendar lists the season and filters by category", async ({ page }) => {
+    await page.goto("/en/calendar");
+    expect(await page.locator(".cal-entry").count()).toBeGreaterThanOrEqual(80);
+    await expect(page.locator(".calendar__month")).toHaveCount(12);
+    // Announced dates always carry their source.
+    const dated = page.locator(".cal-entry__date");
+    expect(await dated.count()).toBeGreaterThanOrEqual(40);
+    for (const href of await page.locator(".cal-entry__source a").evaluateAll((els) => els.map((e) => e.getAttribute("href")))) expect(href).toMatch(/^https:\/\//);
+    await page.getByRole("navigation", { name: "Filter by category" }).getByRole("link", { name: "Yachting", exact: true }).click();
+    await expect(page).toHaveURL(/tipo=yachting/);
+    const kinds = await page.locator(".cal-entry__kind").allTextContents();
+    expect(kinds.length).toBeGreaterThan(3);
+    for (const k of kinds) expect(k).toBe("Yachting");
+    await expect(page.getByRole("navigation", { name: "Filter by category" }).getByRole("link", { name: "Yachting", exact: true })).toHaveAttribute("aria-current", "page");
+  });
+  test("photo credits list every image with author, licence and source", async ({ page }) => {
+    await page.goto("/pt/credits");
+    await expect(page.locator(".credits__item")).toHaveCount(46);
+    await expect(page.getByText("Ken Fielding")).toBeVisible();
+    await expect(page.locator(".credits__source").first()).toHaveAttribute("href", /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   });
 });
 
@@ -84,7 +133,7 @@ test.describe("article", () => {
   });
   test("opinion is labelled and uses the opinion schema type", async ({ page }) => {
     await page.goto("/pt/article/the-case-for-quiet");
-    await expect(page.locator(".article-head__opinion")).toHaveText("Opinião");
+    await expect(page.locator(".article-header__tags")).toContainText("Opinião");
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
     expect(ld["@type"]).toBe("OpinionNewsArticle");
   });
@@ -140,13 +189,15 @@ test.describe("search", () => {
 });
 
 test.describe("social cards", () => {
-  test("articles and the house card are generated PNGs referenced in metadata", async ({ page, request }) => {
+  test("articles get a photo card (JPEG, light enough for WhatsApp) and the house card a PNG", async ({ page, request }) => {
     await page.goto("/en/article/faberge-and-the-imperial-eggs");
     const og = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(og).toMatch(/\/en\/article\/faberge-and-the-imperial-eggs\/opengraph-image/);
     const img = await request.get(new URL(og!).pathname + new URL(og!).search);
     expect(img.status()).toBe(200);
-    expect(img.headers()["content-type"]).toBe("image/png");
+    expect(img.headers()["content-type"]).toBe("image/jpeg");
+    expect((await img.body()).length).toBeLessThan(300_000);
+    expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toContain("Fabergé");
     expect((await request.get("/pt/opengraph-image")).headers()["content-type"]).toBe("image/png");
   });
 });
@@ -185,8 +236,25 @@ test.describe("routing & feeds", () => {
   });
 });
 
+test.describe("morning edition newsletter", () => {
+  test("the page explains the edition and, without the newsroom API, says sign-ups are closed", async ({ page }) => {
+    await page.goto("/pt/newsletter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Uma matéria original, todas as manhãs");
+    await expect(page.getByText("As inscrições ainda não estão abertas nesta instalação.").first()).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: "Newsletter" })).toHaveAttribute("href", "/pt/newsletter");
+  });
+
+  test("confirmation links need an explicit click and reject malformed tokens", async ({ page }) => {
+    await page.goto("/en/newsletter/confirm?token=abcdefghijklmnop1234");
+    await expect(page.getByRole("button", { name: "Confirm subscription" })).toBeVisible();
+    await page.goto("/en/newsletter/unsubscribe?token=<script>");
+    await expect(page.getByText("Incomplete link.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unsubscribe" })).toHaveCount(0);
+  });
+});
+
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/search", "/en/search?q=concorde", "/studio"]) {
+  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", "/en/newsletter/confirm?token=abcdefghijklmnop1234", "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });

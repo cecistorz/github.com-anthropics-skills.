@@ -29,6 +29,45 @@ const Env = z.object({
   /** Signed on-demand revalidation of the public site after publication. */
   WEB_REVALIDATE_URL: z.string().url().optional(),
   REVALIDATE_SECRET: z.string().min(32).optional(),
+
+  /* ---------- Automated newsroom (worker) ---------- */
+  /** Master switch for the daily automated story. The worker refuses to start without it. */
+  NEWSROOM_ENABLED: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+  /** Claude API key. Read by the worker only; never sent to the browser. */
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  NEWSROOM_MODEL: z.string().min(1).default("claude-opus-5-5"),
+  /** IANA time zone of the edition (publication time and the edition's calendar date). */
+  NEWSROOM_TIMEZONE: z.string().default("America/Sao_Paulo").refine((tz) => {
+    try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; } catch { return false; }
+  }, "must be an IANA time zone"),
+  /** Local publication and newsletter time, HH:MM. */
+  NEWSROOM_PUBLISH_TIME: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "must be HH:MM").default("07:00"),
+  /** How long before publication research starts (research, writing and fact-checking take minutes). */
+  NEWSROOM_LEAD_MINUTES: z.coerce.number().int().min(15).max(600).default(90),
+  /** Only events from the last N days qualify as news. */
+  NEWSROOM_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(14).default(3),
+  /** Look for a freely licensed picture on Wikimedia Commons for each automated story. */
+  NEWSROOM_IMAGES: z.enum(["true", "false"]).default("true").transform((v) => v === "true"),
+  /** Wikimedia asks automated clients to identify themselves with a way to reach the operator. */
+  COMMONS_USER_AGENT: z.string().min(10).max(300).optional(),
+  /** Where failures are reported (an editor's address). Optional. */
+  NEWSROOM_ALERT_EMAIL: z.string().email().optional(),
+
+  /* ---------- Newsletter ---------- */
+  /** Public origin of the website, used in e-mail links (e.g. https://highluxuryjournal.com). */
+  PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
+  /** SMTP connection URL (smtps://user:pass@host:465). Any provider: Amazon SES, Postmark, Resend, etc. */
+  SMTP_URL: z.string().url().refine((u) => /^smtps?:\/\//.test(u), "must be an smtp:// or smtps:// URL").optional(),
+  /** Sender, e.g. "High Luxury Journal <edicao@highluxuryjournal.com>". */
+  MAIL_FROM: z.string().min(3).optional(),
+  /** 32 random bytes, base64. Signs unsubscribe links. */
+  NEWSLETTER_SECRET: z
+    .string()
+    .optional()
+    .refine((k) => k === undefined || Buffer.from(k, "base64").length === 32, "must be 32 bytes, base64-encoded"),
+  /** Messages per second sent to the SMTP provider. */
+  MAIL_RATE_PER_SECOND: z.coerce.number().int().min(1).max(500).default(10),
+  NEWSLETTER_SUBSCRIBE_RATE_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(5),
 });
 export type Env = z.infer<typeof Env>;
 

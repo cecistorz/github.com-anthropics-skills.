@@ -74,6 +74,31 @@ pnpm --filter @hlj/api studio:create-user --email chefe@example.org --name "Edit
 
 Sem `HLJ_API_ORIGIN`, o site serve a edição de lançamento do pacote de conteúdo e o Studio informa que está indisponível; nada é simulado.
 
+### Redação automatizada e edição da manhã (07h00)
+
+Uma matéria original por dia, pesquisada na web, escrita e checada pelo Claude, publicada às 07h00 (Brasília) e enviada por e-mail aos assinantes confirmados. Detalhes e regras em [ADR 0006](docs/adr/0006-automated-newsroom.md).
+
+1. Em `apps/api/.env`, preencha `ANTHROPIC_API_KEY`, `NEWSROOM_ENABLED=true`, `PUBLIC_SITE_URL` (o domínio do site), `SMTP_URL`, `MAIL_FROM`, `NEWSLETTER_SECRET` (32 bytes em base64) e, de preferência, `NEWSROOM_ALERT_EMAIL`.
+2. Teste a configuração sem publicar nem enviar nada (pesquisa e escreve a matéria de hoje e mostra o resultado):
+
+```bash
+pnpm --filter @hlj/api build && pnpm --filter @hlj/api newsroom:dry-run
+```
+
+3. Em produção, rode o worker como um processo à parte, sempre ligado (ao lado da API):
+
+```bash
+pnpm --filter @hlj/api worker
+```
+
+A pesquisa começa 90 minutos antes das 07h00 (`NEWSROOM_LEAD_MINUTES`). Se nenhuma matéria passar na checagem, nada é publicado nem enviado, e o editor de `NEWSROOM_ALERT_EMAIL` é avisado. Como alternativa a um processo sempre ligado, um cron a cada 5 minutos com `pnpm --filter @hlj/api newsroom:once` faz o mesmo.
+
+Para testar a inscrição localmente sem SMTP, `node --env-file=.env scripts/dev-api.mjs` (em `apps/api`) sobe a API imprimindo os e-mails no terminal.
+
+### Imagens
+
+As imagens das matérias ficam em `apps/web/public/images/stories` (maior lado até 3200 px; o site entrega AVIF/WebP no tamanho certo para cada tela). Cada uma é registrada em `packages/content/src/images.ts` com legenda, autoria, licença, link da origem e ponto focal, e aparece em `/pt/credits`. Use apenas obras em domínio público, com licença aberta (CC0, CC BY, CC BY-SA, mantendo a atribuição) ou fotografias próprias.
+
 ## Qualidade
 
 ```bash
@@ -88,7 +113,7 @@ TEST_DATABASE_URL=postgres://hlj:change-me@localhost:5432/hlj_test pnpm test
 pnpm build && pnpm test:e2e
 ```
 
-`TEST_DATABASE_URL` precisa apontar para um banco descartável: o schema é recriado a cada execução.
+`TEST_DATABASE_URL` precisa apontar para um banco descartável: o schema é recriado a cada execução. Sem Docker, `pnpm --filter @hlj/api test:db` sobe um PostgreSQL local temporário e imprime a URL.
 
 ## Documentação
 

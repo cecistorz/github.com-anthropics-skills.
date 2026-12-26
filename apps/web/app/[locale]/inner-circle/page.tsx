@@ -19,8 +19,8 @@ export default async function InnerCirclePage({ params }: PageProps<"/[locale]/i
     <div className="inner-circle-page" data-atmosphere="obsidian">
       <div className="page-shell">
         <header className="page-head page-head--center">
-          <p className="label label--accent">{c.kicker}</p>
           <h1 className="page-title page-title--display">{c.title}</h1>
+          <p className="label label--accent">{c.kicker}</p>
           <p className="page-intro">{c.intro}</p>
           <p className="status-note" role="note">{c.status}</p>
         </header>

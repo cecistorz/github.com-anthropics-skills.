@@ -28,44 +28,108 @@ export const articles: ArticleSource[] = [
     tags: ["paris", "jewellery", "architecture"],
     revisions: published,
     body: {
-      pt: `Poucos lugares no mundo concentram tanto valor por metro quadrado quanto a Place Vendôme. Mas a praça não nasceu para vender joias. Nasceu para glorificar um rei.
+      pt: `Poucos lugares no mundo concentram tanto valor por metro quadrado quanto a Place Vendôme. Numa manhã comum, o visitante atravessa um octógono de pedra clara, quase vazio, onde nada parece estar à venda: não há letreiros luminosos, não há vitrines que gritem, não há multidão. Atrás das janelas altas, porém, guardam-se algumas das pedras mais caras do planeta. A praça não nasceu para isso. Nasceu para glorificar um rei, sobreviveu a duas revoluções e a uma guerra civil, e só no fim do século XIX descobriu a vocação que a tornaria o endereço mais disputado da alta joalheria.
 
 ## Uma praça para Luís XIV
 
-Concebida pelo arquiteto Jules Hardouin-Mansart no fim do século XVII, a então Place Louis-le-Grand recebeu fachadas uniformes, de ritmo clássico, desenhadas antes mesmo de existirem os edifícios por trás delas. Seus cantos chanfrados lhe dão a forma octogonal que a torna reconhecível de qualquer ângulo. No centro, uma estátua equestre do rei — derrubada durante a Revolução.
+No fim do século XVII, Paris ainda não tinha uma grande praça dedicada ao monarca que transformara a França na potência dominante da Europa. O ministro Louvois escolheu um terreno a oeste do Louvre, onde ficava o palácio do duque de Vendôme, filho bastardo de Henrique IV. O nome do duque sobreviveria a tudo o que viria depois.
 
-## A coluna e as revoluções
+O projeto coube a Jules Hardouin-Mansart, o arquiteto de Versalhes. A primeira versão, iniciada na década de 1680, foi abandonada por falta de recursos. A segunda, de 1699, é a que conhecemos: um espaço fechado, de cantos chanfrados, que dão à praça a forma octogonal reconhecível de qualquer ângulo. No centro, uma estátua equestre de Luís XIV, obra de François Girardon, foi inaugurada naquele mesmo ano. A praça chamava-se então Place Louis-le-Grand.
 
-Napoleão ergueu ali, entre 1806 e 1810, uma coluna revestida de bronze inspirada na Coluna de Trajano, em memória da campanha de Austerlitz. Derrubada durante a Comuna de Paris, em 1871, foi reconstruída poucos anos depois. A praça, portanto, é também um registro das convulsões da França.
+## Fachadas antes das casas
+
+O método de construção é a chave para entender a beleza da praça. A Coroa ergueu primeiro as fachadas, desenhadas por Mansart com uma disciplina rigorosa: arcadas no térreo, pilastras colossais unindo os dois andares nobres, telhados de ardósia com mansardas. Só depois os lotes foram vendidos, e cada comprador construiu a sua residência por trás de uma frente que não podia alterar.
+
+O resultado é uma unidade raríssima. Atrás das fachadas idênticas, cada casa tem plantas, pátios e interiores próprios; na praça, porém, tudo fala com uma só voz. Os primeiros proprietários foram sobretudo financistas e arrendatários de impostos, a nova riqueza do reinado. O escocês John Law, cujo sistema de papel-moeda incendiou Paris por volta de 1720 antes de ruir, chegou a adquirir imóveis no local. Desde a origem, portanto, a praça foi um endereço de dinheiro.
+
+## Um metro na parede
+
+No número 13, o antigo palacete de Bourvallais abriga há mais de dois séculos o Ministério da Justiça, a Chancellerie. Na sua fachada, à altura do olhar, há um detalhe que escapa à maioria dos turistas: uma régua de mármore com a marca de um metro. Durante a Revolução, quando o sistema métrico foi criado, padrões como esse foram instalados em pontos de Paris para que os cidadãos se familiarizassem com a nova medida. O da Place Vendôme é um dos dois que ainda restam na cidade.
+
+A Revolução também levou a estátua do rei. Em 1792, a obra de Girardon foi derrubada e fundida, e a praça mudou de nome mais de uma vez. O octógono, porém, permaneceu intacto. Uma arquitetura feita para durar sobrevivia aos homens que a encomendaram.
+
+## A coluna de Napoleão
+
+Entre 1806 e 1810, Napoleão ergueu no centro da praça uma coluna de cerca de 44 metros, inspirada na Coluna de Trajano, em Roma. O revestimento de bronze, segundo a tradição, foi fundido com o metal de canhões tomados aos exércitos russo e austríaco depois de Austerlitz. Um friso em espiral narra a campanha de 1805, e no topo foi colocada uma estátua do imperador.
+
+A história do monumento é um resumo das convulsões políticas da França. Com a Restauração, a estátua de Napoleão foi retirada. A Monarquia de Julho recolocou o imperador no alto, agora de sobrecasaca. O Segundo Império trocou-o por uma figura à romana. Em maio de 1871, durante a Comuna de Paris, a coluna foi derrubada como símbolo do despotismo militar. O pintor Gustave Courbet, ligado à Comuna, foi depois responsabilizado e condenado a arcar com os custos da reconstrução, e terminou os seus dias exilado na Suíça. A coluna foi reerguida na década de 1870 e é a que se vê hoje.
 
 > A Place Vendôme é uma lição de proporção: nada nela grita, e tudo nela é lembrado.
 
+## A rua que trouxe o luxo
+
+A transformação da praça em vitrine do luxo começou ao seu lado. Na década de 1850, o barão Haussmann redesenhava Paris, e a rue de la Paix, que liga a Place Vendôme à futura Ópera Garnier, tornava-se a via mais elegante da cidade. Em 1858, o inglês Charles Frederick Worth abriu ali, no número 7, a casa que daria origem à alta-costura moderna. Ourives, perfumistas e chapeleiros seguiram-no. A rue de la Paix tornou-se o caminho natural entre a vida social da Ópera e a riqueza discreta da praça.
+
+Faltava apenas que alguém desse o passo final e se instalasse no próprio octógono.
+
 ## A chegada dos joalheiros
 
-Em 1893, Frédéric Boucheron instalou-se no número 26 — o primeiro dos joalheiros contemporâneos a escolher a praça. Cinco anos depois, César Ritz inaugurou seu hotel no número 15, trazendo uma clientela internacional que permanecia semanas em Paris. Em 1906, Van Cleef & Arpels abriu no número 22. No número 12, onde Frédéric Chopin morreu em 1849, a Chaumet está instalada desde 1907.
+Em 1893, Frédéric Boucheron abriu a sua loja no número 26, no canto mais ensolarado da praça. Conta-se que escolheu o endereço pela luz, que fazia as pedras brilharem nas vitrines; seja como for, foi o primeiro dos grandes joalheiros contemporâneos a chegar. Cinco anos depois, em 1898, o suíço César Ritz inaugurou o seu hotel no número 15, num antigo palacete da praça. O Ritz trouxe uma clientela internacional que permanecia semanas em Paris, com tempo e dinheiro para escolher uma joia.
+
+Os vizinhos vieram depressa. Em 1906, Van Cleef & Arpels abriu no número 22, fruto do casamento de Alfred Van Cleef com Estelle Arpels e da sociedade com os irmãos dela. Em 1907, a Chaumet instalou-se no número 12, o mesmo edifício onde Frédéric Chopin morrera em 1849. No período entre as guerras, a costureira Elsa Schiaparelli levou o seu salão para o número 21, e Coco Chanel, que tinha a sua casa na vizinha rue Cambon, fez do Ritz a sua residência por mais de três décadas.
+
+## O hotel e a praça
+
+O Ritz e os joalheiros cresceram juntos, e a relação é menos romântica do que parece: é uma questão de geografia. O hóspede que atravessa a praça a pé, sem pressa, entra num salão privado onde uma peça é tirada do cofre só para ele. A alta joalheria não depende de tráfego, depende de proximidade. A praça oferece as duas coisas que esse comércio exige: uma clientela que permanece na cidade e um cenário que garante, por si só, que aquele é o lugar certo.
+
+O hotel fechou em 2012 para uma reforma completa e só reabriu em 2016. Durante esses anos, a praça manteve a sua rotina, prova de que o endereço já não dependia de nenhum ocupante isolado.
 
 ## Por que o endereço ainda importa
 
-Em uma era de comércio digital, a praça continua a ser um argumento. Ela oferece aquilo que não se transmite por tela: a escala humana das fachadas, o silêncio de um salão privado, a luz natural sobre uma pedra. Para as casas de alta joalheria, estar ali é declarar continuidade — e continuidade, neste ofício, é a forma mais elevada de confiança.`,
-      en: `Few places in the world concentrate as much value per square metre as Place Vendôme. Yet the square was not built to sell jewels. It was built to glorify a king.
+Hoje, quase todas as grandes casas de joalheria e várias de alta relojoaria mantêm salões na praça ou nas ruas imediatamente vizinhas. Em uma era de comércio digital, a escolha pode parecer anacrônica. Não é. Uma esmeralda de muitos quilates não se compra por uma fotografia. Compra-se depois de vê-la à luz do dia, de senti-la na mão, de ouvir a história da pedra e da oficina que a lapidou.
+
+A praça oferece aquilo que não se transmite por tela: a escala humana das fachadas, o silêncio de um salão no primeiro andar, a luz natural sobre uma pedra. Para as casas de alta joalheria, estar ali é declarar continuidade, e continuidade, neste ofício, é a forma mais elevada de confiança. Três séculos depois de Mansart desenhar as suas fachadas sem saber quem moraria atrás delas, o octógono continua a fazer o que sempre fez melhor: dar dignidade ao dinheiro.`,
+      en: `Few places in the world concentrate as much value per square metre as Place Vendôme. On an ordinary morning the visitor crosses an octagon of pale stone, almost empty, where nothing seems to be for sale: no illuminated signs, no shouting windows, no crowd. Behind the tall windows, however, are kept some of the most expensive stones on earth. The square was not built for this. It was built to glorify a king, survived two revolutions and a civil war, and only at the end of the nineteenth century discovered the calling that would make it the most coveted address in high jewellery.
 
 ## A square for Louis XIV
 
-Conceived by the architect Jules Hardouin-Mansart at the end of the seventeenth century, what was then Place Louis-le-Grand was given uniform, classically measured façades — designed before the buildings behind them even existed. Its cut corners give it the octagonal form that makes it recognisable from any angle. At its centre stood an equestrian statue of the king, toppled during the Revolution.
+At the end of the seventeenth century Paris still had no great square dedicated to the monarch who had made France the dominant power in Europe. The minister Louvois chose a site west of the Louvre, occupied by the mansion of the Duke of Vendôme, an illegitimate son of Henri IV. The duke's name would outlive everything that came after.
 
-## The column and the revolutions
+The design fell to Jules Hardouin-Mansart, the architect of Versailles. A first version, begun in the 1680s, was abandoned for lack of funds. The second, of 1699, is the one we know: an enclosed space with cut corners that give the square the octagonal form recognisable from any angle. At its centre an equestrian statue of Louis XIV by François Girardon was unveiled that same year. The square was then called Place Louis-le-Grand.
 
-Between 1806 and 1810 Napoleon raised a bronze-clad column there, modelled on Trajan's Column, to commemorate the Austerlitz campaign. Pulled down during the Paris Commune in 1871, it was rebuilt a few years later. The square is therefore also a record of France's upheavals.
+## Façades before houses
+
+The way it was built is the key to its beauty. The Crown raised the façades first, designed by Mansart with strict discipline: arcades on the ground floor, giant pilasters binding the two principal storeys, slate roofs with dormers. Only then were the plots sold, and each buyer built a residence behind a front he was not allowed to alter.
+
+The result is a rare unity. Behind identical façades each house has its own plan, courtyards and interiors; on the square, however, everything speaks with one voice. The first owners were mostly financiers and tax farmers, the new wealth of the reign. The Scot John Law, whose paper-money system set Paris alight around 1720 before collapsing, acquired property there. From the start, then, the square was an address of money.
+
+## A metre on the wall
+
+At number 13 the former Hôtel de Bourvallais has housed the Ministry of Justice, the Chancellerie, for more than two centuries. On its façade, at eye level, is a detail most tourists miss: a marble rule marking one metre. During the Revolution, when the metric system was created, standards like this were set up around Paris so that citizens could grow used to the new measure. The one on Place Vendôme is one of only two still left in the city.
+
+The Revolution also took the king's statue. In 1792 Girardon's work was pulled down and melted, and the square changed its name more than once. The octagon, however, remained intact. An architecture made to last was outliving the men who had commissioned it.
+
+## Napoleon's column
+
+Between 1806 and 1810 Napoleon raised at the centre of the square a column some 44 metres high, modelled on Trajan's Column in Rome. Its bronze cladding was cast, by tradition, from cannon taken from the Russian and Austrian armies after Austerlitz. A spiral frieze tells the story of the 1805 campaign, and a statue of the emperor was set on top.
+
+The monument's history is a summary of France's political upheavals. Under the Restoration Napoleon's statue was removed. The July Monarchy put the emperor back on top, now in a frock coat. The Second Empire replaced him with a figure in Roman dress. In May 1871, during the Paris Commune, the column was pulled down as a symbol of military despotism. The painter Gustave Courbet, associated with the Commune, was later held responsible and ordered to pay for the reconstruction, and ended his days in exile in Switzerland. The column was raised again in the 1870s and is the one that stands today.
 
 > Place Vendôme is a lesson in proportion: nothing in it shouts, and everything in it is remembered.
 
+## The street that brought luxury
+
+The square's transformation into a showcase for luxury began next door. In the 1850s Baron Haussmann was redrawing Paris, and the rue de la Paix, which links Place Vendôme to the future Opéra Garnier, was becoming the most elegant street in the city. In 1858 the Englishman Charles Frederick Worth opened at number 7 the house that would give rise to modern haute couture. Goldsmiths, perfumers and milliners followed him. The rue de la Paix became the natural route between the social life of the Opéra and the discreet wealth of the square.
+
+All that was missing was someone to take the final step and settle in the octagon itself.
+
 ## The arrival of the jewellers
 
-In 1893 Frédéric Boucheron settled at number 26 — the first of the contemporary jewellers to choose the square. Five years later César Ritz opened his hotel at number 15, bringing an international clientele who stayed in Paris for weeks. In 1906 Van Cleef & Arpels opened at number 22. At number 12, where Frédéric Chopin died in 1849, Chaumet has been established since 1907.
+In 1893 Frédéric Boucheron opened his shop at number 26, in the sunniest corner of the square. He is said to have chosen the address for its light, which made the stones sparkle in the windows; whatever the reason, he was the first of the great contemporary jewellers to arrive. Five years later, in 1898, the Swiss César Ritz opened his hotel at number 15, in a former mansion on the square. The Ritz brought an international clientele who stayed in Paris for weeks, with time and money to choose a jewel.
+
+The neighbours came quickly. In 1906 Van Cleef & Arpels opened at number 22, born of Alfred Van Cleef's marriage to Estelle Arpels and his partnership with her brothers. In 1907 Chaumet settled at number 12, the very building where Frédéric Chopin had died in 1849. Between the wars the couturière Elsa Schiaparelli moved her salon to number 21, and Coco Chanel, whose house was in the nearby rue Cambon, made the Ritz her home for more than three decades.
+
+## The hotel and the square
+
+The Ritz and the jewellers grew up together, and the relationship is less romantic than it looks: it is a matter of geography. The guest who crosses the square on foot, unhurried, enters a private salon where a piece is taken out of the safe for him alone. High jewellery does not depend on passing trade; it depends on proximity. The square offers the two things this business requires: a clientele that stays in the city and a setting that guarantees, by itself, that this is the right place.
+
+The hotel closed in 2012 for a complete renovation and reopened only in 2016. Throughout those years the square kept to its routine, proof that the address no longer depended on any single occupant.
 
 ## Why the address still matters
 
-In an age of digital commerce, the square remains an argument. It offers what no screen can transmit: the human scale of the façades, the hush of a private salon, daylight falling on a stone. For the houses of high jewellery, to be there is to declare continuity — and continuity, in this craft, is the highest form of trust.`,
+Today almost all the great jewellery houses, and several of the great watchmakers, keep salons on the square or in the streets immediately around it. In an age of digital commerce the choice may seem anachronistic. It is not. An emerald of many carats is not bought from a photograph. It is bought after seeing it in daylight, feeling it in the hand, hearing the story of the stone and of the workshop that cut it.
+
+The square offers what no screen can transmit: the human scale of the façades, the hush of a first-floor salon, daylight falling on a stone. For the houses of high jewellery, to be there is to declare continuity, and continuity, in this craft, is the highest form of trust. Three centuries after Mansart drew his façades without knowing who would live behind them, the octagon still does what it has always done best: it lends dignity to money.`,
     },
   },
   {
@@ -381,7 +445,7 @@ Vivemos uma era de excesso de imagens e escassez de atenção. Nela, o luxo foi 
 
 > O luxo começa onde termina a pressa.
 
-Por isso, faremos algumas promessas. Não publicaremos sensacionalismo nem títulos enganosos. Separaremos sempre jornalismo, opinião e conteúdo comercial, e identificaremos cada um com clareza. Corrigiremos nossos erros publicamente, com data e explicação. Nenhum texto gerado por inteligência artificial será publicado sem revisão humana.
+Por isso, faremos algumas promessas. Não publicaremos sensacionalismo nem títulos enganosos. Separaremos sempre jornalismo, opinião e conteúdo comercial, e identificaremos cada um com clareza. Corrigiremos nossos erros publicamente, com data e explicação. E diremos sempre como usamos inteligência artificial: a matéria diária da redação automatizada é identificada como tal, lista as suas fontes e só é publicada depois de passar por checagens de fontes e de fatos, como explica a nossa página de padrões editoriais.
 
 Esta é uma publicação para quem lê devagar. Para quem prefere uma boa pergunta a uma resposta apressada, um objeto com história a uma tendência sem raiz, e o silêncio de uma sala bem proporcionada ao ruído de uma vitrine. Sejam bem-vindos.`,
       en: `Every publication is born of a conviction. Ours is simple: true luxury does not need to shout. It reveals itself in the precision of a seam, the patience of a watchmaker, the integrity of a family archive, the hospitality that remembers your name without needing to ask.
@@ -390,7 +454,7 @@ We live in an age of too many images and too little attention. In it, luxury has
 
 > Luxury begins where haste ends.
 
-We therefore make a few promises. We will not publish sensationalism or misleading headlines. We will always separate journalism, opinion and commercial content, and label each clearly. We will correct our mistakes publicly, with a date and an explanation. No text generated by artificial intelligence will be published without human review.
+We therefore make a few promises. We will not publish sensationalism or misleading headlines. We will always separate journalism, opinion and commercial content, and label each clearly. We will correct our mistakes publicly, with a date and an explanation. And we will always say how we use artificial intelligence: the automated newsroom's daily story is labelled as such, lists its sources and is published only after passing source and fact checks, as our editorial standards page explains.
 
 This is a publication for those who read slowly. For those who prefer a good question to a hurried answer, an object with a history to a trend without roots, and the silence of a well-proportioned room to the noise of a shop window. Welcome.`,
     },
@@ -412,44 +476,104 @@ This is a publication for those who read slowly. For those who prefer a good que
     tags: ["family business", "succession"],
     revisions: published,
     body: {
-      pt: `Fala-se muito em “construir legado”. Poucas instituições, porém, podem falar do assunto com a autoridade de empresas que atravessaram séculos sob o comando da mesma família.
+      pt: `Fala-se muito em “construir legado”. A expressão aparece em discursos de fundadores, em relatórios de gestoras de patrimônio e em cartas a herdeiros. Poucas instituições, porém, podem falar do assunto com a autoridade de empresas que atravessaram séculos sob o comando da mesma família. Elas existem, são mais numerosas do que se imagina e quase nunca aparecem nos rankings. Sobreviveram a guerras, pestes, revoluções, mudanças de regime e de moeda. O que têm a ensinar é menos uma fórmula do que um temperamento.
 
 ## Uma hospedaria de treze séculos
 
-No Japão, a hospedaria Hōshi, nas termas de Awazu, é tradicionalmente datada do ano 718 e é conduzida pela mesma família há dezenas de gerações. Sua história sobreviveu a guerras, incêndios e transformações profundas do país — sempre em torno da mesma ideia: receber bem.
+No Japão, nas termas de Awazu, na província de Ishikawa, a hospedaria Hōshi é tradicionalmente datada do ano 718. Segundo a tradição da casa, um monge budista teria recebido em sonho a indicação de uma fonte de águas curativas e pedido a um discípulo que construísse ali um lugar para receber os viajantes. A família desse discípulo conduz a hospedaria desde então, ao longo de dezenas de gerações, e o nome do proprietário passa de pai para filho junto com a casa.
+
+Não muito longe dali, na província de Yamanashi, a hospedaria Nishiyama Onsen Keiunkan, cuja fundação é tradicionalmente datada de 705, foi reconhecida pelo Guinness como o hotel mais antigo do mundo em funcionamento. Nos dois casos, a datação vem da tradição e dos registros da própria família, e os historiadores tratam esses números com a devida prudência. Mas a continuidade dos últimos séculos é documentada, e já seria extraordinária por si só.
+
+O que impressiona nessas casas é a constância do ofício. As termas, os quartos de tatame, o banho, o jantar servido no quarto: a experiência mudou de forma, não de natureza. Durante mil anos, o negócio foi o mesmo. Receber bem.
+
+## Os construtores de templos
+
+A longevidade não é garantia de eternidade, e o caso mais famoso do Japão prova isso. A Kongō Gumi, de Osaka, construía templos budistas desde 578, quando, segundo a tradição, artesãos vindos da península coreana foram chamados para erguer o templo Shitennō-ji. Durante mais de catorze séculos, a família transmitiu as técnicas da carpintaria sagrada e a direção da empresa.
+
+Nas décadas finais do século XX, a Kongō Gumi diversificou-se, endividou-se com investimentos imobiliários e enfrentou a queda da demanda por templos. Em 2006, foi absorvida por um grupo de construção maior. A marca e os carpinteiros continuaram a trabalhar, agora como subsidiária. A família, porém, deixou de controlar a empresa mais antiga do mundo. A lição é dura: catorze séculos de prudência podem ser desfeitos em poucos anos de ambição mal calculada.
 
 ## Vinho como continuidade
 
-Na Toscana, a família Antinori dedica-se ao vinho desde 1385, quando Giovanni di Piero Antinori ingressou na guilda dos vinicultores de Florença. Também na região, os Ricasoli estão ligados ao castelo de Brolio desde o século XII; foi o barão Bettino Ricasoli quem, no século XIX, descreveu a receita que daria forma ao Chianti moderno.
+Na Toscana, a família Antinori dedica-se ao vinho desde 1385, quando Giovanni di Piero Antinori ingressou na guilda dos vinicultores de Florença. No início do século XVI, a família comprou o palácio no centro da cidade que ainda leva o seu nome. Mais de vinte gerações depois, os Antinori continuam a dirigir a empresa, e a sua história acompanha a do próprio vinho italiano, das tavernas da Florença renascentista às garrafas disputadas nos leilões de hoje.
+
+Também na região, os Ricasoli estão ligados ao castelo de Brolio desde o século XII. Foi o barão Bettino Ricasoli, figura central da unificação italiana e duas vezes chefe de governo do novo reino, quem, no século XIX, descreveu a combinação de uvas que daria forma ao Chianti moderno. Poucos produtos de luxo podem dizer que a sua receita foi escrita por um primeiro-ministro.
 
 > Uma empresa de família não planeja o próximo trimestre. Planeja a próxima geração.
 
+## Ofícios que atravessam impérios
+
+Na Lombardia, a Beretta guarda um recibo de 1526 pelo fornecimento de canos de arcabuz ao Arsenal de Veneza. É o documento mais antigo da empresa, que continua controlada pela mesma família, no mesmo vale de Gardone Val Trompia. Em quase cinco séculos, a Beretta atravessou a República de Veneza, o domínio austríaco, a unificação italiana e duas guerras mundiais, sempre fazendo a mesma coisa com tecnologias muito diferentes.
+
+A Zildjian conta uma história ainda mais viajada. Segundo a tradição da família, um alquimista armênio de Constantinopla descobriu, no início do século XVII, uma liga de bronze capaz de produzir címbalos de som excepcional, e recebeu do sultão o nome que significa “filho do fabricante de címbalos”. No século XX, a família levou a empresa para os Estados Unidos, onde continua a dirigi-la. Os címbalos que soaram nas cortes otomanas soam hoje em orquestras e baterias de jazz do mundo inteiro.
+
+Em Murano, a família Barovier trabalha o vidro desde o fim do século XIII, quando a República de Veneza concentrou os fornos na ilha para proteger a cidade dos incêndios e os segredos do ofício da concorrência.
+
+## O segredo japonês
+
+Não é por acaso que o Japão concentra tantas dessas histórias. Levantamentos de agências de crédito locais mostram que o país tem, de longe, o maior número de empresas centenárias do mundo, as chamadas shinise. Parte da explicação é cultural: a empresa é vista como uma casa, a ie, que deve ser entregue à geração seguinte em melhor estado do que foi recebida. O proprietário é um guardião temporário, não um dono absoluto.
+
+Outra parte é prática. Quando não havia um herdeiro capaz, muitas famílias recorriam à adoção de um adulto, frequentemente o genro ou um gerente de confiança, que assumia o sobrenome e a direção da casa. O costume, chamado mukoyōshi, permitiu que empresas sobrevivessem a gerações sem filhos ou com filhos sem vocação. Ele revela uma prioridade clara: a continuidade da casa vale mais do que a pureza da linhagem.
+
 ## Uma associação exclusiva
 
-Em 1981, foi fundada na França a associação Les Hénokiens, que reúne empresas com pelo menos dois séculos de existência, controladas pela família fundadora e dirigidas por um de seus membros. A exigência é rara o bastante para que o grupo seja pequeno — e eloquente.
+Em 1981, foi fundada na França a associação Les Hénokiens, batizada em homenagem a Enoque, o patriarca bíblico que teria vivido 365 anos. Ela reúne empresas com pelo menos dois séculos de existência, controladas pela família fundadora e dirigidas por um de seus membros. A exigência é rara o bastante para que o grupo tenha apenas algumas dezenas de membros, de vinícolas francesas a fabricantes italianos e casas japonesas.
+
+Os encontros da associação são, de certa forma, um seminário sobre o tempo. Ali, uma empresa com duzentos anos é jovem.
 
 ## O que permanece
 
-Essas histórias partilham traços: discrição, reinvestimento paciente, regras claras de sucessão e uma identidade que se adapta sem se dissolver. Nenhuma fórmula garante a longevidade. Mas a lição é consistente — o legado é menos uma herança recebida e mais uma disciplina praticada a cada geração.`,
-      en: `There is much talk of “building a legacy”. Few institutions, however, can speak of it with the authority of companies that have crossed centuries under the stewardship of the same family.
+Essas histórias partilham traços. A discrição, antes de tudo: famílias que duram raramente aparecem. O reinvestimento paciente, que prefere crescer pouco a arriscar muito. Regras claras de sucessão, discutidas cedo, às vezes formalizadas em protocolos familiares. E uma identidade que se adapta sem se dissolver: a hospedaria muda os quartos, mas não abandona o banho; a vinícola muda as técnicas, mas não deixa a terra.
+
+Há também o que elas evitam. Muitos ditados, em muitas línguas, repetem que a riqueza de uma família não passa da terceira geração. As empresas do clube dos séculos são a exceção que confirma a regra, porque trataram a regra como um risco permanente. Nenhuma fórmula garante a longevidade, e a Kongō Gumi está aí para lembrar. Mas a lição é consistente: o legado é menos uma herança recebida e mais uma disciplina praticada a cada geração.`,
+      en: `There is much talk of “building a legacy”. The phrase turns up in founders' speeches, in wealth managers' reports and in letters to heirs. Few institutions, however, can speak of it with the authority of companies that have crossed centuries under the stewardship of the same family. They exist, they are more numerous than one might think and they almost never appear in the rankings. They have survived wars, plagues, revolutions, changes of regime and of currency. What they have to teach is less a formula than a temperament.
 
 ## An inn of thirteen centuries
 
-In Japan, the Hōshi inn at the Awazu hot springs is traditionally dated to the year 718 and has been run by the same family for dozens of generations. Its story has survived wars, fires and the country’s profound transformations — always around the same idea: to receive guests well.
+In Japan, at the Awazu hot springs in Ishikawa prefecture, the Hōshi inn is traditionally dated to the year 718. According to the house's tradition, a Buddhist monk was shown in a dream the location of a healing spring and asked a disciple to build a place there to receive travellers. That disciple's family has run the inn ever since, through dozens of generations, and the owner's name passes from father to son along with the house.
+
+Not far away, in Yamanashi prefecture, the Nishiyama Onsen Keiunkan inn, whose founding is traditionally dated to 705, has been recognised by Guinness as the oldest hotel in the world still operating. In both cases the dating comes from tradition and the family's own records, and historians treat these figures with due caution. But the continuity of the last few centuries is documented, and would be extraordinary on its own.
+
+What is striking about these houses is the constancy of the craft. The hot springs, the tatami rooms, the bath, dinner served in the room: the experience has changed in form, not in nature. For a thousand years the business has been the same. To receive guests well.
+
+## The temple builders
+
+Longevity is no guarantee of eternity, and Japan's most famous case proves it. Kongō Gumi, of Osaka, had built Buddhist temples since 578 when, by tradition, craftsmen from the Korean peninsula were summoned to raise the Shitennō-ji temple. For more than fourteen centuries the family handed down the techniques of sacred carpentry and the leadership of the company.
+
+In the closing decades of the twentieth century Kongō Gumi diversified, borrowed heavily for property investments and faced falling demand for temples. In 2006 it was absorbed by a larger construction group. The brand and the carpenters carried on working, now as a subsidiary. The family, however, no longer controlled the oldest company in the world. The lesson is harsh: fourteen centuries of prudence can be undone in a few years of miscalculated ambition.
 
 ## Wine as continuity
 
-In Tuscany, the Antinori family has been devoted to wine since 1385, when Giovanni di Piero Antinori joined the Florentine guild of winemakers. Also in the region, the Ricasoli have been tied to the castle of Brolio since the twelfth century; it was Baron Bettino Ricasoli who, in the nineteenth century, described the recipe that shaped modern Chianti.
+In Tuscany, the Antinori family has been devoted to wine since 1385, when Giovanni di Piero Antinori joined the Florentine guild of winemakers. In the early sixteenth century the family bought the palazzo in the centre of the city that still bears its name. More than twenty generations later the Antinori still run the company, and their story follows that of Italian wine itself, from the taverns of Renaissance Florence to the bottles fought over at today's auctions.
+
+Also in the region, the Ricasoli have been tied to the castle of Brolio since the twelfth century. It was Baron Bettino Ricasoli, a central figure of Italian unification and twice head of government of the new kingdom, who in the nineteenth century described the blend of grapes that would shape modern Chianti. Few luxury products can say their recipe was written by a prime minister.
 
 > A family company does not plan the next quarter. It plans the next generation.
 
+## Crafts that outlast empires
+
+In Lombardy, Beretta keeps a receipt from 1526 for the supply of arquebus barrels to the Arsenal of Venice. It is the company's oldest document, and the company is still controlled by the same family, in the same valley of Gardone Val Trompia. In almost five centuries Beretta has passed through the Venetian Republic, Austrian rule, Italian unification and two world wars, always doing the same thing with very different technologies.
+
+Zildjian tells a story that travelled even further. According to family tradition, an Armenian alchemist in Constantinople discovered, in the early seventeenth century, a bronze alloy capable of producing cymbals of exceptional sound, and received from the sultan the name that means “son of the cymbal maker”. In the twentieth century the family took the company to the United States, where it still runs it. The cymbals that sounded in the Ottoman courts now sound in orchestras and jazz drum kits all over the world.
+
+In Murano, the Barovier family has worked glass since the end of the thirteenth century, when the Venetian Republic concentrated the furnaces on the island to protect the city from fire and the secrets of the craft from competitors.
+
+## The Japanese secret
+
+It is no accident that Japan concentrates so many of these stories. Surveys by local credit agencies show the country has by far the largest number of centenarian companies in the world, known as shinise. Part of the explanation is cultural: the company is seen as a house, the ie, to be handed to the next generation in better condition than it was received. The owner is a temporary guardian, not an absolute proprietor.
+
+Another part is practical. When there was no capable heir, many families turned to adopting an adult, often a son-in-law or a trusted manager, who took on the family name and the leadership of the house. The custom, called mukoyōshi, allowed companies to survive generations without sons, or with sons who had no calling for the business. It reveals a clear priority: the continuity of the house matters more than the purity of the bloodline.
+
 ## An exclusive association
 
-In 1981 the association Les Hénokiens was founded in France, bringing together companies at least two centuries old, controlled by the founding family and led by one of its members. The requirement is rare enough to keep the group small — and eloquent.
+In 1981 the association Les Hénokiens was founded in France, named after Enoch, the biblical patriarch said to have lived 365 years. It brings together companies at least two centuries old, controlled by the founding family and led by one of its members. The requirement is rare enough to keep the group to a few dozen members, from French wine estates to Italian manufacturers and Japanese houses.
+
+The association's meetings are, in a sense, a seminar on time. There, a company two hundred years old is young.
 
 ## What endures
 
-These stories share traits: discretion, patient reinvestment, clear rules of succession and an identity that adapts without dissolving. No formula guarantees longevity. But the lesson is consistent — legacy is less an inheritance received than a discipline practised in every generation.`,
+These stories share traits. Discretion, above all: families that last rarely show themselves. Patient reinvestment, which prefers growing a little to risking a lot. Clear rules of succession, discussed early, sometimes formalised in family protocols. And an identity that adapts without dissolving: the inn changes its rooms but never abandons the bath; the wine estate changes its techniques but never leaves the land.
+
+There is also what they avoid. Many sayings, in many languages, repeat that a family's wealth does not survive the third generation. The companies of the centuries club are the exception that proves the rule, because they treated the rule as a permanent risk. No formula guarantees longevity, and Kongō Gumi is there to remind us. But the lesson is consistent: legacy is less an inheritance received than a discipline practised in every generation.`,
     },
   },
   {

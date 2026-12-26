@@ -1,15 +1,19 @@
 import { z } from "zod";
 import { articles as launchArticles, frontPage } from "./articles.js";
+import { deskArticles } from "./articles-desk.js";
 import { evergreenArticles } from "./articles-evergreen.js";
-import { societyCalendar, programmes } from "./calendar.js";
+import { sportArticles } from "./articles-sport.js";
+import { worldArticles } from "./articles-world.js";
+import { calendarKinds, societyCalendar, programmes } from "./calendar.js";
 import { parseBody, readingMinutes, type Block } from "./markup.js";
 import { eras, milestoneCategories, milestones as milestoneSources } from "./milestones.js";
+import { storyImages } from "./images.js";
 import { sectionBySlug, sections } from "./sections.js";
 import { ArticleSource, CalendarEntry, LOCALES, Milestone, Section, type Locale } from "./types.js";
 
 export * from "./types.js";
 export { parseBody, readingMinutes, slugify, type Block } from "./markup.js";
-export { sections, sectionBySlug, frontPage, societyCalendar, programmes, milestoneCategories, eras };
+export { sections, sectionBySlug, frontPage, societyCalendar, calendarKinds, programmes, milestoneCategories, eras, storyImages };
 
 export type Article = z.output<typeof ArticleSource> & {
   readingMinutes: Record<Locale, number>;
@@ -17,7 +21,8 @@ export type Article = z.output<typeof ArticleSource> & {
 };
 
 /** Validate every record at load time: a malformed entry fails the build, never the reader. */
-const articleSources = [...launchArticles, ...evergreenArticles];
+/** Launch stories, each with its licensed lead image when one is pertinent (see images.ts). */
+const articleSources = [...launchArticles, ...evergreenArticles, ...worldArticles, ...sportArticles, ...deskArticles].map((a) => (storyImages[a.slug] ? { ...a, image: storyImages[a.slug] } : a));
 
 function load(): { articles: Article[]; milestones: Milestone[] } {
   z.array(Section).parse(sections);
@@ -28,6 +33,9 @@ function load(): { articles: Article[]; milestones: Milestone[] } {
     if (slugs.has(a.slug)) throw new Error(`Duplicate article slug: ${a.slug}`);
     slugs.add(a.slug);
     if (!sectionBySlug.has(a.section)) throw new Error(`Unknown section "${a.section}" in ${a.slug}`);
+  }
+  for (const c of societyCalendar) {
+    if (c.story && !slugs.has(c.story)) throw new Error(`Calendar entry ${c.id} links to unknown story ${c.story}`);
   }
   const articles: Article[] = parsed.map((a) => ({
     ...a,

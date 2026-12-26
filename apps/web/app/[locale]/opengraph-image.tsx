@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   if (!isLocale(locale)) return new Response("Not found", { status: 404 });
   const t = getDictionary(locale);
   return new ImageResponse(
-    <OgCard tone="obsidian" brand={t.brand} kicker={t.established} title={t.tagline} dek={t.footer.about} foot={t.launchEdition} />,
+    <OgCard tone="navy" brand={t.brand} kicker={t.established} title={t.tagline} dek={t.footer.about} foot={t.launchEdition} />,
     { ...OG_SIZE, fonts: await ogFonts() },
   );
 }
