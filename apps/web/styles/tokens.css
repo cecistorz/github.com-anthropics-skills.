@@ -1,31 +1,48 @@
 /* ==========================================================================
    High Luxury Journal — Design tokens
+   The house is set like a fine dress-watch dial: an opaline silver field on a
+   stepped neutral ramp, dial-print black, rhodium rules, and heat-blued steel
+   reserved for what the reader can act on. One salmon dial for the morning
+   e-mail; an anthracite dial for the night edition and the markets band.
    Primitive palette → semantic roles → atmospheres. Components only consume
-   semantic tokens; never primitives. See docs/design-system.md.
+   semantic tokens; never primitives. See DESIGN.md.
    ========================================================================== */
 
 :root {
-  /* — Primitive palette (institutional) — */
-  --c-obsidian: #0c0c0d;
-  --c-obsidian-2: #161618;
-  --c-obsidian-3: #222225;
-  --c-ivory: #f6f3eb;
-  --c-ivory-2: #efeadf;
-  --c-ivory-3: #e4ddcd;
-  --c-champagne: #bca478;
-  --c-champagne-deep: #6b5630; /* champagne for text on ivory — AA at body size */
-  --c-platinum: #c9c9c7;
-  --c-bordeaux: #491c28;
-  --c-british-green: #17372c;
-  --c-midnight: #101b2d;
-  --c-cognac: #79523b;
-  --c-graphite: #4a4843;
-  --c-ash: #8b877e;
+  /* — Primitive palette — */
+  /* Opaline ramp: the only light neutrals. */
+  --c-opaline-0: #f5f6f4;
+  --c-opaline-1: #eeefec;
+  --c-opaline-2: #e4e6e2;
+  --c-opaline-3: #d6d9d4;
+  --c-rhodium: #9a9ea1;
+  /* Dial print */
+  --c-print: #121315;
+  --c-print-soft: #2a2c2f;
+  --c-mineral: #575b60;
+  /* Heat-blued steel: links, focus, the current position. Never decoration. */
+  --c-blued: #1d3c96;
+  --c-blued-light: #9db2ff;
+  /* Salmon dial */
+  --c-salmon: #e4b29b;
+  --c-salmon-2: #dba287;
+  --c-salmon-print: #2a1610;
+  --c-salmon-muted: #5b3123;
+  /* Anthracite dial (night) */
+  --c-anthracite: #17191c;
+  --c-anthracite-2: #1f2226;
+  --c-anthracite-3: #2a2e33;
+  --c-silver-ink: #e7e9ea;
+  /* Kept for corrections and legacy references */
+  --c-bordeaux: #7a2431;
+  --c-obsidian: #121315;
 
   /* — Typography — */
-  --font-display: var(--font-display-local), "Cormorant Garamond Variable", "Cormorant Garamond", "Didot", "Bodoni 72", Georgia, serif;
-  --font-text: var(--font-text-local), "Newsreader Variable", "Newsreader", "Iowan Old Style", "Charter", Georgia, serif;
-  --font-ui: var(--font-ui-local), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Bodoni Moda: nameplate, headlines, numerals. Source Serif 4: reading. Jost: functional text. */
+  --font-display: var(--font-display-local), "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
+  --font-serif: var(--font-serif-local), "Source Serif 4", Georgia, serif;
+  --font-ui: var(--font-ui-local), "Jost", "Futura", system-ui, sans-serif;
+  --font-text: var(--font-serif);
 
   /* Fluid type scale (min @ 360px → max @ 1440px) */
   --step--2: clamp(0.69rem, 0.67rem + 0.08vw, 0.75rem);
@@ -51,82 +68,111 @@
 
   /* Grid */
   --page-max: 92rem;
+  --portal-max: 80rem;
   --measure: 38rem;
   --gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
-  --margin: clamp(1.15rem, -0.2rem + 5vw, 4.5rem);
+  --margin: clamp(1rem, 0.5rem + 2vw, 2rem);
 
   /* Lines & motion */
   --hairline: 1px;
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur-quick: 160ms;
   --dur-calm: 420ms;
-  --dur-slow: 900ms;
-  --radius: 2px; /* deliberate: near-square corners, the print heritage */
+  --radius: 0; /* dial apertures: square corners; functional controls may use 2px */
 
   color-scheme: light;
 }
 
-/* — Semantic roles: Heritage (light, default) — */
+/* — Semantic roles: day dial (light, default) — */
 :root,
 [data-theme="light"] {
-  --surface: var(--c-ivory);
-  --surface-sunk: var(--c-ivory-2);
-  --surface-deep: var(--c-ivory-3);
-  --ink: var(--c-obsidian);
-  --ink-soft: #2b2a27;
-  --ink-muted: #5c5850;
-  --rule: rgb(12 12 13 / 0.18);
-  --rule-strong: var(--c-obsidian);
-  --accent: var(--c-champagne);
-  --accent-ink: var(--c-champagne-deep);
-  --focus: var(--c-bordeaux);
-  --selection: rgb(188 164 120 / 0.35);
-  --plate-paper: var(--c-ivory-2);
+  --surface: var(--c-opaline-1);
+  --surface-sunk: var(--c-opaline-2);
+  --surface-deep: var(--c-opaline-3);
+  --surface-raised: var(--c-opaline-0);
+  --ink: var(--c-print);
+  --ink-soft: var(--c-print-soft);
+  --ink-muted: var(--c-mineral);
+  --rule: rgb(18 19 21 / 0.14);
+  --rule-strong: var(--c-print);
+  --tick: rgb(18 19 21 / 0.55);
+  --accent: var(--c-rhodium);
+  --accent-ink: var(--c-blued);
+  --kicker: var(--c-blued);
+  --focus: var(--c-blued);
+  --selection: rgb(29 60 150 / 0.18);
+  --window: var(--c-opaline-0);
+  --window-ink: var(--c-print);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --surface: var(--c-obsidian);
-  --surface-sunk: var(--c-obsidian-2);
-  --surface-deep: var(--c-obsidian-3);
-  --ink: #ece8de;
-  --ink-soft: #d9d4c8;
-  --ink-muted: #a29d92;
-  --rule: rgb(236 232 222 / 0.16);
-  --rule-strong: #ece8de;
-  --accent: var(--c-champagne);
-  --accent-ink: var(--c-champagne);
-  --focus: var(--c-champagne);
-  --selection: rgb(188 164 120 / 0.3);
-  --plate-paper: var(--c-obsidian-2);
+  /* Night edition: an anthracite dial with silver print; blued steel lifts to stay legible. */
+  --surface: var(--c-anthracite);
+  --surface-sunk: var(--c-anthracite-2);
+  --surface-deep: var(--c-anthracite-3);
+  --surface-raised: #23262b;
+  --ink: var(--c-silver-ink);
+  --ink-soft: #d3d6d9;
+  --ink-muted: #9da2a8;
+  --rule: rgb(231 233 234 / 0.15);
+  --rule-strong: var(--c-silver-ink);
+  --tick: rgb(231 233 234 / 0.5);
+  --accent: #6d7277;
+  --accent-ink: var(--c-blued-light);
+  --kicker: var(--c-blued-light);
+  --focus: var(--c-blued-light);
+  --selection: rgb(157 178 255 / 0.25);
+  --window: #f2f3f1;
+  --window-ink: var(--c-print);
 }
 
-/* — Atmospheres: scoped surfaces used by sections and bands — */
+/* — Atmospheres: scoped dials used by sections and bands — */
 [data-atmosphere="obsidian"] {
   color-scheme: dark;
-  --surface: var(--c-obsidian);
-  --surface-sunk: var(--c-obsidian-2);
-  --surface-deep: var(--c-obsidian-3);
-  --ink: #ece8de;
-  --ink-soft: #d9d4c8;
-  --ink-muted: #a29d92;
-  --rule: rgb(236 232 222 / 0.16);
-  --rule-strong: #ece8de;
-  --accent-ink: var(--c-champagne);
-  --focus: var(--c-champagne);
-  --plate-paper: var(--c-obsidian-2);
+  --surface: var(--c-anthracite);
+  --surface-sunk: var(--c-anthracite-2);
+  --surface-deep: var(--c-anthracite-3);
+  --ink: var(--c-silver-ink);
+  --ink-soft: #d3d6d9;
+  --ink-muted: #9da2a8;
+  --rule: rgb(231 233 234 / 0.15);
+  --rule-strong: var(--c-silver-ink);
+  --tick: rgb(231 233 234 / 0.5);
+  --accent: #6d7277;
+  --accent-ink: var(--c-blued-light);
+  --kicker: var(--c-blued-light);
+  --focus: var(--c-blued-light);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+[data-atmosphere="salmon"] {
+  color-scheme: light;
+  --surface: var(--c-salmon);
+  --surface-sunk: var(--c-salmon-2);
+  --ink: var(--c-salmon-print);
+  --ink-soft: var(--c-salmon-print);
+  --ink-muted: var(--c-salmon-muted);
+  --rule: rgb(42 22 16 / 0.22);
+  --rule-strong: var(--c-salmon-print);
+  --tick: rgb(42 22 16 / 0.6);
+  --accent: var(--c-salmon-print);
+  --accent-ink: var(--c-salmon-print);
+  --kicker: var(--c-salmon-print);
+  --focus: var(--c-salmon-print);
   background: var(--surface);
   color: var(--ink);
 }
 
 [data-atmosphere="quiet"] {
-  --surface: #f9f8f4;
-  --surface-sunk: #f1efe9;
-  --rule: rgb(12 12 13 / 0.12);
+  --surface: var(--c-opaline-2);
+  --surface-sunk: var(--c-opaline-3);
+  --rule: rgb(18 19 21 / 0.12);
 }
 [data-theme="dark"] [data-atmosphere="quiet"],
 [data-theme="dark"][data-atmosphere="quiet"] {
-  --surface: #121213;
-  --surface-sunk: #1a1a1c;
-  --rule: rgb(236 232 222 / 0.12);
+  --surface: var(--c-anthracite-2);
+  --surface-sunk: var(--c-anthracite-3);
+  --rule: rgb(231 233 234 / 0.12);
 }

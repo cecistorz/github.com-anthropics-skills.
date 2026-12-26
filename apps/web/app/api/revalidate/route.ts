@@ -21,13 +21,31 @@ function verify(body: string, header: string | null, secret: string): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+/** Reads at most `max` bytes: Content-Length is only a claim, and chunked requests carry none. */
+async function readCapped(req: Request, max: number): Promise<string | null> {
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString("utf8");
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
 export async function POST(req: Request) {
   const secret = process.env.REVALIDATE_SECRET;
   if (!secret || secret.length < 32) return Response.json({ error: "not_configured" }, { status: 404 });
   const length = Number(req.headers.get("content-length") ?? "0");
   if (length > 16_384) return Response.json({ error: "too_large" }, { status: 413 });
-  const body = await req.text();
-  if (body.length > 16_384) return Response.json({ error: "too_large" }, { status: 413 });
+  const body = await readCapped(req, 16_384);
+  if (body === null) return Response.json({ error: "too_large" }, { status: 413 });
   if (!verify(body, req.headers.get("x-hlj-signature"), secret)) return Response.json({ error: "invalid_signature" }, { status: 401 });
   // Corrections and retractions must not be served stale: expire immediately.
   revalidateTag(EDITION_TAG, { expire: 0 });

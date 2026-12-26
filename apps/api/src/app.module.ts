@@ -9,11 +9,13 @@ import { EditorialController } from "./editorial/editorial.controller.js";
 import { EditorialService } from "./editorial/editorial.service.js";
 import { HealthController } from "./health/health.controller.js";
 import { HeritageController } from "./heritage/heritage.controller.js";
+import type { Mailer } from "./newsletter/mailer.js";
+import { NewsletterModule } from "./newsletter/newsletter.module.js";
 import { StudioModule } from "./studio/studio.module.js";
 
 @Module({})
 export class AppModule implements NestModule {
-  static forRoot(env: Env): DynamicModule {
+  static forRoot(env: Env, overrides: { mailer?: Mailer } = {}): DynamicModule {
     return {
       module: AppModule,
       global: true,
@@ -23,6 +25,7 @@ export class AppModule implements NestModule {
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }]),
         DatabaseModule,
         StudioModule,
+        NewsletterModule.register(overrides.mailer),
       ],
       controllers: [HealthController, EditorialController, HeritageController],
       providers: [

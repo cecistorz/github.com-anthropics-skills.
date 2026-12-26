@@ -20,6 +20,7 @@ export function Account() {
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [setup, setSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [code, setCode] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
   const [pw, setPw] = useState({ current: "", next: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -42,6 +43,13 @@ export function Account() {
     }
   }
 
+  const startSetup = (e: FormEvent) => {
+    e.preventDefault();
+    void run(async () => {
+      setSetup(await api("/auth/totp/setup", { method: "POST", body: { password: confirmPw } }));
+      setConfirmPw("");
+    }, t.account.mfaSecret);
+  };
   const enable = (e: FormEvent) => {
     e.preventDefault();
     void run(async () => {
@@ -72,7 +80,11 @@ export function Account() {
         <h2 id="mfa-h" className="studio-h2">{t.account.mfa}</h2>
         <p>{me.mfa ? t.account.mfaOn : t.account.mfaOff}</p>
         {!me.mfa && !setup ? (
-          <button type="button" className="studio-btn studio-btn--primary" disabled={busy} onClick={() => void run(async () => setSetup(await api("/auth/totp/setup", { method: "POST" })), t.account.mfaSecret)}>{t.account.mfaStart}</button>
+          <form className="studio-stack" onSubmit={startSetup}>
+            <input type="text" autoComplete="username" value={me.email} readOnly hidden />
+            <label className="studio-field"><span>{t.account.current_pw}</span><input type="password" required autoComplete="current-password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} /></label>
+            <button type="submit" className="studio-btn studio-btn--primary" disabled={busy}>{t.account.mfaStart}</button>
+          </form>
         ) : null}
         {setup ? (
           <form className="studio-stack" onSubmit={enable}>

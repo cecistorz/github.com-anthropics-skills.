@@ -1,19 +1,26 @@
-import "@fontsource-variable/cormorant-garamond/wght.css";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
-import "@fontsource-variable/newsreader/wght.css";
-import "@fontsource-variable/newsreader/wght-italic.css";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
-import "@/styles/editorial.css";
+import "@/styles/layout.css";
+import "@/styles/masthead.css";
+import "@/styles/story.css";
+import "@/styles/front.css";
+import "@/styles/lists.css";
+import "@/styles/article.css";
+import "@/styles/archive.css";
+import "@/styles/calendar.css";
+import "@/styles/pages.css";
+import "@/styles/footer.css";
+import "@/styles/motion.css";
+import "@/styles/print.css";
 
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, isLocale } from "@hlj/content";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { THEME_SCRIPT } from "@/components/theme-script";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { THEME_SCRIPT } from "@/components/layout/theme-script";
 import { getDictionary } from "@/lib/dictionary";
-import { display, text, ui } from "@/lib/fonts";
+import { display, serif, ui } from "@/lib/fonts";
 import { SITE_URL, alternates, href, htmlLang } from "@/lib/site";
 
 // No `dynamicParams = false` here: it would also bind child routes and 404 stories published
@@ -40,8 +47,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f3eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
+    { media: "(prefers-color-scheme: light)", color: "#eeefec" },
+    { media: "(prefers-color-scheme: dark)", color: "#17191c" },
   ],
   colorScheme: "light dark",
 };
@@ -51,7 +58,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <html lang={htmlLang[locale]} data-theme="light" className={`${display.variable} ${text.variable} ${ui.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang[locale]} data-theme="light" className={`${display.variable} ${serif.variable} ${ui.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

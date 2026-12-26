@@ -8,7 +8,7 @@ import { ENV, type Env } from "../config/env.js";
 import { ROLES } from "../database/schema.js";
 import { StudioArticlesService } from "./articles.service.js";
 import { AuditService } from "./audit.service.js";
-import { AuthService, SESSION_ABSOLUTE_MS, credentialThrottle, SESSION_COOKIE, type StudioContext, publicUser } from "./auth.service.js";
+import { AuthService, SESSION_ABSOLUTE_MS, credentialThrottle, sessionCookie, type StudioContext, publicUser } from "./auth.service.js";
 import { FrontPageService, SLOTS } from "./frontpage.service.js";
 import { Ctx, Permissions, StudioGuard, StudioPublic, type StudioRequest } from "./studio.guard.js";
 import { UsersService } from "./users.service.js";
@@ -23,6 +23,7 @@ const Id = z.uuid();
 
 const Login = z.object({ email: z.email().max(254), password: z.string().min(1).max(256), totp: z.string().regex(/^\d{6}$/).optional() }).strict();
 const Totp = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
+const Reauth = z.object({ password: z.string().min(1).max(256) }).strict();
 const PasswordChange = z.object({ current: z.string().min(1).max(256), next: z.string().min(1).max(256) }).strict();
 
 const ArticleFields = {
@@ -72,12 +73,14 @@ const AuditQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).def
 @UseGuards(StudioGuard)
 export class StudioAuthController {
   private readonly secure: boolean;
+  private readonly name: string;
   constructor(@Inject(AuthService) private readonly auth: AuthService, @Inject(ENV) env: Env) {
     this.secure = env.NODE_ENV === "production";
+    this.name = sessionCookie(env);
   }
 
   private cookie(res: Response, token: string, maxAge: number) {
-    res.cookie(SESSION_COOKIE, token, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/", maxAge });
+    res.cookie(this.name, token, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/", maxAge });
   }
 
   @Post("login")
@@ -94,7 +97,7 @@ export class StudioAuthController {
   @HttpCode(204)
   async logout(@Ctx() ctx: StudioContext, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(ctx);
-    res.clearCookie(SESSION_COOKIE, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/" });
+    res.clearCookie(this.name, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/" });
   }
 
   /** Session probe for the Studio shell: 200 with `user: null` when signed out (no noisy 401). */
@@ -127,8 +130,9 @@ export class StudioAuthController {
 
   @Post("totp/setup")
   @HttpCode(200)
-  totpSetup(@Ctx() ctx: StudioContext) {
-    return this.auth.totpSetup(ctx);
+  @Throttle({ default: { limit: () => credentialThrottle.limit, ttl: credentialThrottle.ttl } })
+  totpSetup(@Ctx() ctx: StudioContext, @Body() body: unknown) {
+    return this.auth.totpSetup(ctx, parseInput(Reauth, body).password);
   }
 
   @Post("totp/enable")

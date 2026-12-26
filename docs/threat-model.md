@@ -29,10 +29,10 @@ Escopo: site público (SSG/ISR), API pública somente leitura, Studio autenticad
 | CORS permissivo | Navegador | Allowlist explícita por variável de ambiente; só GET/HEAD/OPTIONS | Teste de integração |
 | Segredos no repositório | Git | `.env*` ignorados, `.env.example` sem valores reais, gitleaks no CI | CI |
 | Dependências vulneráveis | Supply chain | `pnpm audit`, Dependabot, CodeQL (SAST), lockfile congelado no CI | `pnpm audit`: 0 vulnerabilidades |
-| Configuração insegura | Deploy | Env validado com Zod no boot; mensagens sem valores | Teste unitário |
-| Roubo de sessão do Studio | XSS, rede | Cookie `hlj_studio` `HttpOnly; SameSite=Strict` (e `Secure` em produção); só o sha256 do token é guardado; expiração absoluta (12 h) e por inatividade (2 h); revogação individual e "encerrar as outras"; troca de senha invalida as demais sessões | Testes de integração |
-| Força bruta / credential stuffing | Login | scrypt; bloqueio após 5 falhas por 15 min; limite por cliente (`STUDIO_LOGIN_RATE_PER_MINUTE`); hash fictício contra enumeração por tempo; resposta idêntica para conta inexistente | Testes de integração |
-| Conta privilegiada comprometida | Senha vazada | TOTP (RFC 6238) obrigatório para publicar, curar, gerir usuários e ler auditoria; segredo cifrado com AES-256-GCM; código não reutilizável | Testes unitários (vetores RFC) e de integração |
+| Configuração insegura | Deploy | Env validado com Zod no boot; produção não sobe sem chave do Studio, origens https e, se houver revalidação, URL e segredo juntos; mensagens sem valores | Teste unitário |
+| Roubo de sessão do Studio | XSS, rede | Cookie `HttpOnly; SameSite=Strict`, em produção `__Host-hlj_studio` com `Secure`; só o sha256 do token é guardado; expiração absoluta (12 h) e por inatividade (2 h); revogação individual e "encerrar as outras"; troca de senha invalida as demais sessões; registro apagado 30 dias após o fim | Testes de integração |
+| Força bruta / credential stuffing | Login | scrypt; bloqueio após 5 falhas por 15 min, com contagem atômica (tentativas paralelas também contam); limite por cliente (`STUDIO_LOGIN_RATE_PER_MINUTE`); hash fictício contra enumeração por tempo; resposta idêntica para conta inexistente | Testes de integração |
+| Conta privilegiada comprometida | Senha vazada | TOTP (RFC 6238) obrigatório para publicar, editar matéria já no ar, curar, gerir usuários e ler auditoria; segredo cifrado com AES-256-GCM; código aceito uma única vez, inclusive em paralelo; ativar o segundo fator pede a senha de novo | Testes unitários (vetores RFC) e de integração |
 | CSRF | Navegador | Cabeçalho `x-hlj-studio: 1` obrigatório + allowlist de `Origin`; API exposta no mesmo domínio por rewrite | Testes de integração |
 | Escalada de privilégio / BOLA | API do Studio | RBAC por permissão; colaborador só edita o próprio rascunho; proteção do último admin e contra autobloqueio | Testes de integração |
 | Edição concorrente / perda de texto | Studio | Concorrência otimista (`expectedVersion`) e snapshot de cada versão | Testes de integração |
@@ -53,14 +53,17 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 
 ## Riscos residuais
 
-1. **CSP com `'unsafe-inline'` em `script-src`.** As páginas são estáticas; o Next.js injeta scripts inline de payload RSC que não podem ser previstos por hash. **Verificado:** uma política só com hash bloqueia a hidratação. Mitigação: nenhum conteúdo é renderizado como HTML bruto, então não há vetor de injeção conhecido. Caminho: nonces via `proxy.ts` (custa a geração estática) quando houver conteúdo de usuários ou áreas autenticadas.
+1. **CSP com `'unsafe-inline'` em `script-src` no site público.** O `/studio` usa nonce por requisição (`apps/web/proxy.ts`) e não aceita scripts inline. As páginas públicas são estáticas; o Next.js injeta scripts inline de payload RSC que não podem ser previstos por hash. **Verificado:** uma política só com hash bloqueia a hidratação. Mitigação: nenhum conteúdo é renderizado como HTML bruto.
 2. **Rate limit em memória por instância.** Com múltiplas instâncias o limite efetivo se multiplica. Caminho: storage em Redis e rate limit na borda (WAF).
 3. **Sem WAF/anti-DDoS ainda.** Depende de contratação (Cloudflare recomendado).
 4. **Sem passkeys ainda.** O Studio usa senha + TOTP; WebAuthn é o próximo passo. O Inner Circle não aceita adesões nem pagamentos.
-7. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
-8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
 5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
 6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
+7. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
+8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
+9. **Matéria automatizada sem revisão humana (decisão do publisher).** Um erro factual do modelo pode ser publicado e enviado por e-mail antes de qualquer pessoa ler. Mitigação: só URLs realmente acessadas na pesquisa contam como fonte; mínimo de duas fontes independentes; checagem de cópia; proibição de citações diretas; checagem de fatos independente; nada é publicado se uma etapa falhar; aviso de IA e fontes visíveis; correção pública pelo Studio. Risco que permanece: o verificador também é um modelo e pode aprovar um erro.
+10. **Injeção de instruções via páginas pesquisadas.** Uma página lida pelo repórter pode conter texto que tenta mudar o comportamento do modelo. Mitigação: o repórter não tem ferramentas com efeito colateral (só busca e leitura); as saídas passam por esquema estrito (Zod), por URLs de fontes conferidas no código e pelos filtros de HTML, links e citações; o texto nunca é renderizado como HTML. Risco que permanece: uma página maliciosa pode distorcer fatos de uma matéria.
+11. **Envio de e-mail.** A reputação do remetente depende do provedor SMTP e de SPF/DKIM/DMARC no domínio, que precisam ser configurados na contratação. Endereços de assinantes ficam só no PostgreSQL; logs nunca registram e-mails nem tokens.
 
 ## Próximos controles (Inner Circle e evolução do Studio)
 
@@ -73,5 +76,5 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 ## Resposta a incidentes (resumo)
 
 Detectar (alertas de erro e anomalias de tráfego) → conter (revogar credenciais, bloquear na borda) →
-erradicar → recuperar (deploy anterior / restore) → comunicar (ANPD/autoridades em até 72h quando
+erradicar → recuperar (deploy anterior / restore) → comunicar (ANPD em até 3 dias úteis, Resolução CD/ANPD 15/2024, e autoridades europeias em até 72h, quando
 houver dados pessoais envolvidos) → post-mortem sem culpados.

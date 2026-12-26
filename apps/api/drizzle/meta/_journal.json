@@ -22,6 +22,20 @@
       "when": 1796527031746,
       "tag": "0002_audit_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796563782455,
+      "tag": "0003_newsroom",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796567596169,
+      "tag": "0004_story_image",
+      "breakpoints": true
     }
   ]
 }

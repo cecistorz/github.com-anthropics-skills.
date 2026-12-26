@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { bestVoice, sentences } from "../lib/speech";
+
+// A well-formed but made-up token: built here so secret scanners do not mistake it for a real one.
+const CONFIRM_PATH = `/en/newsletter/confirm?token=${"a".repeat(20)}`;
 
 test.describe("locale negotiation", () => {
   test("root redirects by Accept-Language", async ({ browser }) => {
@@ -27,15 +31,21 @@ test.describe("locale negotiation", () => {
 });
 
 test.describe("front page", () => {
-  test("renders masthead, cover and editorial bands without console errors", async ({ page }) => {
+  test("renders the header, main story, highlights and section bands without console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/pt");
     await expect(page.getByRole("link", { name: /High Luxury Journal/ }).first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Place Vendôme, o octógono da luz" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Destaques do editor" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Do arquivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Reportagem especial" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Por editoria" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Arquivo Histórico" })).toBeVisible();
+    // The lead story carries its licensed photograph and visible credit.
+    await expect(page.locator(".front-top__lead .story--lead img")).toHaveAttribute("src", /place-vendome-the-octagon-of-light/);
+    await expect(page.locator(".front-top__lead .photo__credit")).toContainText("Rijksmuseum");
+    // Phones carry the sections in the "Editorias" menu instead of the masthead row.
+    if ((page.viewportSize()?.width ?? 0) > 640) await expect(page.locator(".masthead__nav").getByRole("link", { name: "Cripto", exact: true })).toHaveAttribute("href", "/pt/section/crypto-assets");
     expect(errors).toEqual([]);
   });
   test("theme toggle persists across navigation", async ({ page }) => {
@@ -46,6 +56,49 @@ test.describe("front page", () => {
     expect(after).not.toBe(before);
     await page.goto("/pt/calendar");
     await expect(page.locator("html")).toHaveAttribute("data-theme", after!);
+  });
+});
+
+test.describe("portal navigation", () => {
+  test("the menu lists every section, and the header search goes to the search page", async ({ page }) => {
+    await page.goto("/pt");
+    await page.locator("summary.menu__toggle").click();
+    const menu = page.getByRole("navigation", { name: "Todas as editorias" });
+    await expect(menu.getByRole("link")).toHaveCount(24 + 9);
+    await expect(menu.getByRole("link", { name: "Energia & Mineração" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("details.menu")).not.toHaveAttribute("open", "");
+  });
+  test("latest news is a dated archive that filters by section and format", async ({ page }) => {
+    await page.goto("/en/latest");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Latest news");
+    expect(await page.locator(".entry").count()).toBeGreaterThanOrEqual(15);
+    await page.goto("/en/latest?editoria=haute-horlogerie");
+    await expect(page.locator(".entry")).toHaveCount(2);
+    for (const section of await page.locator(".entry .tag").allTextContents()) expect(section).toBe("Horology");
+    await page.goto("/en/latest?formato=analysis");
+    await expect(page.locator(".entry__title")).toHaveText(["In defence of waiting", "The case for quiet"]);
+  });
+  test("the society calendar lists the season and filters by category", async ({ page }) => {
+    await page.goto("/en/calendar");
+    expect(await page.locator(".cal-entry").count()).toBeGreaterThanOrEqual(80);
+    await expect(page.locator(".calendar__month")).toHaveCount(12);
+    // Announced dates always carry their source.
+    const dated = page.locator(".cal-entry__date");
+    expect(await dated.count()).toBeGreaterThanOrEqual(40);
+    for (const href of await page.locator(".cal-entry__source a").evaluateAll((els) => els.map((e) => e.getAttribute("href")))) expect(href).toMatch(/^https:\/\//);
+    await page.getByRole("navigation", { name: "Filter by category" }).getByRole("link", { name: "Yachting", exact: true }).click();
+    await expect(page).toHaveURL(/tipo=yachting/);
+    const kinds = await page.locator(".cal-entry__kind").allTextContents();
+    expect(kinds.length).toBeGreaterThan(3);
+    for (const k of kinds) expect(k).toBe("Yachting");
+    await expect(page.getByRole("navigation", { name: "Filter by category" }).getByRole("link", { name: "Yachting", exact: true })).toHaveAttribute("aria-current", "page");
+  });
+  test("photo credits list every image with author, licence and source", async ({ page }) => {
+    await page.goto("/pt/credits");
+    await expect(page.locator(".credits__item")).toHaveCount(46);
+    await expect(page.getByText("Ken Fielding")).toBeVisible();
+    await expect(page.locator(".credits__source").first()).toHaveAttribute("href", /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   });
 });
 
@@ -84,7 +137,7 @@ test.describe("article", () => {
   });
   test("opinion is labelled and uses the opinion schema type", async ({ page }) => {
     await page.goto("/pt/article/the-case-for-quiet");
-    await expect(page.locator(".article-head__opinion")).toHaveText("Opinião");
+    await expect(page.locator(".article-header__tags")).toContainText("Opinião");
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
     expect(ld["@type"]).toBe("OpinionNewsArticle");
   });
@@ -140,13 +193,15 @@ test.describe("search", () => {
 });
 
 test.describe("social cards", () => {
-  test("articles and the house card are generated PNGs referenced in metadata", async ({ page, request }) => {
+  test("articles get a photo card (JPEG, light enough for WhatsApp) and the house card a PNG", async ({ page, request }) => {
     await page.goto("/en/article/faberge-and-the-imperial-eggs");
     const og = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(og).toMatch(/\/en\/article\/faberge-and-the-imperial-eggs\/opengraph-image/);
     const img = await request.get(new URL(og!).pathname + new URL(og!).search);
     expect(img.status()).toBe(200);
-    expect(img.headers()["content-type"]).toBe("image/png");
+    expect(img.headers()["content-type"]).toBe("image/jpeg");
+    expect((await img.body()).length).toBeLessThan(300_000);
+    expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toContain("Fabergé");
     expect((await request.get("/pt/opengraph-image")).headers()["content-type"]).toBe("image/png");
   });
 });
@@ -156,10 +211,37 @@ test.describe("studio", () => {
     const res = await request.get("/studio");
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     expect(res.headers()["cache-control"]).toContain("no-store");
+    const scripts = /script-src ([^;]+)/.exec(res.headers()["content-security-policy"] ?? "")?.[1] ?? "";
+    expect(scripts).toContain("'nonce-");
+    expect(scripts).not.toContain("unsafe-inline");
+    const again = await request.get("/studio");
+    expect(again.headers()["content-security-policy"]).not.toBe(res.headers()["content-security-policy"]);
     await page.goto("/studio");
     // In static mode (no API configured) the Studio must not pretend to work.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Studio (indisponível|unavailable)/);
     await expect(page.getByRole("button", { name: /Tentar novamente|Try again/ })).toBeVisible();
+  });
+});
+
+test.describe("privacy", () => {
+  test("is linked from every page and erases what this device stores", async ({ page, context }) => {
+    await page.goto("/en/article/the-tourbillon-two-centuries-on");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.evaluate(() => localStorage.setItem("hlj-theme", "dark"));
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear my data here" }).click();
+    await expect(page.getByText("Done. Nothing from this site is stored in this browser.")).toBeVisible();
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("hlj-")))).toEqual([]);
+    expect((await context.cookies()).filter((c) => c.name.startsWith("hlj-"))).toEqual([]);
+  });
+  test("reading sets no cookie and calls no other host", async ({ page, context, baseURL }) => {
+    const hosts = new Set<string>();
+    page.on("request", (r) => { if (r.url().startsWith("http")) hosts.add(new URL(r.url()).host); });
+    await page.goto("/pt");
+    await page.goto("/pt/privacy");
+    expect([...hosts]).toEqual([new URL(baseURL!).host]);
+    expect(await context.cookies()).toEqual([]);
   });
 });
 
@@ -172,7 +254,7 @@ test.describe("routing & feeds", () => {
     expect(rss.headers()["content-type"]).toContain("application/rss+xml");
     expect(await rss.text()).toContain("<title>The tourbillon, two centuries on</title>");
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/pt/heritage");
+    for (const path of ["/pt/heritage", "/en/search", "/pt/privacy", "/en/terms"]) expect(sitemap).toContain(path);
     expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
   });
   test("security headers are present", async ({ request }) => {
@@ -185,8 +267,25 @@ test.describe("routing & feeds", () => {
   });
 });
 
+test.describe("morning edition newsletter", () => {
+  test("the page explains the edition and, without the newsroom API, says sign-ups are closed", async ({ page }) => {
+    await page.goto("/pt/newsletter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Uma matéria original, todas as manhãs");
+    await expect(page.getByText("As inscrições ainda não estão abertas nesta instalação.").first()).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: "Newsletter" })).toHaveAttribute("href", "/pt/newsletter");
+  });
+
+  test("confirmation links need an explicit click and reject malformed tokens", async ({ page }) => {
+    await page.goto(CONFIRM_PATH);
+    await expect(page.getByRole("button", { name: "Confirm subscription" })).toBeVisible();
+    await page.goto("/en/newsletter/unsubscribe?token=<script>");
+    await expect(page.getByText("Incomplete link.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unsubscribe" })).toHaveCount(0);
+  });
+});
+
 test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
-  for (const path of ["/pt", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/search", "/en/search?q=concorde", "/studio"]) {
+  for (const path of ["/pt", "/pt/edition", "/en/article/place-vendome-the-octagon-of-light", "/pt/article/the-case-for-quiet", "/pt/heritage", "/en/calendar", "/en/inner-circle", "/pt/about", "/pt/privacy", "/en/terms", "/pt/section/haute-horlogerie", "/pt/section/philanthropy", "/pt/section/sport-season", "/pt/section/crypto-assets", "/en/latest", "/pt/credits", "/pt/search", "/en/search?q=concorde", "/pt/newsletter", CONFIRM_PATH, "/studio"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -197,4 +296,68 @@ test.describe("accessibility (WCAG 2.2 AA, axe)", () => {
       });
     }
   }
+});
+
+test.describe("the edition to leaf through", () => {
+  test("turns by button, arrow key and index, and says which page is open", async ({ page, isMobile }) => {
+    await page.goto("/pt/edition");
+    const where = page.locator(".paper__where");
+    await expect(where).toHaveText(isMobile ? "Página 1 de 12" : "Páginas 1–2 de 12");
+    await expect(page.getByRole("button", { name: "Página anterior" })).toBeDisabled();
+    await page.getByRole("button", { name: "Próxima página" }).click();
+    await expect(where).toHaveText(isMobile ? "Página 2 de 12" : "Páginas 3–4 de 12");
+    await page.keyboard.press("ArrowLeft");
+    await expect(where).toHaveText(isMobile ? "Página 1 de 12" : "Páginas 1–2 de 12");
+    if (isMobile) await page.keyboard.press("ArrowRight");
+    await page.locator(".sheet__index a").last().click();
+    await expect(where).toHaveText(isMobile ? "Página 10 de 12" : "Páginas 9–10 de 12");
+    await expect(page.locator(".leaf")).toHaveCount(0);
+    await expect(page.locator(".sheet:visible")).toHaveCount(isMobile ? 1 : 2);
+  });
+
+  test("reads in full without JavaScript, every page on show", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/en/edition");
+    await expect(page.locator(".sheet:visible")).toHaveCount(12);
+    await expect(page.locator(".paper__bar")).toBeHidden();
+    await ctx.close();
+  });
+});
+
+test.describe("listening to a story", () => {
+  const voice = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice;
+
+  test("prefers a calm male voice in the story's language", () => {
+    const installed = [voice("Google português do Brasil", "pt-BR"), voice("Luciana", "pt-BR"), voice("Microsoft Antonio Online (Natural)", "pt-BR"), voice("Daniel", "en-GB"), voice("Samantha", "en-US")];
+    expect(bestVoice(installed, "pt")?.name).toContain("Antonio");
+    expect(bestVoice(installed, "en")?.name).toBe("Daniel");
+    expect(bestVoice([voice("Thomas", "fr-FR")], "pt")).toBeUndefined();
+  });
+
+  test("cuts text into sentences without losing a word", () => {
+    const text = "Patenteado em 1801. Um mecanismo “sobrevive”? Sim: até hoje";
+    expect(sentences(text)).toHaveLength(3);
+    expect(sentences(text).join(" ")).toBe(text);
+  });
+
+  test("reads the story in order, marks the passage, and pauses", async ({ page }) => {
+    await page.addInitScript(() => {
+      const spoken: string[] = [];
+      const synth = {
+        getVoices: () => [{ name: "Daniel", lang: "pt-BR" }], addEventListener() {}, removeEventListener() {}, cancel() {}, pause() {}, resume() {},
+        speak(u: SpeechSynthesisUtterance) { spoken.push(u.text); u.onstart?.({} as SpeechSynthesisEvent); if (spoken.length < 4) setTimeout(() => u.onend?.({} as SpeechSynthesisEvent), 30); },
+      };
+      Object.defineProperty(window, "speechSynthesis", { value: synth });
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class { constructor(public text: string) {} } });
+      Object.assign(window, { spoken });
+    });
+    await page.goto("/pt/article/the-tourbillon-two-centuries-on");
+    await page.getByRole("button", { name: "Ouvir" }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.length)).toBe(4);
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toBe("O turbilhão, dois séculos depois");
+    await expect(page.locator("[data-speaking]")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pausar" }).click();
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeVisible();
+  });
 });

@@ -1,0 +1,19 @@
+/* The footer. */
+
+.site-footer { padding-top: var(--space-2xl); background: var(--surface); color: var(--ink); }
+.site-footer__inner { display: grid; gap: var(--space-xl) var(--space-l); padding-bottom: var(--space-xl); }
+@media (min-width: 60rem) { .site-footer__inner { grid-template-columns: 1.6fr 2.4fr 1fr 1.3fr; } }
+.site-footer .logo__mark span { color: var(--ink); }
+.site-footer__about { margin-top: var(--space-s); max-width: 34ch; font: 400 1rem / 1.55 var(--font-serif); color: var(--ink-soft); }
+.site-footer__est { margin-top: 0.5rem; font: 400 0.78rem / 1.4 var(--font-ui); color: var(--ink-muted); }
+.site-footer__heading { margin-bottom: 0.8rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); font: italic 500 1.1rem / 1.3 var(--font-display); color: var(--ink); }
+.site-footer__col ul { display: grid; gap: 0.1rem; }
+.site-footer__col--sections ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+.site-footer__col a { display: inline-flex; align-items: center; min-height: 1.75rem; font: 400 0.95rem / 1.3 var(--font-ui); color: var(--ink-soft); text-decoration: none; }
+.site-footer__col a:hover { color: var(--ink); text-decoration: underline; }
+.site-footer__privacy { margin-top: var(--space-s); font: 400 0.78rem / 1.5 var(--font-ui); color: var(--ink-muted); }
+.site-footer__base { padding-block: 1.25rem; border-top: 1px solid var(--rule); font: 400 0.78rem / 1.4 var(--font-ui); color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo__frame img, .button-outline, .button-solid { transition: none; }
+}

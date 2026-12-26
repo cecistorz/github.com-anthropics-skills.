@@ -1,6 +1,6 @@
 import { cache } from "react";
 import {
-  ArticleSource, LOCALES, articles as bundledArticles, frontPage as bundledFrontPage, parseBody, sectionBySlug,
+  ArticleImage, ArticleSource, LOCALES, articles as bundledArticles, frontPage as bundledFrontPage, parseBody, sectionBySlug,
   type Article, type Block, type Locale,
 } from "@hlj/content";
 import { z } from "zod";
@@ -16,8 +16,13 @@ import { z } from "zod";
  * Without HLJ_API_ORIGIN, the launch edition bundled in @hlj/content is used (static mode).
  */
 
+export type StorySource = { url: string; title: string; publisher: string; publishedDate: string | null };
+
 export type EditionArticle = Article & {
   status: "published" | "retracted";
+  /** "automated": written by the automated newsroom — disclosed to readers with its sources. */
+  origin: "newsroom" | "automated";
+  sources: StorySource[];
   /** Body withheld by the server (retracted, or members-only without entitlement). */
   withheld: boolean;
 };
@@ -50,6 +55,16 @@ const FeedArticle = ArticleSource.omit({ body: true, revisions: true }).extend({
   body: z.object({ pt: z.string(), en: z.string() }).nullable(),
   readingMinutes: z.object({ pt: z.number(), en: z.number() }),
   revisions: ArticleSource.shape.revisions.element.array(),
+  // The API sends null for stories presented typographically.
+  image: ArticleImage.nullish().transform((v) => v ?? undefined),
+  origin: z.enum(["newsroom", "automated"]).default("newsroom"),
+  sources: z.array(z.object({
+    // Only http(s) links are ever rendered as hrefs.
+    url: z.string().url().refine((u) => u.startsWith("https://") || u.startsWith("http://")),
+    title: z.string(),
+    publisher: z.string(),
+    publishedDate: z.string().nullable(),
+  })).default([]),
 });
 const Feed = z.object({
   generatedAt: z.string(),
@@ -100,7 +115,7 @@ async function fromApi(origin: string): Promise<Edition> {
 function fromBundle(): Edition {
   const all = [...bundledArticles]
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug))
-    .map((a) => ({ ...a, status: "published" as const, withheld: false }));
+    .map((a) => ({ ...a, status: "published" as const, withheld: false, origin: "newsroom" as const, sources: [] }));
   return assemble("bundled", all, bundledFrontPage);
 }
 
