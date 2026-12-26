@@ -95,12 +95,11 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
           <div className="article-header__meta">
             <p className="meta">
               <span>{t.by} <Link href={href.about(locale)} className="meta__author">{a.byline[locale]}</Link></span>
-              <span aria-hidden="true" className="meta__sep">·</span>
               <span>{t.published} <time dateTime={a.publishedAt}>{formatDate(a.publishedAt, locale)}</time></span>
-              {a.updatedAt !== a.publishedAt ? <><span aria-hidden="true" className="meta__sep">·</span><span>{t.updated} <time dateTime={a.updatedAt}>{formatDate(a.updatedAt, locale)}</time></span></> : null}
-              {a.withheld ? null : <><span aria-hidden="true" className="meta__sep">·</span><span>{t.minutes(a.readingMinutes[locale])}</span></>}
+              {a.updatedAt !== a.publishedAt ? <span>{t.updated} <time dateTime={a.updatedAt}>{formatDate(a.updatedAt, locale)}</time></span> : null}
+              {a.withheld ? null : <span>{t.minutes(a.readingMinutes[locale])}</span>}
             </p>
-            <ArticleTools slug={a.slug} title={a.title[locale]} labels={{ save: t.save, saved: t.saved, share: t.share, linkCopied: t.linkCopied, readingMode: t.readingMode, exitReadingMode: t.exitReadingMode }} />
+            <ArticleTools locale={locale} slug={a.slug} title={a.title[locale]} labels={{ save: t.save, saved: t.saved, share: t.share, linkCopied: t.linkCopied, readingMode: t.readingMode, exitReadingMode: t.exitReadingMode, listen: t.listen, pause: t.pauseListening, resume: t.resumeListening }} />
           </div>
         </header>
 
@@ -148,7 +147,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
                     {a.sources.map((s) => (
                       <li key={s.url}>
                         <a href={s.url} rel="noopener noreferrer nofollow" target="_blank">{s.publisher} — {s.title}</a>
-                        {s.publishedDate ? <> · <time dateTime={s.publishedDate}>{formatDate(s.publishedDate, locale)}</time></> : null}
+                        {s.publishedDate ? <>, <time dateTime={s.publishedDate}>{formatDate(s.publishedDate, locale)}</time></> : null}
                       </li>
                     ))}
                   </ol>
@@ -170,7 +169,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
                 ))}
               </ol>
             </section>
-            {a.image ? <p className="standards-note">{t.portal.credits}: {a.image.credit} · {a.image.license[locale]}. <Link href={href.credits(locale)} className="text-link">{t.portal.credits}</Link></p> : null}
+            {a.image ? <p className="standards-note">{t.portal.credits}: {a.image.credit}, {a.image.license[locale]}. <Link href={href.credits(locale)} className="text-link">{t.portal.credits}</Link></p> : null}
             <p className="standards-note">{t.standardsNote} <Link href={href.about(locale)} className="text-link">{t.readStandards}</Link></p>
           </footer>
         </div>

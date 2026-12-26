@@ -43,11 +43,12 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
   const special = next((a) => a.template === "longform" && Boolean(a.image));
   const secondary = [...frontPage.leads.filter((a) => !used.has(a.slug)).map(claim), ...takeN(4)].filter((a) => a !== undefined).slice(0, 4);
   const briefs = takeN(2, (a) => Boolean(a.image));
+  const underLead = takeN(2, (a) => Boolean(a.image && !isUpright(a.image)));
   const power = GROUPS.find((g) => g.id === "power")!;
   const powerStories = takeN(4, (a) => power.sections.includes(a.section));
-  const bandA = next((a) => Boolean(a.image));
-  const bandList = takeN(4);
-  const bandB = next((a) => Boolean(a.image));
+  const bandA = next((a) => Boolean(a.image && !isUpright(a.image)));
+  const bandList = takeN(3);
+  const bandB = takeN(2, (a) => Boolean(a.image));
   const index = GROUPS.filter((g) => g.id !== "power")
     .map((g) => ({ ...g, stories: live.filter((a) => g.sections.includes(a.section)).slice(0, 3) }))
     .filter((g) => g.stories.length > 0);
@@ -75,13 +76,16 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
       <section className="container front-top" aria-label={t.cover}>
         <div className="front-top__lead">
           <Card article={lead} locale={locale} t={t} variant="lead" headingLevel={2} priority sizes="(min-width: 72rem) 50vw, (min-width: 48rem) 66vw, 100vw" />
+          <div className="front-top__under">
+            {underLead.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" date={false} dek={false} sizes="(min-width: 72rem) 24vw, (min-width: 48rem) 50vw, 100vw" />)}
+          </div>
         </div>
         <div className="front-top__news" aria-label={t.portal.highlights}>
-          {secondary.map((a, i) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek={i === 0} image={false} />)}
+          {secondary.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
         </div>
         <aside className="front-top__side" aria-label={t.portal.analysis}>
           {opinion ? <Card article={opinion} locale={locale} t={t} variant="opinion" /> : null}
-          {briefs.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" dek={false} sizes="(min-width: 72rem) 22vw, 100vw" />)}
+          {briefs.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" dek={false} date={false} sizes="(min-width: 72rem) 22vw, 100vw" />)}
         </aside>
       </section>
 
@@ -97,7 +101,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
               <h3 className="special__title"><Link href={href.article(locale, special.slug)}>{special.title[locale]}</Link></h3>
               <p className="special__dek">{special.dek[locale]}</p>
               {specialLead ? <p className="special__excerpt">{specialLead.text}</p> : null}
-              <Meta article={special} locale={locale} t={t} section="link" />
+              <Meta article={special} locale={locale} t={t} date={false} section="link" />
               <Link href={href.article(locale, special.slug)} className="text-link">{t.portal.readMore}</Link>
             </div>
           </article>
@@ -110,7 +114,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
           <div className="container">
             <BandHead id="power-title" title={power.title[locale]} more={href.section(locale, power.link)} moreLabel={t.portal.seeAll} />
             <div className="columns-ruled">
-              {powerStories.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" image={false} />)}
+              {powerStories.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
             </div>
           </div>
         </section>
@@ -121,11 +125,11 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
         <section className="container band mixed" aria-labelledby="more-title">
           <BandHead id="more-title" title={t.portal.moreNews} more={href.latest(locale)} moreLabel={t.portal.seeAll} />
           <div className="mixed__grid">
-            {bandA ? <div className="mixed__a"><Card article={bandA} locale={locale} t={t} variant="secondary" headingLevel={3} sizes="(min-width: 64rem) 42vw, 100vw" /></div> : null}
+            {bandA ? <div className="mixed__a"><Card article={bandA} locale={locale} t={t} variant="secondary" date={false} sizes="(min-width: 64rem) 42vw, 100vw" /></div> : null}
             <div className="mixed__list">
-              {bandList.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek={false} image={false} />)}
+              {bandList.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
             </div>
-            {bandB ? <div className="mixed__b"><Card article={bandB} locale={locale} t={t} variant="secondary" dek={false} sizes="(min-width: 64rem) 25vw, 100vw" /></div> : null}
+            {bandB.length ? <div className="mixed__b">{bandB.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" dek={false} date={false} sizes="(min-width: 64rem) 25vw, 100vw" />)}</div> : null}
           </div>
         </section>
       ) : null}
@@ -153,7 +157,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
       ) : null}
 
       {/* VI — Archive and season */}
-      <section className="container band archive-season" aria-label={`${t.portal.archiveTitle} · ${t.calendarTitle}`}>
+      <section className="container band archive-season" aria-label={`${t.portal.archiveTitle}, ${t.calendarTitle}`}>
         <div className="archive-season__archive">
           <BandHead id="archive-title" title={t.portal.archiveTitle} more={href.heritage(locale)} moreLabel={t.portal.archiveCta} />
           <ol className="years">
@@ -177,7 +181,7 @@ export default async function FrontPage({ params }: PageProps<"/[locale]">) {
               <li key={c.id} className="season__item">
                 <span className="season__month">{t.months[c.month - 1]}</span>
                 <span className="season__name">{c.name[locale]}</span>
-                <span className="season__city">{c.city[locale]} · {c.domain[locale]}</span>
+                <span className="season__city">{c.city[locale]}</span>
               </li>
             ))}
           </ul>

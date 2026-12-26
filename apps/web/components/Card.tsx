@@ -16,10 +16,9 @@ export function SectionTag({ article, locale }: { article: EditionArticle; local
 export function Meta({ article, locale, t, date = true, section }: { article: EditionArticle; locale: Locale; t: Dictionary; date?: boolean; section?: "link" | "opinion" }) {
   return (
     <p className="meta">
-      {section === "link" ? <><SectionTag article={article} locale={locale} /><span aria-hidden="true" className="meta__sep">·</span></> : null}
-      {section === "opinion" ? <><span className="tag tag--static">{t.opinion}</span><span aria-hidden="true" className="meta__sep">·</span></> : null}
-      <span className="meta__by">{article.byline[locale]}</span>
-      {date ? <><span aria-hidden="true" className="meta__sep">·</span><time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time></> : null}
+      {section === "link" ? <SectionTag article={article} locale={locale} /> : null}
+      {section === "opinion" ? <span className="tag tag--static">{t.opinion}</span> : null}
+      {date ? <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time> : null}
       {article.origin === "automated" ? <span className="meta__ai" title={t.portal.automatedTagTitle}>{t.portal.automatedTag}</span> : null}
     </p>
   );
@@ -32,10 +31,10 @@ type Variant = "lead" | "feature" | "secondary" | "headline" | "compact" | "opin
  * not from a uniform card: headline-only items, secondary stories, a horizontal feature,
  * the lead story and opinion are deliberately different.
  */
-export function Card({ article, locale, t, variant, headingLevel = 3, image = true, dek = true, sizes, priority = false }: {
+export function Card({ article, locale, t, variant, headingLevel = 3, image = true, dek = variant !== "headline", date = variant !== "opinion" && variant !== "compact", sizes, priority = false }: {
   article: EditionArticle; locale: Locale; t: Dictionary; variant: Variant; headingLevel?: 2 | 3;
   /** Show the photograph when the story has one. */
-  image?: boolean; dek?: boolean; sizes?: string; priority?: boolean;
+  image?: boolean; dek?: boolean; date?: boolean; sizes?: string; priority?: boolean;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const link = href.article(locale, article.slug);
@@ -51,8 +50,8 @@ export function Card({ article, locale, t, variant, headingLevel = 3, image = tr
       ) : null}
       <div className="story__text">
         <H className="story__title"><Link href={link}>{article.title[locale]}</Link></H>
-        {dek && variant !== "headline" && variant !== "compact" ? <p className="story__dek">{article.dek[locale]}</p> : null}
-        <Meta article={article} locale={locale} t={t} date={variant !== "opinion" && variant !== "compact"} section={variant === "opinion" ? "opinion" : "link"} />
+        {dek && variant !== "compact" ? <p className="story__dek">{article.dek[locale]}</p> : null}
+        <Meta article={article} locale={locale} t={t} date={date} section={variant === "opinion" ? "opinion" : "link"} />
       </div>
     </article>
   );
@@ -63,7 +62,7 @@ export function BandHead({ id, title, more, moreLabel }: { id: string; title: st
   return (
     <header className="band-title">
       <h2 id={id} className="band-title__text">{title}</h2>
-      {more && moreLabel ? <Link href={more} className="band-title__more">{moreLabel} <span aria-hidden="true">→</span></Link> : null}
+      {more && moreLabel ? <Link href={more} className="band-title__more">{moreLabel}</Link> : null}
     </header>
   );
 }

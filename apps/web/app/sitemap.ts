@@ -20,6 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { live } = await getEdition();
   return [
     ...entry(href.home, EDITION.date, 1),
+    ...entry(href.latest, EDITION.date, 0.9),
+    ...entry(href.edition, EDITION.date, 0.7),
+    ...entry(href.newsletter, EDITION.date, 0.6),
+    ...entry(href.credits, EDITION.date, 0.2),
     ...entry(href.heritage, EDITION.date, 0.8),
     ...entry(href.calendar, EDITION.date, 0.6),
     ...entry(href.about, EDITION.date, 0.5),

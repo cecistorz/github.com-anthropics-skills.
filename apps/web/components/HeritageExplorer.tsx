@@ -72,7 +72,7 @@ export function HeritageExplorer({ items, categories, eras, labels }: { items: H
           <header className="chapter-head">
             <p className="chapter-head__num" aria-hidden="true">{g.era.numeral}</p>
             <div className="chapter-head__text">
-              <p className="label label--accent">{labels.chapter} {g.era.numeral} · {g.era.span}</p>
+              <p className="label label--accent">{labels.chapter} {g.era.numeral}, {g.era.span}</p>
               <h2 id={`era-${g.era.id}`} className="heritage__era-title">{g.era.label}</h2>
               <p className="chapter-head__essay">{g.era.essay}</p>
             </div>
@@ -84,9 +84,8 @@ export function HeritageExplorer({ items, categories, eras, labels }: { items: H
                 <div className="timeline__body">
                   <p className="timeline__meta">
                     <span className="timeline__cat">{m.categoryLabel}</span>
-                    <span aria-hidden="true" className="sep">·</span>
                     <span>{m.place}</span>
-                    {m.dateLabel ? (<><span aria-hidden="true" className="sep">·</span><span>{m.dateLabel}</span></>) : null}
+                    {m.dateLabel ? <span>{m.dateLabel}</span> : null}
                   </p>
                   <h3 className="timeline__title">{m.title}</h3>
                   <p className="timeline__text">{m.text}</p>

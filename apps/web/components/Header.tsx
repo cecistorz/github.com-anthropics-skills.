@@ -67,6 +67,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
               <p className="menu__heading">{t.portal.house}</p>
               <ul className="menu__house">
                 <li><Link href={href.latest(locale)}>{t.portal.latest}</Link></li>
+                <li><Link href={href.edition(locale)}>{t.paper.title}</Link></li>
                 <li><Link href={href.heritage(locale)}>{t.nav.heritage}</Link></li>
                 <li><Link href={href.calendar(locale)}>{t.nav.calendar}</Link></li>
                 <li><Link href={href.newsletter(locale)}>{t.newsletter.nav}</Link></li>
@@ -81,6 +82,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
         </div>
         <div className="masthead__utility-end">
           <SearchForm id="header-q" label={t.portal.searchLabel} placeholder={t.portal.searchPlaceholder} action={href.search(locale)} className="search-field masthead__search" />
+          <Link href={href.edition(locale)} className="masthead__link">{t.paper.nav}</Link>
           <Link href={href.newsletter(locale)} className="masthead__link">{t.newsletter.nav}</Link>
           <LocaleSwitch locale={locale} label={t.language.switchTo} short={t.language.short} />
           <ThemeToggle toDark={t.theme.toDark} toLight={t.theme.toLight} />

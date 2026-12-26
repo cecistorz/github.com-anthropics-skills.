@@ -24,7 +24,7 @@ type Props = {
 /** Taller than wide by a clear margin: such pictures should be framed upright, not cropped to a band. */
 export const isUpright = (image: ArticleImage) => image.height > image.width * 1.1;
 
-const creditLine = (image: ArticleImage, locale: Locale) => `${locale === "pt" ? "Imagem" : "Image"}: ${image.credit} · ${image.license[locale]}`;
+const creditLine = (image: ArticleImage, locale: Locale) => `${locale === "pt" ? "Imagem" : "Image"}: ${image.credit}, ${image.license[locale]}`;
 
 /**
  * An editorial photograph or historical work, responsive (AVIF/WebP) and framed on its focal point.

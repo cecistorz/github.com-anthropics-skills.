@@ -76,7 +76,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
         ))}
       </nav>
       <p className="cal-download"><a href={`${base}/temporada.ics`} download className="cal-entry__ics">{t.calendar.downloadAll}</a> <span className="meta">{t.calendar.downloadHint}</span></p>
-      <p className="filters__count meta" aria-live="polite">{t.calendar.count(shown.length)} · {t.calendar.datedCount(shown.filter((c) => c.next).length)}</p>
+      <p className="filters__count meta" aria-live="polite">{t.calendar.count(shown.length)}, {t.calendar.datedCount(shown.filter((c) => c.next).length)}</p>
 
       <ol className="calendar">
         {months.map(({ m, entries }) => (
@@ -91,17 +91,17 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
                   <li key={c.id} className="cal-entry">
                     <p className="cal-entry__kind">{c.domain[locale]}</p>
                     <p className="calendar__event">{c.name[locale]}</p>
-                    <p className="calendar__meta">{c.city[locale]} · {c.country[locale]}</p>
+                    <p className="calendar__meta">{c.city[locale]}, {c.country[locale]}</p>
                     <p className="cal-entry__about">{c.about[locale]}</p>
                     {c.next ? (
                       <p className="cal-entry__date">
                         <time dateTime={c.next.start}>{formatDateRange(c.next.start, c.next.end, locale)}</time>
-                        <span className="cal-entry__source"> · {t.calendar.source} <a href={c.next.source} rel="noopener noreferrer" target="_blank">{c.next.sourceName}</a></span>
+                        <span className="cal-entry__source"> {t.calendar.source} <a href={c.next.source} rel="noopener noreferrer" target="_blank">{c.next.sourceName}</a></span>
                       </p>
                     ) : c.note[locale] !== t.calendar.defaultNote ? <p className="cal-entry__note">{c.note[locale]}</p> : null}
                     <p className="cal-entry__actions">
                       {isExportable(c) ? <a href={`${base}/${c.id}.ics`} className="cal-entry__ics" download>{t.calendar.addToCalendar}</a> : null}
-                      {c.story ? <Link href={href.article(locale, c.story)} className="cal-entry__story">{t.calendar.readStory} <span aria-hidden="true">→</span></Link> : null}
+                      {c.story ? <Link href={href.article(locale, c.story)} className="cal-entry__story">{t.calendar.readStory}</Link> : null}
                     </p>
                   </li>
                 ))}

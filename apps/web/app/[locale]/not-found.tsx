@@ -6,8 +6,8 @@ export default function NotFound() {
     <section className="page-shell not-found">
       <h1 className="page-title">Página não encontrada <span className="not-found__alt" lang="en">Page not found</span></h1>
       <p className="label label--accent">404</p>
-      <p className="page-intro">O endereço não existe ou foi movido. · <span lang="en">The address does not exist or has moved.</span></p>
-      <p><Link href="/pt" className="text-link">Primeira página</Link> · <Link href="/en" className="text-link" lang="en">Front page</Link></p>
+      <p className="page-intro">O endereço não existe ou foi movido. <span lang="en">The address does not exist or has moved.</span></p>
+      <p><Link href="/pt" className="text-link">Primeira página</Link> <Link href="/en" className="text-link" lang="en">Front page</Link></p>
     </section>
   );
 }

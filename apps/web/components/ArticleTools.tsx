@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Locale } from "@hlj/content";
+import { ListenButton } from "./ListenButton";
 import { readLibrary, subscribeLibrary, writeLibrary } from "@/lib/library";
 
-type Labels = { save: string; saved: string; share: string; linkCopied: string; readingMode: string; exitReadingMode: string };
+type Labels = { save: string; saved: string; share: string; linkCopied: string; readingMode: string; exitReadingMode: string; listen: string; pause: string; resume: string };
 
-export function ArticleTools({ slug, title, labels }: { slug: string; title: string; labels: Labels }) {
+export function ArticleTools({ locale, slug, title, labels }: { locale: Locale; slug: string; title: string; labels: Labels }) {
   const [saved, setSaved] = useState(false);
   const [reading, setReading] = useState(false);
   const [status, setStatus] = useState("");
@@ -58,6 +60,7 @@ export function ArticleTools({ slug, title, labels }: { slug: string; title: str
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M1.5 3h5a1.5 1.5 0 0 1 1.5 1.5V14a1.5 1.5 0 0 0-1.5-1.5h-5ZM14.5 3h-5A1.5 1.5 0 0 0 8 4.5V14a1.5 1.5 0 0 1 1.5-1.5h5Z" /></svg>
         <span>{reading ? labels.exitReadingMode : labels.readingMode}</span>
       </button>
+      <ListenButton locale={locale} labels={labels} />
       <span className="tool-status" role="status" aria-live="polite">{status}</span>
     </div>
   );

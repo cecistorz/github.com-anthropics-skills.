@@ -174,7 +174,7 @@
 @media (min-width: 72rem) { .timeline__item { grid-template-columns: 14rem minmax(0, 46rem); } }
 .timeline__year { font: 400 var(--step-4) / 0.95 var(--font-display); color: var(--accent-ink); font-variant-numeric: lining-nums; }
 .timeline__meta { font: 500 0.85rem / 1.5 var(--font-ui); letter-spacing: 0.01em; color: var(--ink-muted); }
-.timeline__meta .sep { margin-inline: 0.4em; }
+.timeline__meta { display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
 .timeline__cat { color: var(--ink); }
 .timeline__title { font: 500 var(--step-2) / 1.15 var(--font-display); margin-block: 0.35rem 0.45rem; }
 .timeline__text { color: var(--ink-soft); max-width: var(--measure); }
@@ -208,7 +208,7 @@
 .cal-entry__ics { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 0.7rem; border: 1px solid var(--rule-strong); border-radius: 2px; font: 600 0.7rem / 1 var(--font-ui); letter-spacing: 0.01em; color: var(--ink); text-decoration: none; }
 .cal-entry__ics:hover { background: var(--ink); color: var(--surface); }
 .cal-download { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: var(--space-s); }
-.cal-entry__story { justify-self: start; font: 500 0.88rem / 1.2 var(--font-ui); letter-spacing: 0.01em; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 2px; }
+.cal-entry__story { display: inline-flex; align-items: center; min-height: 1.5rem; justify-self: start; font: 500 0.88rem / 1.2 var(--font-ui); letter-spacing: 0.01em; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 2px; }
 .cal-entry__story:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
 .cal-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-block: var(--space-s) 0; }
 .cal-filters__chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border: 1px solid var(--rule); border-radius: 2px; font: 500 0.78rem / 1 var(--font-ui); color: var(--ink); text-decoration: none; transition: border-color 150ms ease, background-color 150ms ease; }

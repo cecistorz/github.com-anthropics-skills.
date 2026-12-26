@@ -23,6 +23,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
           <h2 className="site-footer__heading">{t.portal.house}</h2>
           <ul>
             <li><Link href={href.latest(locale)}>{t.portal.latest}</Link></li>
+            <li><Link href={href.edition(locale)}>{t.paper.title}</Link></li>
             <li><Link href={href.newsletter(locale)}>{t.newsletter.nav}</Link></li>
             <li><Link href={href.heritage(locale)}>{t.nav.heritage}</Link></li>
             <li><Link href={href.calendar(locale)}>{t.nav.calendar}</Link></li>

@@ -21,6 +21,7 @@ export const href = {
   feed: (l: Locale) => `/${l}/feed.xml`,
   latest: (l: Locale) => `/${l}/latest`,
   credits: (l: Locale) => `/${l}/credits`,
+  edition: (l: Locale) => `/${l}/edition`,
   newsletter: (l: Locale) => `/${l}/newsletter`,
 };
 
