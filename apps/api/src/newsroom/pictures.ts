@@ -22,7 +22,7 @@ export function licenceLabel(short: string): { pt: string; en: string } {
   const s = short.trim();
   if (/^cc0/i.test(s)) return { pt: "CC0 (domínio público)", en: "CC0 (public domain)" };
   if (/^(public domain|pd\b|pd-)/i.test(s)) return { pt: "Domínio público", en: "Public domain" };
-  const cc = s.replace(/^cc[ -]/i, "CC ").toUpperCase().replace(/^CC BY-SA /, "CC BY-SA ").replace(/^CC BY /, "CC BY ");
+  const cc = s.replace(/^cc[ -]/i, "CC ").toUpperCase();
   return { pt: cc, en: cc };
 }
 

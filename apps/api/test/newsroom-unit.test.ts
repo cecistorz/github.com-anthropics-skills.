@@ -5,7 +5,7 @@ import { DOMAINS, domainFor } from "../src/newsroom/domains.js";
 import { renderEditionEmail } from "../src/newsletter/templates.js";
 import { upcomingSeason } from "../src/newsletter/season.js";
 import { unsubscribeToken, verifyUnsubscribeToken } from "../src/newsletter/tokens.js";
-import { acceptable } from "../src/newsroom/commons.js";
+import { acceptable, plain } from "../src/newsroom/commons.js";
 import { emailImageUrl } from "../src/newsroom/dispatch.service.js";
 import { PictureDesk, licenceLabel } from "../src/newsroom/pictures.js";
 import { candidate, dossierFor, draftFor, evidenceFor, FakeLibrary, FakeModel, goodChoice } from "./newsroom-fakes.js";
@@ -143,6 +143,17 @@ describe("picture desk", () => {
     expect(licenceLabel("cc by-sa 3.0").en).toBe("CC BY-SA 3.0");
     expect(emailImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/3840px-X.jpg", "https://j.example")).toBe("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/1280px-X.jpg");
     expect(emailImageUrl("/images/stories/x.jpg", "https://j.example")).toBe("https://j.example/_next/image?url=%2Fimages%2Fstories%2Fx.jpg&w=1200&q=75");
+  });
+});
+
+describe("Commons metadata", () => {
+  it("decodes each HTML entity once", () => {
+    expect(plain("<b>Fish &amp; Co.</b> &lt;1900&gt;")).toBe("Fish & Co. <1900>");
+    expect(plain("&amp;lt;b&amp;gt; &amp;quot;x&amp;quot;")).toBe("&lt;b&gt; &quot;x&quot;");
+  });
+  it("writes Creative Commons labels in one form", () => {
+    expect(licenceLabel("cc-by-sa 4.0").en).toBe("CC BY-SA 4.0");
+    expect(licenceLabel("cc by 2.0").pt).toBe("CC BY 2.0");
   });
 });
 
