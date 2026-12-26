@@ -4,8 +4,9 @@ Simulated buyers only: they surface objections, they do not predict conversion. 
 
 | Run | Pitch | Buyers answered | Buy |
 | --- | --- | ---: | ---: |
-| v1 | [pitch.md](pitch.md): R$ 39/month or R$ 390/year, institutional bylines | 30 of 100 dealt | 0 |
+| v1 | [pitch-v1.md](pitch-v1.md): R$ 39/month or R$ 390/year, institutional bylines | 30 of 100 dealt | 0 |
 | v2 | [pitch-v2.md](pitch-v2.md): v1 + first 30 days free, one-click online cancellation, published no-paid-content and disclosure policy | 10 of 20 dealt | 0 |
+| v3 | [pitch.md](pitch.md): the [offer.md](offer.md) stack (free Morning Brief, named contributors announced before opening, refund, founding price) | 10 of 10 | 0 (8 of 10 would take the free Brief) |
 
 Both runs were stopped early because every answer repeated the same reasons. The remaining briefs are in `panel/briefs/` and `panel-v2/briefs/` and can still be run.
 

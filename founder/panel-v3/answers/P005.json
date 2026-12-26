@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I don't see a single name I know, and the paid part doesn't even exist until the contributors are announced, so there is nothing for me to pay for yet. I'd maybe glance at the free Morning Brief on my phone and see whether it's any good.",
+  "objection": "Who writes this? Until I see the names and read their work, it could be anyone rewriting press releases from the maisons.",
+  "would_change_my_mind": "Named specialists I recognise or can verify, with a few weeks of their members-only stories showing real reporting, available under the 30-day free trial with no card.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 49,
+  "price_too_expensive": 89
+}

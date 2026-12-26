@@ -1,6 +1,6 @@
-High Luxury Journal, a new digital newspaper of the high-luxury world, in Portuguese and English: watchmaking, jewellery, haute couture, art, residences, yachts, cars, travel and heritage.
-Most stories are free to read. The Inner Circle membership unlocks the full text of the members-only stories.
-Price: R$ 39 per month or R$ 390 per year, cancel online at any time.
-Stories carry institutional bylines (no named writers yet); the journal states it never invents facts, quotes or sources and publishes corrections openly.
-Free with or without membership: a Heritage Archive of 78 milestones of the luxury world, from 1570 to 2022.
-Read on the website, on any device. Membership is not open yet: this is the planned offer.
+High Luxury Journal, a digital newspaper of the high-luxury world in Portuguese and English, with a focus on Brazil: watchmaking, jewellery, art and the business of the maisons.
+Free for everyone: the site and The Morning Brief, a weekday email of launches, appointments and market moves.
+The Inner Circle (planned, opens only after its contributors are announced): members-only reporting signed by named specialist contributors in watchmaking, jewellery and art, at least three new members-only stories a week, plus the full Heritage Archive.
+Price: R$ 39 per month or R$ 390 per year. Founding members who join in the first 30 days pay R$ 290 for the first year.
+Try it free for 30 days with no card. If you pay and it is not for you, a full refund within 30 days, and cancellation online in one click.
+Published policy: no paid brand content; any trip, loan or gift from a brand is disclosed on the story; corrections are public.

@@ -1,0 +1,96 @@
+{
+ "n": 10,
+ "seed": 645916,
+ "customer": {
+  "business": "High Luxury Journal: a bilingual (Portuguese/English) digital newspaper of the high-luxury world, with a paid membership, The Inner Circle",
+  "target": "Brazilian adults who already follow fine watchmaking, jewellery, fashion, art, travel, yachts or cars and read luxury coverage online at least weekly",
+  "where": "Brazil, online (all incomes below are in Brazilian reais, R$, per year)",
+  "age": [
+   28,
+   65
+  ],
+  "segments": [
+   {
+    "name": "Affluent professional (income in R$)",
+    "share": 0.45,
+    "income": [
+     300000,
+     800000
+    ]
+   },
+   {
+    "name": "High-net-worth executive or business owner (income in R$)",
+    "share": 0.3,
+    "income": [
+     800000,
+     3000000
+    ]
+   },
+   {
+    "name": "Luxury-industry professional: brand, retail, PR, design (income in R$)",
+    "share": 0.15,
+    "income": [
+     120000,
+     400000
+    ]
+   },
+   {
+    "name": "Aspirational enthusiast (income in R$)",
+    "share": 0.1,
+    "income": [
+     80000,
+     250000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Already pays for a business title",
+    "share": 0.2,
+    "how": "Subscribes to a business publication and reads its luxury or lifestyle section; would not add a second subscription lightly."
+   },
+   {
+    "name": "Free-content reader",
+    "share": 0.2,
+    "how": "Reads luxury news on free sites, brand newsletters and Instagram; has never paid for luxury journalism."
+   },
+   {
+    "name": "Collector or specialist",
+    "share": 0.15,
+    "how": "Deep in one category (watches, art, cars); follows specialist English-language titles and forums."
+   },
+   {
+    "name": "Print and magazine loyalist",
+    "share": 0.15,
+    "how": "Buys or subscribes to glossy luxury and fashion magazines; values the object and the brand name."
+   },
+   {
+    "name": "Professional need",
+    "share": 0.15,
+    "how": "Reads for work: needs to know launches, people and market moves; the company may pay."
+   },
+   {
+    "name": "Cautious with subscriptions",
+    "share": 0.15,
+    "how": "Has been burned by hard-to-cancel subscriptions and unexpected charges; checks cancellation terms first."
+   }
+  ],
+  "objections": [
+   "I already get luxury news for free on Instagram and brand sites",
+   "Who writes this? I don't see any names I know",
+   "Is this independent journalism or paid brand content?",
+   "I already pay for a business magazine that covers luxury",
+   "Will it be hard to cancel, like other Brazilian subscriptions?",
+   "A new title with 15 stories: will there be enough to read every week?",
+   "I read the best coverage in English anyway"
+  ],
+  "habits": [
+   "you read the news on your phone before work",
+   "you travel abroad a few times a year",
+   "you follow several watch and fashion accounts on Instagram",
+   "you read a weekend magazine with coffee on Saturdays",
+   "you switch between Portuguese and English sources without thinking"
+  ]
+ },
+ "pitch": "High Luxury Journal, a digital newspaper of the high-luxury world in Portuguese and English, with a focus on Brazil: watchmaking, jewellery, art and the business of the maisons.\nFree for everyone: the site and The Morning Brief, a weekday email of launches, appointments and market moves.\nThe Inner Circle (planned, opens only after its contributors are announced): members-only reporting signed by named specialist contributors in watchmaking, jewellery and art, at least three new members-only stories a week, plus the full Heritage Archive.\nPrice: R$ 39 per month or R$ 390 per year. Founding members who join in the first 30 days pay R$ 290 for the first year.\nTry it free for 30 days with no card. If you pay and it is not for you, a full refund within 30 days, and cancellation online in one click.\nPublished policy: no paid brand content; any trip, loan or gift from a brand is disclosed on the story; corrections are public."
+}
