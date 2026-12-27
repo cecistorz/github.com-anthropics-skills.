@@ -16,6 +16,7 @@ import { StudioModule } from "./studio/studio.module.js";
 @Module({})
 export class AppModule implements NestModule {
   static forRoot(env: Env, overrides: { mailer?: Mailer } = {}): DynamicModule {
+    const newsletter = NewsletterModule.register(overrides.mailer);
     return {
       module: AppModule,
       global: true,
@@ -24,8 +25,8 @@ export class AppModule implements NestModule {
         // storage and keep edge rate limiting at the CDN/WAF (see docs/architecture.md).
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }]),
         DatabaseModule,
-        StudioModule,
-        NewsletterModule.register(overrides.mailer),
+        StudioModule.register(newsletter),
+        newsletter,
       ],
       controllers: [HealthController, EditorialController, HeritageController],
       providers: [

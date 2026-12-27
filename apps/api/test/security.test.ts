@@ -6,6 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/bootstrap.js";
 import { loadEnv } from "../src/config/env.js";
+import { MemoryMailer } from "../src/newsletter/mailer.js";
 import { runMigrations } from "../src/database/migrate.js";
 import * as schema from "../src/database/schema.js";
 import { seed } from "../src/database/seed.js";
@@ -21,6 +22,7 @@ const body = (w: string) => Array.from({ length: 45 }, () => w).join(" ");
 suite("security review regressions", () => {
   let app: INestApplication;
   let pool: pg.Pool;
+  const mailer = new MemoryMailer();
   const http = () => request(app.getHttpServer());
   const login = (email: string, password = PASSWORD, totp?: string) =>
     http().post("/v1/studio/auth/login").set("x-hlj-studio", "1").send({ email, password, ...(totp ? { totp } : {}) });
@@ -47,8 +49,8 @@ suite("security review regressions", () => {
       await createUser(db, { email: `${name}@example.org`, displayName: name, roles: [role], password: PASSWORD });
     }
     app = await createApp(
-      loadEnv({ NODE_ENV: "test", DATABASE_URL: url, STUDIO_SECRET_KEY: randomBytes(32).toString("base64"), RATE_LIMIT_PER_MINUTE: "1000", STUDIO_LOGIN_RATE_PER_MINUTE: "1000" }),
-      { logger: false },
+      loadEnv({ NODE_ENV: "test", DATABASE_URL: url, STUDIO_SECRET_KEY: randomBytes(32).toString("base64"), RATE_LIMIT_PER_MINUTE: "1000", STUDIO_LOGIN_RATE_PER_MINUTE: "1000", SECURITY_ALERT_EMAIL: "duty@example.org" }),
+      { logger: false, mailer },
     );
     await app.init();
   });
@@ -61,6 +63,8 @@ suite("security review regressions", () => {
     await Promise.all(Array.from({ length: 12 }, () => login("race@example.org", "wrong password here")));
     const { rows } = await pool.query("select locked_until > now() as locked from users where email = 'race@example.org'");
     expect(rows[0].locked).toBe(true);
+    expect(mailer.outbox[0]?.to).toBe("duty@example.org");
+    expect(JSON.stringify(mailer.outbox)).not.toContain("race@example.org");
   });
 
   it("accepts a one-time code only once, even in parallel", async () => {

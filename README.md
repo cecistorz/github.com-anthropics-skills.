@@ -142,6 +142,7 @@ pnpm build && pnpm test:e2e
 - [Arquitetura e roadmap](docs/architecture.md)
 - [Design system](docs/design-system.md)
 - [Threat model e riscos residuais](docs/threat-model.md)
+- [Plano de resposta a incidentes](docs/incident-response.md) e [conformidade](docs/compliance.md)
 - [Diretrizes editoriais](docs/editorial-guidelines.md)
 - [ADRs](docs/adr/)
 - [Solução de problemas](docs/troubleshooting.md)

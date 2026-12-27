@@ -3,6 +3,7 @@ import { and, desc, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { ENV, type Env } from "../config/env.js";
 import { DB, type Database } from "../database/database.module.js";
 import { sessions, users, type Role } from "../database/schema.js";
+import { MAILER, type Mailer } from "../newsletter/mailer.js";
 import { AuditService } from "./audit.service.js";
 import {
   DUMMY_HASH, decryptSecret, encryptSecret, hashPassword, needsRehash, newTotpSecret, passwordProblems, randomToken, sha256, verifyPassword, verifyTotp,
@@ -35,6 +36,7 @@ export class AuthService {
     @Inject(DB) private readonly db: Database,
     @Inject(ENV) private readonly env: Env,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(MAILER) private readonly mailer: Mailer,
   ) {
     credentialThrottle.limit = env.STUDIO_LOGIN_RATE_PER_MINUTE;
   }
@@ -100,6 +102,18 @@ export class AuthService {
     const lock = row?.failedAttempts === 0;
     this.logger.warn({ msg: "security_event", kind: lock ? "account_locked" : "login_failed", userId });
     await this.audit.record({ actorId: userId, action: lock ? "auth.locked" : "auth.failed", targetType: "user", targetId: userId });
+    if (lock) void this.alertLock();
+  }
+
+  /** Not awaited by the login: a slow mail server must not reveal that this attempt locked the account. */
+  private async alertLock() {
+    if (!this.env.SECURITY_ALERT_EMAIL || !this.mailer.configured) return;
+    const text = `Uma conta do Studio foi bloqueada por 15 minutos depois de ${MAX_FAILURES} senhas erradas. Se não foi alguém da redação, veja a auditoria no Studio e siga o plano em docs/incident-response.md.`;
+    try {
+      await this.mailer.send({ to: this.env.SECURITY_ALERT_EMAIL, subject: "Studio: conta bloqueada por senhas erradas", text, html: `<p>${text}</p>` });
+    } catch (err) {
+      this.logger.warn({ msg: "alert_send_failed", error: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   /** Resolves a session token to its user, enforcing absolute and idle expiry. */

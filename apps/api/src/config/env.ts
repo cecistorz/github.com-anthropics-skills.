@@ -52,6 +52,9 @@ const Shape = z.object({
   /** Where failures are reported (an editor's address). Optional. */
   NEWSROOM_ALERT_EMAIL: z.string().email().optional(),
 
+  /** Who is told when a Studio account is locked by wrong passwords. Optional; needs SMTP_URL and MAIL_FROM. */
+  SECURITY_ALERT_EMAIL: z.string().email().optional(),
+
   /* ---------- Newsletter ---------- */
   /** Public origin of the website, used in e-mail links (e.g. https://highluxuryjournal.com). */
   PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),

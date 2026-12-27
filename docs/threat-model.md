@@ -32,6 +32,8 @@ Escopo: site público (SSG/ISR), API pública somente leitura, Studio autenticad
 | Configuração insegura | Deploy | Env validado com Zod no boot; produção não sobe sem chave do Studio, origens https e, se houver revalidação, URL e segredo juntos; mensagens sem valores | Teste unitário |
 | Roubo de sessão do Studio | XSS, rede | Cookie `HttpOnly; SameSite=Strict`, em produção `__Host-hlj_studio` com `Secure`; só o sha256 do token é guardado; expiração absoluta (12 h) e por inatividade (2 h); revogação individual e "encerrar as outras"; troca de senha invalida as demais sessões; registro apagado 30 dias após o fim | Testes de integração |
 | Força bruta / credential stuffing | Login | scrypt; bloqueio após 5 falhas por 15 min, com contagem atômica (tentativas paralelas também contam); limite por cliente (`STUDIO_LOGIN_RATE_PER_MINUTE`); hash fictício contra enumeração por tempo; resposta idêntica para conta inexistente | Testes de integração |
+| Ataque de senha sem ninguém perceber | Login | E-mail para `SECURITY_ALERT_EMAIL` quando uma conta do Studio é bloqueada, sem dizer qual; envio fora da resposta, para o tempo não revelar o bloqueio | Teste de integração |
+| Perda do banco | Falha, exclusão, extorsão | Cópia diária cifrada (GPG, AES-256), aberta e lida antes de valer, 14 dias; restauração só em banco vazio (`apps/api/scripts/`) | Ida e volta executada em PostgreSQL 16 |
 | Conta privilegiada comprometida | Senha vazada | TOTP (RFC 6238) obrigatório para publicar, editar matéria já no ar, curar, gerir usuários e ler auditoria; segredo cifrado com AES-256-GCM; código aceito uma única vez, inclusive em paralelo; ativar o segundo fator pede a senha de novo | Testes unitários (vetores RFC) e de integração |
 | CSRF | Navegador | Cabeçalho `x-hlj-studio: 1` obrigatório + allowlist de `Origin`; API exposta no mesmo domínio por rewrite | Testes de integração |
 | Escalada de privilégio / BOLA | API do Studio | RBAC por permissão; colaborador só edita o próprio rascunho; proteção do último admin e contra autobloqueio | Testes de integração |
@@ -58,7 +60,7 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 3. **Sem WAF/anti-DDoS ainda.** Depende de contratação (Cloudflare recomendado).
 4. **Sem passkeys ainda.** O Studio usa senha + TOTP; WebAuthn é o próximo passo. O Inner Circle não aceita adesões nem pagamentos.
 5. **Sem DAST nem pentest**, que exigem um ambiente de staging autorizado.
-6. **Backups e DR** dependem do PostgreSQL gerenciado escolhido (PITR recomendado; restauração testada trimestralmente).
+6. **Backups** são cifrados e testados por `apps/api/scripts/backup.sh`, mas o agendamento diário, o disco separado e a guarda da senha dependem de quem opera. PITR do PostgreSQL gerenciado continua recomendado; restauração testada trimestralmente.
 7. **Bloqueio por conta pode ser usado para negar acesso** a um editor específico (5 tentativas erradas). Mitigação: limite por cliente e janela curta; caminho: rate limit na borda e passkeys.
 8. **Sessões e limites em memória/banco de uma única região.** Sem replicação, uma falha do PostgreSQL derruba o Studio (o site público continua servindo a última edição em cache).
 9. **Matéria automatizada sem revisão humana (decisão do publisher).** Um erro factual do modelo pode ser publicado e enviado por e-mail antes de qualquer pessoa ler. Mitigação: só URLs realmente acessadas na pesquisa contam como fonte; mínimo de duas fontes independentes; checagem de cópia; proibição de citações diretas; checagem de fatos independente; nada é publicado se uma etapa falhar; aviso de IA e fontes visíveis; correção pública pelo Studio. Risco que permanece: o verificador também é um modelo e pode aprovar um erro.
@@ -73,8 +75,6 @@ API: Helmet com CSP `default-src 'none'`, CORP same-site, sem `X-Powered-By`, `t
 - Webhooks de pagamento com verificação de assinatura, idempotência e outbox transacional.
 - LGPD/GDPR: base legal registrada, minimização, exportação e exclusão de dados, política de retenção.
 
-## Resposta a incidentes (resumo)
+## Resposta a incidentes
 
-Detectar (alertas de erro e anomalias de tráfego) → conter (revogar credenciais, bloquear na borda) →
-erradicar → recuperar (deploy anterior / restore) → comunicar (ANPD em até 3 dias úteis, Resolução CD/ANPD 15/2024, e autoridades europeias em até 72h, quando
-houver dados pessoais envolvidos) → post-mortem sem culpados.
+O passo a passo está em [incident-response.md](incident-response.md).
