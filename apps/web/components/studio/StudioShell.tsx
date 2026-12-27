@@ -60,6 +60,8 @@ export function StudioShell({ children }: { children: ReactNode }) {
   const explain = useCallback(
     (err: unknown) => {
       if (!(err instanceof StudioError)) return t.common.error;
+      if (err.code === "wrong_password") return t.common.wrongPassword;
+      if (err.code === "invalid_mfa_code") return t.login.invalidMfa;
       if (err.status === 401) {
         setPhase({ kind: "signed-out" });
         return t.common.sessionExpired;

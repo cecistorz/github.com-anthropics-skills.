@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
-  DUMMY_HASH, base32Decode, base32Encode, decryptSecret, encryptSecret, hashPassword, passwordProblems, signPayload, totpCode, totpStep, verifyPassword, verifyTotp,
+  DUMMY_HASH, base32Decode, base32Encode, decryptSecret, encryptSecret, hashPassword, needsRehash, passwordProblems, signPayload, totpCode, totpStep, verifyPassword, verifyTotp,
 } from "../src/studio/crypto.js";
 import { MFA_REQUIRED, can, permissionsOf } from "../src/studio/rbac.js";
 import { allowedActions, completenessProblems, resolveTransition } from "../src/studio/workflow.js";
@@ -11,9 +11,22 @@ describe("passwords", () => {
     const a = await hashPassword("correct horse battery");
     const b = await hashPassword("correct horse battery");
     expect(a).not.toBe(b);
-    expect(a.startsWith("scrypt$32768$8$1$")).toBe(true);
+    expect(a.startsWith("$argon2id$v=19$m=19456,t=2,p=1$")).toBe(true);
+    expect(needsRehash(a)).toBe(false);
     expect(await verifyPassword("correct horse battery", a)).toBe(true);
     expect(await verifyPassword("wrong horse battery", a)).toBe(false);
+  });
+  it("still verifies legacy scrypt hashes and flags them for an Argon2id rehash", async () => {
+    const { scryptSync } = await import("node:crypto");
+    const salt = randomBytes(16);
+    const hash = scryptSync("correct horse battery".normalize("NFKC"), salt, 64, { N: 2 ** 15, r: 8, p: 1, maxmem: 128 * 2 ** 15 * 8 * 2 });
+    const legacy = ["scrypt", 2 ** 15, 8, 1, salt.toString("base64url"), hash.toString("base64url")].join("$");
+    expect(await verifyPassword("correct horse battery", legacy)).toBe(true);
+    expect(await verifyPassword("wrong horse battery", legacy)).toBe(false);
+    expect(needsRehash(legacy)).toBe(true);
+  });
+  it("refuses Argon2 hashes with abusive cost parameters", async () => {
+    expect(await verifyPassword("x", "$argon2id$v=19$m=9999999,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")).toBe(false);
   });
   it("never matches the dummy hash and rejects malformed hashes", async () => {
     expect(await verifyPassword("anything", DUMMY_HASH)).toBe(false);

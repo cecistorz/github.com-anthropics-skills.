@@ -1,0 +1,35 @@
+/* Latest news and section fronts. */
+
+/* ---------- Latest news: a chronological archive ---------- */
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.25rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); }
+.filters__field { display: grid; gap: 0.35rem; }
+.filters__label { font: 500 0.85rem / 1.2 var(--font-ui); color: var(--ink-muted); }
+.filters select { min-width: 12rem; min-height: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); font: 400 0.9rem / 1 var(--font-ui); color: var(--ink); }
+.filters select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.filters__clear { align-self: center; font: 500 0.78rem / 1 var(--font-ui); color: var(--ink-muted); }
+.filters__count { margin-top: 0.9rem; }
+.day { margin-top: var(--space-l); }
+.day__date { padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule-strong); font: italic 500 1.2rem / 1.3 var(--font-display); }
+.day__list { list-style: none; }
+.entry { display: grid; gap: 1.25rem; padding: 1.3rem 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 40rem) { .entry--photo { grid-template-columns: minmax(0, 1fr) 13rem; } }
+.entry__text { display: grid; gap: 0.45rem; justify-items: start; }
+.entry__labels { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; align-items: center; }
+.entry__kind { font: 400 0.82rem / 1.2 var(--font-ui); color: var(--ink-muted); }
+.entry__title { font: 500 1.6rem / 1.12 var(--font-display); letter-spacing: -0.012em; text-wrap: balance; }
+.entry__title a { color: var(--ink); text-decoration: none; }
+.entry__title a:hover { color: var(--accent-ink); text-decoration: none; }
+.entry__dek { font: 400 1.02rem / 1.5 var(--font-serif); color: var(--ink-soft); max-width: 68ch; }
+
+/* ---------- Section front ---------- */
+.portal-head--section .portal-head__title { font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.6rem); }
+.section-front { display: grid; gap: var(--space-xl); }
+@media (min-width: 64rem) {
+  .section-front { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); gap: 2.5rem; }
+  .section-front__aside { padding-left: 2.5rem; border-left: 1px solid var(--rule); }
+}
+.section-front__aside > .story { padding-block: 0.9rem; border-bottom: 1px solid var(--rule); }
+.section-front__aside .story__title { font-size: 1.1rem; }
+.pair { display: grid; gap: 2rem; margin-top: var(--space-l); padding-top: var(--space-l); border-top: 1px solid var(--rule); }
+@media (min-width: 48rem) { .pair { grid-template-columns: 1fr 1fr; } }
+.section-front__main > .columns-ruled { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--rule); }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, sectionBySlug } from "@hlj/content";
 import { getEdition } from "@/lib/edition";
-import { LibraryList } from "@/components/LibraryList";
+import { LibraryList } from "@/components/story/LibraryList";
 import { getDictionary } from "@/lib/dictionary";
 import { alternates, href } from "@/lib/site";
 
@@ -30,8 +30,8 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
   return (
     <div className="page-shell library-page">
       <header className="page-head">
-        <p className="label label--accent">{t.library.kicker}</p>
         <h1 className="page-title page-title--display">{t.library.title}</h1>
+        <p className="label label--accent">{t.library.kicker}</p>
         <p className="page-intro">{t.library.intro}</p>
       </header>
       <LibraryList entries={entries} empty={t.library.empty} remove={t.library.remove} />

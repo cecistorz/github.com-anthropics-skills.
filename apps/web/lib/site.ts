@@ -16,7 +16,13 @@ export const href = {
   library: (l: Locale) => `/${l}/library`,
   search: (l: Locale) => `/${l}/search`,
   about: (l: Locale) => `/${l}/about`,
+  privacy: (l: Locale) => `/${l}/privacy`,
+  terms: (l: Locale) => `/${l}/terms`,
   feed: (l: Locale) => `/${l}/feed.xml`,
+  latest: (l: Locale) => `/${l}/latest`,
+  credits: (l: Locale) => `/${l}/credits`,
+  edition: (l: Locale) => `/${l}/edition`,
+  newsletter: (l: Locale) => `/${l}/newsletter`,
 };
 
 /** Canonical + hreflang alternates for a path that exists identically in every locale. */

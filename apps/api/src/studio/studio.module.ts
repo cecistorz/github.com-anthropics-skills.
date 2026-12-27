@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { type DynamicModule, Module } from "@nestjs/common";
 import { StudioArticlesService } from "./articles.service.js";
 import { AuditService } from "./audit.service.js";
 import { AuthService } from "./auth.service.js";
@@ -13,4 +13,9 @@ import { UsersService } from "./users.service.js";
   controllers: [StudioAuthController, StudioController],
   providers: [AuditService, AuthService, StudioGuard, StudioArticlesService, FrontPageService, UsersService, RevalidationService],
 })
-export class StudioModule {}
+export class StudioModule {
+  /** `mail` provides the MAILER used for security alerts. */
+  static register(mail: DynamicModule): DynamicModule {
+    return { module: StudioModule, imports: [mail] };
+  }
+}

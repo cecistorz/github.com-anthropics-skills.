@@ -1,0 +1,71 @@
+/* The paper edition: a newspaper to leaf through on screen and to print, one page per sheet.
+   Type inside a page is sized in cqi, so the page keeps its composition at any width. */
+.paper-page .page-head { margin-bottom: var(--space-l); }
+.paper { display: grid; gap: var(--space-m); }
+.paper__book { display: grid; gap: var(--space-l); max-width: 72rem; width: 100%; margin-inline: auto; }
+
+.sheet { position: relative; container-type: inline-size; aspect-ratio: 3 / 4.15; overflow: hidden; background: var(--surface-raised); color: var(--ink); }
+.sheet[hidden] { display: none; }
+.sheet__inner { position: absolute; inset: 0 0 7cqi; display: flex; flex-direction: column; gap: 2.2cqi; padding: 6.5cqi 6.5cqi 0; overflow: hidden; }
+.sheet__folio { position: absolute; inset: auto 6.5cqi 2.6cqi; display: flex; justify-content: space-between; padding-top: 1.2cqi; border-top: 1px solid var(--rule); font: 400 max(0.7rem, 2cqi) / 1.2 var(--font-ui); color: var(--ink-muted); }
+.sheet__brand { font: 500 9.7cqi / 1 var(--font-display); letter-spacing: -0.035em; text-align: center; white-space: nowrap; }
+.sheet__date { padding-block: 1.2cqi; border-block: 1px solid var(--rule-strong); font: 400 max(0.72rem, 2.3cqi) / 1.3 var(--font-ui); text-align: center; color: var(--ink-muted); }
+.sheet__date::first-letter { text-transform: uppercase; }
+.sheet__cover-photo { flex: 1 1 0; min-height: 0; }
+.sheet__cover-photo .photo__frame { height: 100%; aspect-ratio: auto !important; }
+.sheet__headline { font: 500 7.6cqi / 1.02 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
+.sheet--cover .sheet__headline { font-size: 9.4cqi; }
+.sheet__headline--opinion { font-style: italic; font-weight: 400; }
+.sheet__dek { font: 400 max(0.86rem, 3.1cqi) / 1.38 var(--font-serif); color: var(--ink-soft); }
+.sheet--cover .sheet__dek { padding-bottom: 2cqi; }
+.sheet__small { display: block; font: 400 max(0.72rem, 2.2cqi) / 1.4 var(--font-ui); color: var(--ink-muted); }
+.sheet__photo { flex: none; }
+.sheet__columns { flex: 1 1 0; min-height: 0; overflow: hidden; columns: 2; column-gap: 4cqi; column-fill: auto; font: 400 max(0.78rem, 2.45cqi) / 1.5 var(--font-serif); color: var(--ink-soft); mask-image: linear-gradient(#000 82%, transparent); }
+.sheet__columns p + p { margin-top: 1.4cqi; }
+.sheet__more { flex: none; padding-bottom: 1cqi; }
+.sheet__more a { display: inline-flex; align-items: center; min-height: 1.75rem; font: 500 max(0.82rem, 2.5cqi) / 1.2 var(--font-ui); color: var(--accent-ink); }
+.sheet__index, .sheet__list { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+.sheet__index li, .sheet__list li { flex: 1 1 0; display: grid; align-content: center; border-bottom: 1px solid var(--rule); }
+.sheet__index li:last-child, .sheet__list li:last-child { border-bottom: 0; }
+.sheet__index a { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqi; min-height: 1.5rem; font: 500 max(1rem, 3.7cqi) / 1.15 var(--font-display); color: var(--ink); text-decoration: none; }
+.sheet__index a:hover { color: var(--accent-ink); }
+.sheet__index-page { font-variant-numeric: lining-nums tabular-nums; }
+.sheet__list li { grid-template-columns: 24cqi 1fr; gap: 3cqi; align-items: baseline; font: 400 max(0.9rem, 3.1cqi) / 1.3 var(--font-serif); }
+.sheet__key { font: 500 max(1rem, 4.2cqi) / 1.1 var(--font-display); font-variant-numeric: lining-nums; }
+
+/* With JavaScript: a spread lying open, with the fold between the pages. */
+.paper[data-ready] .paper__book { position: relative; grid-template-columns: 1fr 1fr; gap: 0; perspective: 2600px; touch-action: pan-y; box-shadow: 0 1.6rem 2.6rem -1.7rem rgb(0 0 0 / 0.42); }
+.paper[data-ready] .sheet:nth-of-type(even)::after { background: linear-gradient(90deg, rgb(0 0 0 / 0.13), transparent 7%); }
+.paper[data-ready] .sheet:nth-of-type(odd)::after { background: linear-gradient(270deg, rgb(0 0 0 / 0.13), transparent 7%); }
+.paper[data-ready] .sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.leaf { position: absolute; top: 0; z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+.leaf__strip { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+/* will-change keeps every face on its own layer: without it Chrome drops the outer strips in the first frames. */
+.leaf__recto, .leaf__verso { will-change: transform; position: absolute; inset: 0 -0.5px; overflow: hidden; backface-visibility: hidden; background: var(--surface-raised); }
+.leaf__verso { transform: rotateY(180deg); }
+.leaf .sheet { position: absolute; top: 0; aspect-ratio: auto; }
+.leaf i { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+.paper__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; }
+.paper__bar[hidden], .paper__hint[hidden] { display: none; }
+.paper__bar .tool:disabled { opacity: 0.45; cursor: default; }
+.paper__where { min-width: 11rem; text-align: center; font: 400 0.95rem / 1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
+.paper__hint { text-align: center; font: 400 0.88rem / 1.4 var(--font-ui); color: var(--ink-muted); }
+
+@media (max-width: 55.99rem) {
+  .paper[data-ready] .paper__book { grid-template-columns: 1fr; max-width: 34rem; perspective: 1500px; overflow: clip; overflow-clip-margin: 2rem; }
+  .paper__bar { display: grid; grid-template-columns: 1fr 1fr; max-width: 34rem; width: 100%; margin-inline: auto; }
+  .paper__bar .tool { justify-content: center; }
+  .paper__where, .paper__bar .tool:last-child { grid-column: 1 / -1; }
+  .paper__where { grid-row: 1; }
+}
+
+@media print {
+  @page { size: A4; margin: 0; }
+  .paper-page { padding: 0; max-width: none; }
+  .paper, .paper[data-ready] .paper__book { display: block; max-width: none; box-shadow: none; perspective: none; }
+  .sheet, .sheet[hidden] { display: block; width: 210mm; height: 296mm; aspect-ratio: auto; break-after: page; break-inside: avoid; background: #fff; }
+  .sheet:last-of-type { break-after: auto; }
+  .sheet a { text-decoration: none; }
+  .paper[data-ready] .sheet::after { content: none; }
+}

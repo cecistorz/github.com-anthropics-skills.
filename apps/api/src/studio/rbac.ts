@@ -19,7 +19,7 @@ export const PERMISSIONS = {
 export type Permission = keyof typeof PERMISSIONS;
 
 /** Permissions that additionally require an enrolled second factor (TOTP). */
-export const MFA_REQUIRED: ReadonlySet<Permission> = new Set<Permission>(["article.publish", "frontpage.curate", "users.manage", "audit.read"]);
+export const MFA_REQUIRED: ReadonlySet<Permission> = new Set<Permission>(["article.publish", "article.edit_published", "frontpage.curate", "users.manage", "audit.read"]);
 
 export function can(roles: readonly Role[], perm: Permission): boolean {
   return (PERMISSIONS[perm] as readonly Role[]).some((r) => roles.includes(r));

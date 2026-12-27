@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { articles as content, milestones as contentMilestones, sections as contentSections } from "@hlj/content";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
@@ -21,7 +22,7 @@ export async function seed(databaseUrl: string) {
       for (const a of content) {
         const values = {
           slug: a.slug, sectionSlug: a.section, template: a.template, access: a.access, status: "published",
-          title: a.title, dek: a.dek, byline: a.byline, body: a.body, plate: a.plate, tags: a.tags,
+          title: a.title, dek: a.dek, byline: a.byline, body: a.body, plate: a.plate, tags: a.tags, image: a.image ?? null,
           publishedAt: new Date(`${a.publishedAt}T00:00:00Z`), updatedAt: new Date(`${a.updatedAt}T00:00:00Z`),
         };
         // Stories the newsroom has since edited in the Studio (version > 1) are left untouched.
@@ -42,7 +43,8 @@ export async function seed(databaseUrl: string) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run directly (pnpm db:…). pathToFileURL keeps the check correct on Windows too (file:///C:/…).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   seed(loadEnv().DATABASE_URL)
     .then(() => console.warn("seed complete"))
     .catch((err: unknown) => { console.error("seed failed:", err instanceof Error ? err.message : err); process.exit(1); });

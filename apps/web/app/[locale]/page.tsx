@@ -1,211 +1,203 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale, milestoneCategories, milestones, programmes, societyCalendar } from "@hlj/content";
-import { getEdition } from "@/lib/edition";
+import { isLocale, milestoneCategories, milestones, sectionBySlug, societyCalendar } from "@hlj/content";
+import { BandHead, Card, Meta } from "@/components/story/Card";
+import { DressWatch } from "@/components/newsletter/DressWatch";
+import { EditorialImage, isUpright } from "@/components/story/EditorialImage";
 import { JsonLd } from "@/components/JsonLd";
-import { Plate } from "@/components/Plate";
-import { Kicker, Story, StoryMeta } from "@/components/Story";
+import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { getDictionary } from "@/lib/dictionary";
-import { pad2 } from "@/lib/format";
+import { type EditionArticle, getEdition } from "@/lib/edition";
+import { newsletterEnabled } from "@/lib/newsletter";
+import { GROUPS } from "@/lib/portal";
 import { EDITION, SITE_URL, href } from "@/lib/site";
 
 export const revalidate = 300; // must be a literal; mirrors REVALIDATE_SECONDS
 
-/** Archive teaser: a fixed editorial selection spanning three centuries. */
-const ARCHIVE_PICKS = ["tourbillon-1801", "worth-1858", "ritz-1898", "new-look-1947", "royal-oak-1972"];
+/** Archive teaser: a fixed selection spanning three centuries. */
+const ARCHIVE_PICKS = ["tourbillon-1801", "worth-1858", "ritz-1898", "royal-oak-1972"];
 
+/**
+ * The front page as a newspaper composes it, on a 12-column grid:
+ *  I    the day's front: secondary news (type only) · the lead story · opinion and briefs
+ *  II   a special report, set horizontally with an excerpt
+ *  III  markets & power, type only (appears when there is coverage)
+ *  IV   a mixed band: a large picture story, a column of headlines, a second picture story
+ *  V    the index by section: newspaper-style columns of headlines
+ *  VI   archive and season, typographic
+ * Relevance decides size; not every story has a picture or a summary.
+ */
 export default async function FrontPage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
+  const { live, frontPage } = await getEdition();
 
-  const edition = await getEdition();
-  const { cover, leads, opinion, obsidian, longread, quiet } = edition.frontPage;
-  // The Legacy Series: the most recent live stories not already placed on the front page.
-  const placed = new Set([cover, ...leads, opinion, ...obsidian, longread, ...quiet].map((a) => a.slug));
-  const legacy = edition.live.filter((a) => !placed.has(a.slug)).slice(0, 5);
+  const used = new Set<string>();
+  const claim = (a: EditionArticle | undefined) => { if (a) used.add(a.slug); return a; };
+  const next = (pred: (a: EditionArticle) => boolean = () => true) => claim(live.find((a) => !used.has(a.slug) && pred(a)));
+  const takeN = (n: number, pred?: (a: EditionArticle) => boolean) => Array.from({ length: n }, () => next(pred)).filter((a) => a !== undefined);
+
+  const lead = claim(frontPage.cover)!;
+  const opinion = claim(live.find((a) => a.template === "opinion" && !used.has(a.slug)));
+  const special = next((a) => a.template === "longform" && Boolean(a.image));
+  const secondary = [...frontPage.leads.filter((a) => !used.has(a.slug)).map(claim), ...takeN(4)].filter((a) => a !== undefined).slice(0, 4);
+  const briefs = takeN(2, (a) => Boolean(a.image));
+  const underLead = takeN(2, (a) => Boolean(a.image && !isUpright(a.image)));
+  const power = GROUPS.find((g) => g.id === "power")!;
+  const powerStories = takeN(4, (a) => power.sections.includes(a.section));
+  const bandA = next((a) => Boolean(a.image && !isUpright(a.image)));
+  const bandList = takeN(3);
+  const bandB = takeN(2, (a) => Boolean(a.image));
+  const index = GROUPS.filter((g) => g.id !== "power")
+    .map((g) => ({ ...g, stories: live.filter((a) => g.sections.includes(a.section)).slice(0, 3) }))
+    .filter((g) => g.stories.length > 0);
+
   const picks = ARCHIVE_PICKS.map((id) => milestones.find((m) => m.id === id)).filter((m) => m !== undefined);
-
-  const editionMonth = Number(EDITION.date.slice(5, 7));
-  const upcoming = [0, 1, 2, 3]
-    .map((offset) => ((editionMonth - 1 + offset) % 12) + 1)
-    .flatMap((month) => societyCalendar.filter((c) => c.month === month))
-    .slice(0, 4);
-
-  const opinionQuote = opinion.blocks[locale].find((b) => b.type === "quote");
-  const longreadLead = longread.blocks[locale].find((b) => b.type === "paragraph");
+  const month = Number(EDITION.date.slice(5, 7));
+  // The season ahead: at most two events per month, so the strip spans more than the current month.
+  const upcoming = [0, 1, 2, 3].map((o) => ((month - 1 + o) % 12) + 1).flatMap((m) => societyCalendar.filter((c) => c.month === m).slice(0, 2)).slice(0, 4);
+  const specialLead = special?.blocks[locale].find((b) => b.type === "paragraph");
 
   return (
-    <>
+    <div className="front">
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: t.brand,
         url: `${SITE_URL}${href.home(locale)}`,
         inLanguage: locale === "pt" ? "pt-BR" : "en",
+        potentialAction: { "@type": "SearchAction", target: `${SITE_URL}${href.search(locale)}?q={search_term_string}`, "query-input": "required name=search_term_string" },
         publisher: { "@type": "NewsMediaOrganization", name: t.brand, url: SITE_URL, ethicsPolicy: `${SITE_URL}${href.about(locale)}`, correctionsPolicy: `${SITE_URL}${href.about(locale)}#corrections` },
       }} />
-      <h1 className="visually-hidden">{t.brand} — {t.launchEdition}</h1>
+      <h1 className="visually-hidden">{t.brand} — {t.tagline}</h1>
 
-      {/* I — Cover */}
-      <section className="front-cover page-grid" aria-label={t.cover}>
-        <Story article={cover} locale={locale} t={t} variant="cover" headingLevel={2} />
-      </section>
-
-      {/* II — Editor's selection: newspaper columns separated by hairlines */}
-      <section className="band band--leads" aria-labelledby="leads-title">
-        <header className="band-head">
-          <h2 id="leads-title" className="band-head__title">{t.leads}</h2>
-        </header>
-        <div className="columns-3">
-          {leads.map((a, i) => <Story key={a.slug} article={a} locale={locale} t={t} variant="column" index={i} />)}
-        </div>
-      </section>
-
-      {/* III — Opinion: typographic band, no picture */}
-      <section className="band band--opinion" aria-labelledby="opinion-title">
-        <div className="opinion-band">
-          <p className="label label--accent" id="opinion-title">{t.opinion}</p>
-          {opinionQuote ? <blockquote className="opinion-band__quote"><p>{opinionQuote.text}</p></blockquote> : null}
-          <h3 className="opinion-band__title"><Link href={href.article(locale, opinion.slug)}>{opinion.title[locale]}</Link></h3>
-          <p className="opinion-band__dek">{opinion.dek[locale]}</p>
-          <Link href={href.article(locale, opinion.slug)} className="text-link">{t.readOpinion}</Link>
-        </div>
-      </section>
-
-      {/* IV — Obsidian: Sea & Machine */}
-      <section className="band band--obsidian" data-atmosphere="obsidian" aria-labelledby="obsidian-title">
-        <div className="band__inner">
-          <header className="band-head band-head--split">
-            <h2 id="obsidian-title" className="band-head__title">{t.seaMachine}</h2>
-            <p className="band-head__dek">{t.seaMachineDek}</p>
-          </header>
-          <div className="obsidian-pair">
-            {obsidian.map((a, i) => <Story key={a.slug} article={a} locale={locale} t={t} variant="band" index={i} />)}
+      {/* I — The day's front */}
+      <section className="container front-top" aria-label={t.cover}>
+        <div className="front-top__lead">
+          <Card article={lead} locale={locale} t={t} variant="lead" headingLevel={2} priority sizes="(min-width: 72rem) 50vw, (min-width: 48rem) 66vw, 100vw" />
+          <div className="front-top__under">
+            {underLead.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" date={false} dek={false} sizes="(min-width: 72rem) 24vw, (min-width: 48rem) 50vw, 100vw" />)}
           </div>
         </div>
-      </section>
-
-      {/* V — From the archive */}
-      <section className="band band--archive" aria-labelledby="archive-title">
-        <header className="band-head band-head--split">
-          <h2 id="archive-title" className="band-head__title">{t.fromArchive}</h2>
-          <p className="band-head__dek">{t.fromArchiveDek}</p>
-        </header>
-        <ol className="archive-strip">
-          {picks.map((m) => (
-            <li key={m.id}>
-              <Link href={`${href.heritage(locale)}#${m.id}`} className="archive-strip__link">
-                <span className="archive-strip__year">{m.year}</span>
-                <span className="archive-strip__cat">{milestoneCategories[m.category][locale]}</span>
-                <span className="archive-strip__title">{m.title[locale]}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <p className="band__cta"><Link href={href.heritage(locale)} className="text-link">{t.openArchive}</Link></p>
-      </section>
-
-      {/* VI — The long read: a typographic spread */}
-      <section className="band band--longread" aria-labelledby="longread-title">
-        <div className="longread">
-          <div className="longread__plate">
-            <Plate motif={longread.plate.motif} tone={longread.plate.tone} label={longread.plate.caption[locale]} />
-          </div>
-          <div className="longread__text">
-            <p className="label label--accent">{t.longread}</p>
-            <Kicker article={longread} locale={locale} />
-            <h2 id="longread-title" className="longread__title"><Link href={href.article(locale, longread.slug)}>{longread.title[locale]}</Link></h2>
-            <p className="longread__dek">{longread.dek[locale]}</p>
-            {longreadLead ? <p className="longread__excerpt dropcap">{longreadLead.text}</p> : null}
-            <StoryMeta article={longread} locale={locale} t={t} />
-          </div>
+        <div className="front-top__news" aria-label={t.portal.highlights}>
+          {secondary.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
         </div>
+        <aside className="front-top__side" aria-label={t.portal.analysis}>
+          {opinion ? <Card article={opinion} locale={locale} t={t} variant="opinion" /> : null}
+          {briefs.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" dek={false} date={false} sizes="(min-width: 72rem) 22vw, 100vw" />)}
+        </aside>
       </section>
 
-      {/* VII — Quiet: places & tables */}
-      <section className="band band--quiet" data-atmosphere="quiet" aria-labelledby="quiet-title">
-        <div className="band__inner">
-          <header className="band-head">
-            <h2 id="quiet-title" className="band-head__title">{t.quiet}</h2>
-          </header>
-          <div className="quiet-pair">
-            {quiet.map((a) => <Story key={a.slug} article={a} locale={locale} t={t} variant="quiet" />)}
-          </div>
-        </div>
-      </section>
-
-      {/* VIII — The Legacy Series: reference reporting beyond today's front page */}
-      {legacy.length ? (
-        <section className="band band--legacy" aria-labelledby="legacy-title">
-          <header className="band-head band-head--split">
-            <h2 id="legacy-title" className="band-head__title">{t.legacy}</h2>
-            <p className="band-head__dek">{t.legacyDek}</p>
-          </header>
-          <ol className="legacy-list">
-            {legacy.map((a, i) => (
-              <li key={a.slug} className="legacy-list__item">
-                <span className="legacy-list__num" aria-hidden="true">{pad2(i + 1)}</span>
-                <div className="legacy-list__text">
-                  <Kicker article={a} locale={locale} />
-                  <h3 className="legacy-list__title"><Link href={href.article(locale, a.slug)}>{a.title[locale]}</Link></h3>
-                  <p className="legacy-list__dek">{a.dek[locale]}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      {/* II — Special report */}
+      {special?.image ? (
+        <section className="container band" aria-labelledby="special-title">
+          <BandHead id="special-title" title={t.portal.special} />
+          <article className={`special${isUpright(special.image) ? " special--upright" : ""}`}>
+            <div className="special__photo">
+              <EditorialImage href={href.article(locale, special.slug)} image={special.image} locale={locale} ratio={isUpright(special.image) ? "4 / 5" : "4 / 3"} sizes={isUpright(special.image) ? "(min-width: 64rem) 40vw, 100vw" : "(min-width: 64rem) 58vw, 100vw"} />
+            </div>
+            <div className="special__text">
+              <h3 className="special__title"><Link href={href.article(locale, special.slug)}>{special.title[locale]}</Link></h3>
+              <p className="special__dek">{special.dek[locale]}</p>
+              {specialLead ? <p className="special__excerpt">{specialLead.text}</p> : null}
+              <Meta article={special} locale={locale} t={t} date={false} section="link" />
+              <Link href={href.article(locale, special.slug)} className="text-link">{t.portal.readMore}</Link>
+            </div>
+          </article>
         </section>
       ) : null}
 
-      {/* IX — Calendar + programmes */}
-      <section className="band band--twin" aria-label={`${t.calendarTitle} · ${t.programmes}`}>
-        <div className="twin">
-          <div className="twin__calendar">
-            <header className="band-head">
-              <h2 className="band-head__title">{t.calendarTitle}</h2>
-              <p className="band-head__dek">{t.calendarDek}</p>
-            </header>
-            <ul className="mini-calendar">
-              {upcoming.map((c) => (
-                <li key={c.id}>
-                  <span className="mini-calendar__month">{t.months[c.month - 1]}</span>
-                  <span className="mini-calendar__name">{c.name[locale]}</span>
-                  <span className="mini-calendar__city">{c.city[locale]} · {c.domain[locale]}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="band__cta"><Link href={href.calendar(locale)} className="text-link">{t.fullCalendar}</Link></p>
+      {/* III — Markets & power (type only) */}
+      {powerStories.length ? (
+        <section className="band band--night" data-atmosphere="obsidian" aria-labelledby="power-title">
+          <div className="container">
+            <BandHead id="power-title" title={power.title[locale]} more={href.section(locale, power.link)} moreLabel={t.portal.seeAll} />
+            <div className="columns-ruled">
+              {powerStories.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
+            </div>
           </div>
-          <div className="twin__programmes">
-            <header className="band-head">
-              <h2 className="band-head__title">{t.programmes}</h2>
-              <p className="band-head__dek">{t.programmesDek}</p>
-            </header>
-            <ol className="programmes">
-              {programmes.map((p, i) => (
-                <li key={p.id}>
-                  <span className="programmes__num">{pad2(i + 1)}</span>
-                  <div>
-                    <h3 className="programmes__name">{p.name}</h3>
-                    <p className="programmes__desc">{p.description[locale]}</p>
-                    <p className="programmes__cadence">{p.cadence[locale]}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+        </section>
+      ) : null}
+
+      {/* IV — Mixed band */}
+      {bandA || bandList.length ? (
+        <section className="container band mixed" aria-labelledby="more-title">
+          <BandHead id="more-title" title={t.portal.moreNews} more={href.latest(locale)} moreLabel={t.portal.seeAll} />
+          <div className="mixed__grid">
+            {bandA ? <div className="mixed__a"><Card article={bandA} locale={locale} t={t} variant="secondary" date={false} sizes="(min-width: 64rem) 42vw, 100vw" /></div> : null}
+            <div className="mixed__list">
+              {bandList.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="headline" dek date={false} image={false} />)}
+            </div>
+            {bandB.length ? <div className="mixed__b">{bandB.map((a) => <Card key={a.slug} article={a} locale={locale} t={t} variant="secondary" dek={false} date={false} sizes="(min-width: 64rem) 25vw, 100vw" />)}</div> : null}
           </div>
+        </section>
+      ) : null}
+
+      {/* V — Index by section */}
+      {index.length ? (
+        <section className="container band" aria-labelledby="index-title">
+          <BandHead id="index-title" title={t.portal.sectionIndex} />
+          <div className="section-index">
+            {index.map((g) => (
+              <section key={g.id} className="section-index__col" aria-labelledby={`idx-${g.id}`}>
+                <h3 id={`idx-${g.id}`} className="section-index__title"><Link href={href.section(locale, g.link)}>{g.title[locale]}</Link></h3>
+                <ul>
+                  {g.stories.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={href.article(locale, a.slug)} className="section-index__link">{a.title[locale]}</Link>
+                      <span className="section-index__section">{sectionBySlug.get(a.section)?.name[locale]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* VI — Archive and season */}
+      <section className="container band archive-season" aria-label={`${t.portal.archiveTitle}, ${t.calendarTitle}`}>
+        <div className="archive-season__archive">
+          <BandHead id="archive-title" title={t.portal.archiveTitle} more={href.heritage(locale)} moreLabel={t.portal.archiveCta} />
+          <ol className="years">
+            {picks.map((m) => (
+              <li key={m.id}>
+                <Link href={`${href.heritage(locale)}#${m.id}`} className="years__item">
+                  <span className="years__year">{m.year}</span>
+                  <span className="years__text">
+                    <span className="years__title">{m.title[locale]}</span>
+                    <span className="years__domain">{milestoneCategories[m.category][locale]}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="archive-season__season">
+          <BandHead id="calendar-title" title={t.calendarTitle} more={href.calendar(locale)} moreLabel={t.portal.calendarCta} />
+          <ul className="season">
+            {upcoming.map((c) => (
+              <li key={c.id} className="season__item">
+                <span className="season__month">{t.months[c.month - 1]}</span>
+                <span className="season__name">{c.name[locale]}</span>
+                <span className="season__city">{c.city[locale]}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* X — Inner Circle */}
-      <section className="band band--inner-circle" data-atmosphere="obsidian" aria-labelledby="ic-title">
-        <div className="inner-circle-band">
-          <p className="label label--accent">The Private Edition</p>
-          <h2 id="ic-title" className="inner-circle-band__title">{t.innerCircleTitle}</h2>
-          <p className="inner-circle-band__dek">{t.innerCircleDek}</p>
-          <Link href={href.innerCircle(locale)} className="button-outline">{t.innerCircleCta}</Link>
+      <section className="newsletter-strip" data-atmosphere="salmon" aria-labelledby="newsletter-strip-title">
+        <div className="container newsletter-strip__inner">
+          <DressWatch />
+          <div>
+            <h2 id="newsletter-strip-title" className="newsletter-strip__title">{t.portal.newsletterTitle}</h2>
+            <p className="newsletter-strip__text">{t.portal.newsletterText}</p>
+          </div>
+          <NewsletterForm locale={locale} enabled={newsletterEnabled()} labels={{ ...t.newsletter, submit: t.portal.newsletterCta }} compact />
         </div>
       </section>
-    </>
+    </div>
   );
 }

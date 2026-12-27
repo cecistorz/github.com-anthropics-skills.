@@ -2,7 +2,7 @@
 
 ## Ambiente
 
-Siga [Rodando localmente](README.md#rodando-localmente) no README. Requisitos: Node 22+, pnpm 10, PostgreSQL 16 (ou Docker). Problemas comuns estão em [docs/troubleshooting.md](docs/troubleshooting.md).
+Siga [Rodando localmente](README.md#rodando-localmente) no README. Requisitos: Node 24.7+, pnpm 10, PostgreSQL 16 (ou Docker). Problemas comuns estão em [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Regras do projeto
 

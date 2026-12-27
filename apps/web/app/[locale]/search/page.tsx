@@ -55,8 +55,8 @@ export default async function SearchPage({ params }: PageProps<"/[locale]/search
   return (
     <div className="page-shell search-page">
       <header className="page-head">
-        <p className="label label--accent">{t.search.kicker}</p>
         <h1 className="page-title page-title--display">{t.search.title}</h1>
+        <p className="label label--accent">{t.search.kicker}</p>
         <p className="page-intro">{t.search.intro}</p>
       </header>
       <SearchIndex

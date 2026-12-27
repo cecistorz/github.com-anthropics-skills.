@@ -1,0 +1,4 @@
+# Made-up newsletter token in an end-to-end test, not a credential. Only these exact findings are ignored.
+f1568ed866078d6641f3fc09772c5ad1d48e78ed:apps/web/e2e/journal.spec.ts:generic-api-key:285
+a98430459826de7f13d0ae2c188c8fb80b1d526a:apps/web/e2e/journal.spec.ts:generic-api-key:248
+a98430459826de7f13d0ae2c188c8fb80b1d526a:apps/web/e2e/journal.spec.ts:generic-api-key:257

@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,8 @@ export async function runMigrations(databaseUrl: string) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run directly (pnpm db:…). pathToFileURL keeps the check correct on Windows too (file:///C:/…).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const env = loadEnv();
   runMigrations(env.DATABASE_URL)
     .then(() => console.warn("migrations applied"))

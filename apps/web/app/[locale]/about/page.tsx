@@ -18,8 +18,8 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
   return (
     <div className="page-shell standards-page">
       <header className="page-head">
-        <p className="label label--accent">{s.kicker}</p>
         <h1 className="page-title page-title--display">{s.title}</h1>
+        <p className="label label--accent">{s.kicker}</p>
         <p className="page-intro">{s.intro}</p>
       </header>
       <ol className="standards">

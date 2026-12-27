@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@hlj/content";
-import { pad2 } from "@/lib/format";
 import { innerCircle } from "@/lib/pages";
 import { alternates, href } from "@/lib/site";
 
@@ -19,20 +18,19 @@ export default async function InnerCirclePage({ params }: PageProps<"/[locale]/i
     <div className="inner-circle-page" data-atmosphere="obsidian">
       <div className="page-shell">
         <header className="page-head page-head--center">
-          <p className="label label--accent">{c.kicker}</p>
           <h1 className="page-title page-title--display">{c.title}</h1>
+          <p className="label label--accent">{c.kicker}</p>
           <p className="page-intro">{c.intro}</p>
           <p className="status-note" role="note">{c.status}</p>
         </header>
-        <ol className="pillars">
-          {c.pillars.map((p, i) => (
+        <ul className="pillars">
+          {c.pillars.map((p) => (
             <li key={p.title}>
-              <span className="pillars__num" aria-hidden="true">{pad2(i + 1)}</span>
               <h2 className="pillars__title">{p.title}</h2>
               <p>{p.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
         <section className="principles" aria-labelledby="principles-title">
           <h2 id="principles-title" className="label label--accent">{c.principlesTitle}</h2>
           <ul>{c.principles.map((p) => <li key={p}>{p}</li>)}</ul>

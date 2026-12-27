@@ -4,7 +4,7 @@ import { DB, type Database } from "../database/database.module.js";
 import { articleRevisions, articleVersions, articles, frontPageSlots, sections, users } from "../database/schema.js";
 import { AuditService } from "./audit.service.js";
 import type { StudioContext } from "./auth.service.js";
-import { can } from "./rbac.js";
+import { MFA_REQUIRED, can } from "./rbac.js";
 import { RevalidationService } from "./revalidation.service.js";
 import { type Action, type Status, STATUSES, allowedActions, completenessProblems, resolveTransition } from "./workflow.js";
 
@@ -34,6 +34,9 @@ type Row = typeof articles.$inferSelect;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** What readers can see now: published, or scheduled with its moment already past (no job flips the status). */
+const isLive = (r: Row) => r.status === "published" || (r.status === "scheduled" && r.publishedAt !== null && r.publishedAt.getTime() <= Date.now());
+
 const snapshotOf = (r: Row) => ({
   slug: r.slug, section: r.sectionSlug, template: r.template, access: r.access, status: r.status,
   title: r.title, dek: r.dek, byline: r.byline, body: r.body, plate: r.plate, tags: r.tags,
@@ -43,7 +46,9 @@ const snapshotOf = (r: Row) => ({
 const view = (r: Row) => ({
   id: r.id, ...snapshotOf(r), version: r.version,
   createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString(),
-  actions: allowedActions(r.status as Status),
+  live: isLive(r),
+  // A story already in front of readers is retracted with a notice, never quietly withdrawn.
+  actions: allowedActions(r.status as Status).filter((a) => a !== "unschedule" || !isLive(r)),
 });
 
 @Injectable()
@@ -156,8 +161,9 @@ export class StudioArticlesService {
   /** Who may edit what: contributors only their own drafts; editors anything unpublished; published needs edit_published. */
   private assertCanEdit(row: Row, ctx: StudioContext) {
     const roles = ctx.user.roles;
-    if (row.status === "published") {
+    if (isLive(row)) {
       if (!can(roles, "article.edit_published")) throw new ForbiddenException({ error: "forbidden", permission: "article.edit_published" });
+      if (MFA_REQUIRED.has("article.edit_published") && !ctx.user.mfa) throw new ForbiddenException({ error: "mfa_enrolment_required", permission: "article.edit_published" });
       return;
     }
     if (row.status === "retracted") throw new ForbiddenException({ error: "retracted_is_final" });
@@ -175,7 +181,7 @@ export class StudioArticlesService {
         throw new ConflictException({ error: "version_conflict", currentVersion: row.version });
       }
       this.assertCanEdit(row, ctx);
-      const live = row.status === "published";
+      const live = isLive(row);
       if (live && !patch.revision) {
         throw new BadRequestException({ error: "revision_note_required", message: "Edits to a published story must state an update or correction note in both languages." });
       }
@@ -228,7 +234,8 @@ export class StudioArticlesService {
       if (rule.permission === "article.edit_own_draft" && !can(ctx.user.roles, "article.edit_any") && row.createdBy !== ctx.user.id) {
         throw new ForbiddenException({ error: "forbidden", permission: "article.edit_any" });
       }
-      if (["article.publish", "frontpage.curate"].includes(rule.permission) && !ctx.user.mfa) {
+      if (input.action === "unschedule" && isLive(row)) throw new ConflictException({ error: "already_public", message: "This story is already public. Retract it with a notice instead." });
+      if (MFA_REQUIRED.has(rule.permission) && !ctx.user.mfa) {
         throw new ForbiddenException({ error: "mfa_enrolment_required", permission: rule.permission });
       }
       if (rule.requiresNote && (!input.note?.pt.trim() || !input.note?.en.trim())) {

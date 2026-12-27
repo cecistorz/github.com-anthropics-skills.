@@ -56,7 +56,7 @@ suite("public API (integration)", () => {
 
   it("lists sections in the requested locale", async () => {
     const res = await request(app.getHttpServer()).get("/v1/sections?locale=en").expect(200);
-    expect(res.body).toHaveLength(17);
+    expect(res.body).toHaveLength(24);
     expect(res.body[0]).toMatchObject({ slug: "society", name: "Society" });
   });
 
@@ -79,6 +79,21 @@ suite("public API (integration)", () => {
     expect(res.body.revisions[0].kind).toBe("published");
   });
 
+  it("serves the licensed lead image with credit, licence and source, localised", async () => {
+    const one = await request(app.getHttpServer()).get("/v1/articles/the-tourbillon-two-centuries-on?locale=en").expect(200);
+    expect(one.body.image).toMatchObject({
+      src: "/images/stories/the-tourbillon-two-centuries-on.jpg",
+      credit: "Abraham-Louis Breguet",
+      license: "Public domain",
+      caption: "Original drawing of the tourbillon by Abraham-Louis Breguet.",
+    });
+    expect(one.body.image.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    const feed = await request(app.getHttpServer()).get("/v1/feed").expect(200);
+    const withImage = feed.body.articles.filter((a: { image: unknown }) => a.image);
+    expect(withImage).toHaveLength(46);
+    expect(feed.body.articles.find((a: { slug: string }) => a.slug === "the-case-for-quiet").image).toBeNull();
+  });
+
   it("never exposes drafts or future-dated articles", async () => {
     await pool.query("update articles set status='draft' where slug='a-star-is-earned'");
     await pool.query("update articles set published_at = now() + interval '1 day' where slug='the-case-for-quiet'");
@@ -95,7 +110,9 @@ suite("public API (integration)", () => {
     const res = await request(app.getHttpServer()).get("/v1/articles/the-centuries-club?locale=en").expect(200);
     expect(res.body.gated).toBe(true);
     expect(res.body.blocks).toBeNull();
-    expect(JSON.stringify(res.body)).not.toContain("Hōshi");
+    // No part of the body may leak (the public photo caption may name the place; the text may not).
+    expect(JSON.stringify({ ...res.body, image: null })).not.toContain("Hōshi");
+    expect(JSON.stringify(res.body)).not.toContain("thirteen centuries");
   });
 
   it("rejects malformed input with 400 and no internals", async () => {

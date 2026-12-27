@@ -1,0 +1,61 @@
+/* Movement. Everything here is optional: content is visible without it and reduced motion keeps only fades. */
+
+/* ---------- Progressive reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .timeline__item, .related {
+      animation: hlj-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+@keyframes hlj-rise { from { opacity: 0.001; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+
+/* ---------- The dial sets itself on opening; pictures and bands enter with the scroll ---------- */
+@keyframes hlj-focus { from { opacity: 0; filter: blur(6px); transform: translateY(0.25rem); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes hlj-bezel { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hlj-date { 0% { opacity: 0; transform: translateY(70%); } 70% { opacity: 1; transform: translateY(-6%); } 100% { opacity: 1; transform: none; } }
+@keyframes hlj-window { from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes hlj-uncase { from { clip-path: inset(18% 0 0 0); transform: scale(1.06); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes hlj-ticks { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hlj-rise { from { opacity: 0; transform: translateY(0.9rem); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo--masthead .logo__name { animation: hlj-focus 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .minute-track__rail { animation: hlj-bezel 1100ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both; }
+  .minute-track__window { animation: hlj-window 420ms cubic-bezier(0.16, 1, 0.3, 1) 1050ms both; overflow: hidden; }
+  .minute-track__window > span { display: block; animation: hlj-date 520ms cubic-bezier(0.16, 1, 0.3, 1) 1200ms both; }
+  .masthead__strap { animation: hlj-focus 700ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both; }
+  .front-top__lead { animation: hlj-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both; }
+  .front-top__news, .front-top__side { animation: hlj-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) 480ms both; }
+
+  @supports (animation-timeline: view()) {
+    .band .photo__frame img, .mixed .photo__frame img, .special__photo .photo__frame img, .article-photo .photo__frame img {
+      animation: hlj-uncase linear both; animation-timeline: view(); animation-range: entry 0% entry 85%;
+    }
+    .band-title::before { animation: hlj-ticks linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+    .section-index__col, .years li, .season__item, .columns-ruled > *, .newsletter-strip__inner > * {
+      animation: hlj-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
+    }
+  }
+
+  /* Feedback: pictures warm slightly under the pointer; the image moves inside its still frame. */
+  a.photo__frame img { transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease; }
+  a.photo__frame:hover img { transform: scale(1.025); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo--masthead .logo__name, .masthead__strap { animation: hlj-fade 400ms ease both; }
+}
+@keyframes hlj-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* The house watch (13/12/2026): a salmon dress dial in steel beside the sign-up; tilts toward the pointer. */
+@media (min-width: 64rem) { .newsletter-strip__inner { grid-template-columns: auto 1fr 1fr; } }
+.dress-watch { position: relative; width: clamp(9rem, 6rem + 9vw, 15rem); aspect-ratio: 1; justify-self: center;
+  perspective: 900px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; }
+.dress-watch::after { content: ""; position: absolute; inset: 8% 6% -10% 6%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(18 19 21 / .28), transparent); transform: translateZ(-40px) translateY(6%); filter: blur(6px); }
+.dress-watch__face { display: block; width: 100%; height: 100%; }
+.dress-watch__crown { position: absolute; right: -3.5%; top: 50%; width: 7%; height: 12%; translate: 0 -50%; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #e8ecef 0 2px, #7c838b 2px 3px); transform: translateZ(-6px); }

@@ -12,7 +12,7 @@ export type Me = { id: string; email: string; displayName: string; roles: Role[]
 export type StudioArticle = {
   id: string; slug: string; section: string; template: "feature" | "longform" | "opinion"; access: "open" | "members"; status: Status;
   title: L10n; dek: L10n; byline: L10n; body: L10n; plate: { motif: string; tone: string; caption: L10n }; tags: string[];
-  publishedAt: string | null; version: number; createdAt: string; updatedAt: string; actions: Action[];
+  publishedAt: string | null; live: boolean; version: number; createdAt: string; updatedAt: string; actions: Action[];
   revisions?: { date: string; kind: string; note: L10n }[];
 };
 

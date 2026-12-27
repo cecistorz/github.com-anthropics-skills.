@@ -20,6 +20,12 @@ export function writeLibrary(slugs: string[]) {
   }
 }
 
+/** Throws when storage is blocked, so the caller can say so instead of claiming the data is gone. */
+export function clearLibrary() {
+  localStorage.removeItem(KEY);
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function subscribeLibrary(cb: () => void) {
   window.addEventListener(EVENT, cb);
   window.addEventListener("storage", cb);
