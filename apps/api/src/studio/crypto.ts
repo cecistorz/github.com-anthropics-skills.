@@ -1,5 +1,5 @@
 import * as nodeCrypto from "node:crypto";
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 /* ---------- Passwords: Argon2id (Node built-in, OWASP parameters); scrypt kept only to verify legacy hashes ---------- */
@@ -98,6 +98,14 @@ export function decryptSecret(token: string, keyB64: string): string {
   const decipher = createDecipheriv("aes-256-gcm", keyFrom(keyB64), Buffer.from(iv, "base64url"));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]).toString("utf8");
+}
+
+/* ---------- Known browsers: a mark the server signs for one person, so no list of devices is stored ---------- */
+
+/** Signs the date of the last password change too: a new password forgets every browser. */
+export function browserMark(userId: string, passwordChangedAt: Date, keyB64: string): string {
+  const key = Buffer.from(hkdfSync("sha256", keyFrom(keyB64), "", "studio-browser", 32));
+  return createHmac("sha256", key).update(`${userId}:${passwordChangedAt.getTime()}`).digest("base64url");
 }
 
 /* ---------- TOTP (RFC 6238: HMAC-SHA1, 30 s step, 6 digits) ---------- */

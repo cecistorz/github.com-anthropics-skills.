@@ -14,6 +14,7 @@ Quadro do que a lei e as boas práticas pedem, do que o projeto já faz e do que
 | Dependências, revisão de código e testes | Feito no CI: audit, CodeQL, gitleaks, testes. Pentest externo depende de contratação | `.github/workflows` |
 | Registros sem dados pessoais | Feito | `security_event` nos registros |
 | Aviso de ameaça ao dono | Feito quando `SECURITY_ALERT_EMAIL` e o SMTP estão preenchidos | `auth.service.ts` |
+| Aviso à pessoa: navegador novo e troca de senha | Feito quando o SMTP está preenchido | `auth.service.ts` |
 | Cópias de segurança | Script pronto. Agendar todo dia, em outra máquina, depende de quem opera | `scripts/backup.sh` |
 | Resposta a incidentes | Feito | [plano](incident-response.md) |
 

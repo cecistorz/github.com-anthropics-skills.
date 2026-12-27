@@ -45,7 +45,7 @@ suite("security review regressions", () => {
     await runMigrations(url!);
     await seed(url!);
     const db = drizzle(pool, { schema });
-    for (const [name, role] of [["race", "contributor"], ["replay", "contributor"], ["stale", "contributor"], ["reauth", "contributor"], ["editor", "editor"], ["chief", "chief_editor"]] as const) {
+    for (const [name, role] of [["race", "contributor"], ["replay", "contributor"], ["stale", "contributor"], ["reauth", "contributor"], ["ana", "contributor"], ["bia", "contributor"], ["editor", "editor"], ["chief", "chief_editor"]] as const) {
       await createUser(db, { email: `${name}@example.org`, displayName: name, roles: [role], password: PASSWORD });
     }
     app = await createApp(
@@ -88,6 +88,39 @@ suite("security review regressions", () => {
     const wrong = await call(cookie, "post", "/auth/totp/setup", { password: "not the password" }).expect(403);
     expect(wrong.body.error).toBe("wrong_password");
     await call(cookie, "post", "/auth/totp/setup", { password: PASSWORD }).expect(200);
+  });
+
+  it("e-mails the person when their account opens in an unknown browser or their password changes", async () => {
+    const enter = async (jar: Map<string, string>, email: string, password = PASSWORD) => {
+      const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+      const res = await http().post("/v1/studio/auth/login").set("x-hlj-studio", "1").set("Cookie", cookie).send({ email, password }).expect(200);
+      keep(jar, res);
+    };
+    const keep = (jar: Map<string, string>, res: { headers: Record<string, unknown> }) => {
+      for (const c of [res.headers["set-cookie"]].flat()) jar.set(String(c).split("=")[0]!, String(c).split(";")[0]!.split("=")[1]!);
+    };
+    const received = (email: string) => mailer.outbox.filter((m) => m.to === email).map((m) => m.subject);
+    const desk = new Map<string, string>();
+
+    await enter(desk, "ana@example.org");
+    await enter(desk, "bia@example.org");
+    await enter(desk, "ana@example.org");
+    await enter(desk, "bia@example.org");
+    expect([...received("ana@example.org"), ...received("bia@example.org")]).toEqual([]);
+
+    const forged = new Map([...desk.keys()].map((k) => [k, "x".repeat(43)]));
+    await enter(forged, "ana@example.org");
+    expect(received("ana@example.org")).toEqual([expect.stringContaining("navegador novo")]);
+    expect(received("bia@example.org")).toEqual([]);
+
+    const cookie = [...desk].map(([k, v]) => `${k}=${v}`).join("; ");
+    const next = "another long and unusual phrase";
+    keep(desk, await call(cookie, "post", "/auth/password", { current: PASSWORD, next }).expect(200));
+    expect(received("bia@example.org")).toEqual([expect.stringContaining("senha")]);
+    await enter(desk, "bia@example.org", next);
+    expect(received("bia@example.org")).toHaveLength(1);
+    await enter(new Map([...desk].map(([k, v]) => [k, k.includes("browser") ? "" : v])), "bia@example.org", next);
+    expect(received("bia@example.org")).toHaveLength(2);
   });
 
   it("purges sessions that ended more than 30 days ago", async () => {

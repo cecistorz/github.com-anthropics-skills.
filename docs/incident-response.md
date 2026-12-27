@@ -5,6 +5,7 @@ Vale para invasão, vazamento, perda de dados, publicação indevida ou chave ex
 ## Como um incidente aparece
 
 - E-mail para `SECURITY_ALERT_EMAIL`: uma conta do Studio foi bloqueada por senhas erradas.
+- E-mail à pessoa: a conta dela no Studio foi aberta em um navegador novo ou teve a senha trocada, e não foi ela.
 - Registros da API: `security_event` (login recusado, conta bloqueada, limite atingido, acesso proibido) e `unhandled_error`.
 - Auditoria do Studio: publicação, mudança de papel ou login que ninguém da equipe reconhece.
 - Relato de fora pelo canal do [SECURITY.md](../SECURITY.md).
@@ -14,7 +15,7 @@ Vale para invasão, vazamento, perda de dados, publicação indevida ou chave ex
 1. Anote a hora em que você soube. O prazo legal conta a partir daí.
 2. Guarde os registros antes de reiniciar ou apagar qualquer coisa.
 3. Conta comprometida: desative o usuário no Studio, o que encerra as sessões dele.
-4. Chave exposta: troque na origem (banco, SMTP, `ANTHROPIC_API_KEY`, `REVALIDATE_SECRET`) e depois no servidor. Trocar `STUDIO_SECRET_KEY` obriga todos a cadastrar o segundo fator de novo. Trocar `NEWSLETTER_SECRET` invalida os links de cancelamento já enviados.
+4. Chave exposta: troque na origem (banco, SMTP, `ANTHROPIC_API_KEY`, `REVALIDATE_SECRET`) e depois no servidor. Trocar `STUDIO_SECRET_KEY` obriga todos a cadastrar o segundo fator de novo e gera um aviso de navegador novo para cada pessoa. Trocar `NEWSLETTER_SECRET` invalida os links de cancelamento já enviados.
 5. Matéria falsa ou adulterada: retrate pelo Studio. A auditoria não pode ser apagada.
 
 ## Recuperar

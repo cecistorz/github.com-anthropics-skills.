@@ -14,6 +14,7 @@ Cada mudança visível adiciona uma linha em `[Unreleased]` no mesmo commit, esc
 - Founder skill pack em `.claude/skills/` para decisões de negócio do jornal (preço, oferta, marketing, contas).
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, este changelog e o guia de [solução de problemas](docs/troubleshooting.md).
 - Aviso por e-mail (`SECURITY_ALERT_EMAIL`) quando uma conta do Studio é bloqueada por senhas erradas.
+- Quem usa o Studio recebe um e-mail quando a própria conta é aberta em um navegador novo e quando a senha é trocada. Contas que já existem recebem um aviso na primeira entrada depois desta versão.
 - Cópia de segurança diária do banco, cifrada e testada, com restauração em banco vazio (`apps/api/scripts/backup.sh` e `restore.sh`).
 - Plano de [resposta a incidentes](docs/incident-response.md) e quadro de [conformidade](docs/compliance.md). A política de privacidade diz por quanto tempo as cópias existem e em quanto tempo um incidente é avisado.
 - Teste das cinco portas na API: chave exposta, dado vindo do navegador, item de outra pessoa, formulário sem limite e área da redação sem senha. Rota nova sem proteção reprova.

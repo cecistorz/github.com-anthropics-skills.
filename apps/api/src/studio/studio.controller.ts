@@ -8,9 +8,9 @@ import { ENV, type Env } from "../config/env.js";
 import { ROLES } from "../database/schema.js";
 import { StudioArticlesService } from "./articles.service.js";
 import { AuditService } from "./audit.service.js";
-import { AuthService, SESSION_ABSOLUTE_MS, credentialThrottle, sessionCookie, type StudioContext, publicUser } from "./auth.service.js";
+import { AuthService, BROWSER_COOKIE_MS, SESSION_ABSOLUTE_MS, credentialThrottle, sessionCookie, type StudioContext, publicUser } from "./auth.service.js";
 import { FrontPageService, SLOTS } from "./frontpage.service.js";
-import { Ctx, Permissions, StudioGuard, StudioPublic, type StudioRequest } from "./studio.guard.js";
+import { Ctx, Permissions, StudioGuard, StudioPublic, type StudioRequest, readCookie } from "./studio.guard.js";
 import { UsersService } from "./users.service.js";
 import { ACTIONS, STATUSES } from "./workflow.js";
 
@@ -79,8 +79,8 @@ export class StudioAuthController {
     this.name = sessionCookie(env);
   }
 
-  private cookie(res: Response, token: string, maxAge: number) {
-    res.cookie(this.name, token, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/", maxAge });
+  private cookie(res: Response, name: string, value: string, maxAge: number) {
+    res.cookie(name, value, { httpOnly: true, secure: this.secure, sameSite: "strict", path: "/", maxAge });
   }
 
   @Post("login")
@@ -88,8 +88,9 @@ export class StudioAuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: () => credentialThrottle.limit, ttl: credentialThrottle.ttl } })
   async login(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { token, user } = await this.auth.login(parseInput(Login, body), req.get("user-agent"));
-    this.cookie(res, token, SESSION_ABSOLUTE_MS);
+    const { token, browser, user } = await this.auth.login(parseInput(Login, body), req.get("user-agent"), (name) => readCookie(req.get("cookie"), name));
+    this.cookie(res, this.name, token, SESSION_ABSOLUTE_MS);
+    if (browser) this.cookie(res, browser.name, browser.value, BROWSER_COOKIE_MS);
     return { user };
   }
 
@@ -145,9 +146,11 @@ export class StudioAuthController {
   @Post("password")
   @HttpCode(200)
   @Throttle({ default: { limit: () => credentialThrottle.limit, ttl: credentialThrottle.ttl } })
-  password(@Ctx() ctx: StudioContext, @Body() body: unknown) {
+  async password(@Ctx() ctx: StudioContext, @Body() body: unknown, @Res({ passthrough: true }) res: Response) {
     const { current, next } = parseInput(PasswordChange, body);
-    return this.auth.changePassword(ctx, current, next);
+    const browser = await this.auth.changePassword(ctx, current, next);
+    if (browser) this.cookie(res, browser.name, browser.value, BROWSER_COOKIE_MS);
+    return { ok: true };
   }
 }
 
