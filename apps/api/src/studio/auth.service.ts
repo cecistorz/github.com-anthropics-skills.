@@ -119,6 +119,11 @@ export class AuthService {
     return { name: `${sessionCookie(this.env)}_browser_${sha256(user.id).slice(0, 8)}`, value: browserMark(user.id, user.passwordChangedAt, this.env.STUDIO_SECRET_KEY) };
   }
 
+  async currentBrowser(ctx: StudioContext) {
+    const [row] = await this.db.select({ id: users.id, passwordChangedAt: users.passwordChangedAt }).from(users).where(eq(users.id, ctx.user.id)).limit(1);
+    return row ? this.browserCookie(row) : null;
+  }
+
   /** Counts in the database, not from a value read earlier: parallel guesses cannot share one attempt. */
   private async registerFailure(userId: string) {
     const reached = sql`${users.failedAttempts} + 1 >= ${MAX_FAILURES}`;
@@ -259,6 +264,6 @@ export class AuthService {
     await this.audit.record({ actorId: u.id, action: "auth.password_changed", targetType: "user", targetId: u.id });
     this.logger.log({ msg: "password_changed", userId: u.id });
     void this.notify(u.email, PASSWORD_CHANGED);
-    return this.browserCookie({ id: u.id, passwordChangedAt: now });
+    return { ok: true };
   }
 }

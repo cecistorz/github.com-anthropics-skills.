@@ -148,9 +148,10 @@ export class StudioAuthController {
   @Throttle({ default: { limit: () => credentialThrottle.limit, ttl: credentialThrottle.ttl } })
   async password(@Ctx() ctx: StudioContext, @Body() body: unknown, @Res({ passthrough: true }) res: Response) {
     const { current, next } = parseInput(PasswordChange, body);
-    const browser = await this.auth.changePassword(ctx, current, next);
+    const result = await this.auth.changePassword(ctx, current, next);
+    const browser = await this.auth.currentBrowser(ctx);
     if (browser) this.cookie(res, browser.name, browser.value, BROWSER_COOKIE_MS);
-    return { ok: true };
+    return result;
   }
 }
 
